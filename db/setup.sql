@@ -1,6 +1,6 @@
 CREATE TABLE objs (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50),
+    name VARCHAR(50)
 );
 INSERT INTO objs (name) VALUES
 ('A'),
@@ -20,6 +20,6 @@ CREATE FOREIGN TABLE flink_stream (
 )
 SERVER flink_server
 OPTIONS (
-    table 'stream_job'
+    table_name 'stream_job'
 );
 

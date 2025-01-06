@@ -1,5 +1,5 @@
 # Stage 1: Build Flink Stream Application
-FROM maven:3.8.6-openjdk-11-slim AS build-flink
+FROM maven:3.8.3-openjdk-17-slim AS build-flink
 WORKDIR /app/stream
 # Copy stream source code and build
 COPY flink-stream-app/pom.xml .
@@ -10,7 +10,6 @@ RUN mvn clean package -DskipTests
 # Stage 2: Set up PostgreSQL with FDW and Initialize Database
 FROM ubuntu:22.04
 #AS postgres-setup
-
 ENV DEBIAN_FRONTEND=noninteractive
 ENV JAVA_VERSION=8
 ENV POSTGRESSQL_VERSION=16
@@ -35,14 +34,11 @@ RUN apt-get update \
         lsb-release  \
         mysql-client \
         libmysqlclient-dev \
+        build-essential \
+        libpq-dev \
+        default-jdk \
     && rm -rf /var/lib/apt/lists/*
 
-#RUN export LDFLAGS="-L/usr/lib/jvm/java-17-openjdk-amd64/lib/server" && \
-#    git clone https://github.com/pgspider/jdbc_fdw.git /jdbc_fdw && \
-#    cd /jdbc_fdw && \
-#    ln -s /usr/lib/jvm/java-11-openjdk-amd64/lib/server/libjvm.so /usr/lib64/libjvm.so
-#&& \
-    #make  USE_PGXS=1 && make install USE_PGXS=1
 RUN curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc| gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg
 RUN echo "deb http://apt.postgresql.org/pub/repos/apt/ `lsb_release -cs`-pgdg main" | tee  /etc/apt/sources.list.d/pgdg.list
 
@@ -68,16 +64,12 @@ RUN git clone https://github.com/pgspider/jdbc_fdw.git \
     && make clean  USE_PGXS=1 && make install  USE_PGXS=1
 
 
-#USER postgres
-# Environment variables for PostgreSQL
-ENV POSTGRES_DB=project_db
-ENV POSTGRES_USER=postgres
-ENV POSTGRES_PASSWORD=postgres
 
 # Copy database setup scripts
 WORKDIR /docker-entrypoint-initdb.d
 COPY db/setup.sql .
 COPY db/join.sql .
+
 
 # Initialize the database
 RUN chmod +x setup.sql join.sql
@@ -111,10 +103,15 @@ RUN chmod +x /usr/local/bin/start-services.sh
 
 # Expose PostgreSQL and Flink ports
 EXPOSE 5432 8081
+USER postgres
+# Environment variables for PostgreSQL
+ENV POSTGRES_DB=project_db
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=postgres
 
 # Start PostgreSQL and Flink
 
 # Set the entrypoint
-CMD ["/usr/local/bin/start-services.sh"]
+CMD ["/usr/local/bin/start-services.sh","-n", "postgres"]
 #CMD service postgresql start && flink run /flink/stream-job.jar
 #CMD ["tail", "-f", "/dev/null"]

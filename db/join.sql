@@ -1,11 +1,11 @@
 SELECT 
-    pg_table.id AS pg_id,
-    pg_table.value AS pg_value,
+    objs.id AS pg_id,
+    objs.name AS pg_name,
     flink_stream.value AS flink_value
 FROM 
-    pg_table
+    objs
 JOIN 
     flink_stream
 ON 
-    pg_table.id = flink_stream.id;
+    objs.id = flink_stream.id;
 
