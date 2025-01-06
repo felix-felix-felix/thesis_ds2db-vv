@@ -1,5 +1,4 @@
 org/example/RandomBinaryGenerator.class
-org/example/HttpSink.class
 org/example/ToUpperCaseFunction.class
 org/example/RandomStringSource.class
 org/example/App.class
