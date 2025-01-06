@@ -41,7 +41,7 @@ public class App {
 
         try {
             StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
-            //env.setParallelism(2);
+            env.setParallelism(2);
             DataStream<Integer> sourceStream = env.addSource(new RandomBinaryGenerator());
 
 
