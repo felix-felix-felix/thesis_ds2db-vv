@@ -92,6 +92,7 @@ ENV PATH=${FLINK_HOME}/bin:$PATH
 # Copy the built Flink application JAR
 COPY --from=build-flink /app/stream/target/flink-stream-app-1.0-SNAPSHOT.jar /flink/stream-job.jar
 
+# Install flink sql jdbc driver 
 # Copy PostgreSQL setup
 #COPY --from=postgres-setup /docker-entrypoint-initdb.d /docker-entrypoint-initdb.d
 
