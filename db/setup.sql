@@ -6,20 +6,23 @@ INSERT INTO objs (name) VALUES
 ('A'),
 ('B');
 CREATE EXTENSION jdbc_fdw;
-CREATE SERVER flink_server
+CREATE SERVER flink_server 
 FOREIGN DATA WRAPPER jdbc_fdw
 OPTIONS (
-  drivername 'org.apache.flink.connector.jdbc.FlinkDriver',
-  url 'jdbc:flink://127.0.0.1:8081/stream_job',
-  querytimeout '60'
+  drivername 'org.apache.flink.table.jdbc.FlinkDriver',
+  url 'jdbc:flink://localhost:8083',
+  jarfile '/path/to/flink-sql-jdbc-driver-bundle-1.20.0.jar',
+  maxheapsize '256M'
 );
-CREATE FOREIGN TABLE flink_stream (
-    id INT,
-    value TEXT,
-    timestamp TIMESTAMP
+CREATE FOREIGN TABLE stream_job (
+    value INTEGER
 )
-SERVER flink_server
-OPTIONS (
+  SERVER flink_server
+  OPTIONS (
+    schema_name 'default_catalog.default_database',
     table_name 'stream_job'
-);
-
+  );
+CREATE USER MAPPING FOR postgres
+SERVER flink_server
+  OPTIONS (username 'flink');
+SELECT * FROM stream_job;

@@ -93,6 +93,9 @@ ENV PATH=${FLINK_HOME}/bin:$PATH
 COPY --from=build-flink /app/stream/target/flink-stream-app-1.0-SNAPSHOT.jar /flink/stream-job.jar
 
 # Install flink sql jdbc driver 
+RUN curl https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-jdbc-driver-bundle/${FLINK_VERSION}/flink-sql-jdbc-driver-bundle-${FLINK_VERSION}.jar -O
+RUN mv flink-sql-jdbc-driver-bundle-${FLINK_VERSION}.jar /usr/share/postgresql/16/extension/
+
 # Copy PostgreSQL setup
 #COPY --from=postgres-setup /docker-entrypoint-initdb.d /docker-entrypoint-initdb.d
 
@@ -113,6 +116,7 @@ ENV POSTGRES_PASSWORD=postgres
 # Start PostgreSQL and Flink
 
 # Set the entrypoint
-CMD ["/usr/local/bin/start-services.sh","-n", "postgres"]
 #CMD service postgresql start && flink run /flink/stream-job.jar
 #CMD ["tail", "-f", "/dev/null"]
+#CMD ["/usr/local/bin/start-services.sh","-n", "postgres"]
+ENTRYPOINT ["/usr/local/bin/start-services.sh"]

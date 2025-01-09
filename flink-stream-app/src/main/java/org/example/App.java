@@ -1,10 +1,8 @@
 package org.example;
 
 import org.apache.flink.api.common.JobID;
-import org.apache.flink.api.common.JobSubmissionResult;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.runtime.jobgraph.JobGraph;
-import org.apache.flink.runtime.jobmaster.JobResult;
 import org.apache.flink.runtime.minicluster.MiniCluster;
 import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
 import org.apache.flink.streaming.api.datastream.DataStream;
@@ -14,26 +12,26 @@ import org.apache.flink.table.api.Schema;
 import org.apache.flink.table.api.Table;
 import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
 
-import java.util.concurrent.CompletableFuture;
-
-import static org.apache.flink.table.api.Expressions.$;
 
 public class App {
     public static void main(String[] args) throws Exception {
-
         String ip_address = "127.0.0.1";
-        int port = 8082;
+        int port = 8083;
         Configuration configuration = new Configuration();
-
-        configuration.setString("rest.address", ip_address); // REST-API Adresse
-        configuration.setInteger("rest.port", port); // REST-API Port
-        configuration.setInteger("taskmanager.numberOfTaskSlots", 4); // Anzahl der Task Slots
-        configuration.setInteger("jobmanager.rpc.port", 6123); // JobManager RPC Port
+        configuration.setString("rest.address", ip_address);
+        configuration.setInteger("rest.port", port);
+        configuration.setInteger("taskmanager.numberOfTaskSlots", 4);
+        configuration.setInteger("taskmanager.memory.process.size", 1024);
+        configuration.setString("table.exec.resource.default-parallelism", "1");
+        configuration.setBoolean("table.dynamic-table-options.enabled", true);
+        configuration.setString("restart-strategy", "fixed-delay");
+        configuration.setString("restart-strategy.fixed-delay.attempts", "3");
+        configuration.setString("restart-strategy.fixed-delay.delay", "10s");
 
         MiniClusterConfiguration miniClusterConfig = new MiniClusterConfiguration.Builder()
                 .setConfiguration(configuration)
-                .setNumTaskManagers(3)
-                .setNumSlotsPerTaskManager(4)
+                .setNumTaskManagers(1)
+                .setNumSlotsPerTaskManager(1)
                 .build();
 
         MiniCluster miniCluster = new MiniCluster(miniClusterConfig);
@@ -41,53 +39,34 @@ public class App {
 
         try {
             StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
-            env.setParallelism(2);
+            StreamTableEnvironment tEnv = StreamTableEnvironment.create(env);
+            env.setParallelism(1);
+
+            // Add source stream
+            //DataStream<Integer> sourceStream = env.fromElements(1, 2, 3, 4, 5);
             DataStream<Integer> sourceStream = env.addSource(new RandomBinaryGenerator());
+            // Register table with catalog
+            tEnv.executeSql("CREATE CATALOG myCatalog WITH ('type'='generic_in_memory')");
+            tEnv.useCatalog("myCatalog");
 
+            sourceStream.print().name("Console Sink");
+            Table sourceTable = tEnv.fromDataStream(sourceStream,
+                    Schema.newBuilder()
+                            .column("f0", DataTypes.INT())
+                            .build());
 
-            sourceStream.print();
+            tEnv.createTemporaryView("stream_job", sourceTable);
 
-            /*
-            StreamTableEnvironment tableEnv = StreamTableEnvironment.create(env);
-
-            tableEnv.executeSql(
-                    "CREATE TABLE stream_job (" +
-                            "  id INT" +
-                            ") WITH (" +
-                            "  'connector' = 'jdbc'," +
-                            "  'url' = 'jdbc:postgresql://dbhost:5432/postgresdb'," +
-                            "  'table-name' = 'stream_job'," +
-                            "  'username' = 'Felix'," +
-                            "  'password' = 'Password'" +
-                            ")"
-            );
-
-            Schema schema = Schema.newBuilder()
-            .column("id", DataTypes.INT())
-            .build();
-
-            Table sourceTable = tableEnv.fromDataStream(sourceStream, schema);
-
-
-            sourceTable.executeInsert("stream_job");
-
-            */
-            env.execute("Flink Streaming Example");
+            // Execute the job
             JobGraph jobGraph = env.getStreamGraph().getJobGraph();
-            CompletableFuture<JobSubmissionResult> jobSubmission = miniCluster.submitJob(jobGraph);
-            JobSubmissionResult jobResult = jobSubmission.get();
+            JobID jobId = miniCluster.submitJob(jobGraph).get().getJobID();
 
+            System.out.println("Flink-Job started with JobID: " + jobId);
+            System.out.println("Flink-Cluster running at: http://" + ip_address + ":" + port);
+            System.out.println("Press Enter to stop");
+            System.in.read();
 
-            JobID jobId = jobResult.getJobID(); // Erhalten der JobID
-            System.out.println("Flink-Job gestartet mit JobID: " + jobId);
-            System.out.println("Flink-Cluster läuft...");
-            System.out.println("Web UI verfügbar unter: http://" + ip_address + ":" + port);
-
-            miniCluster.requestJobResult(jobId).get();
-        } catch (Exception e) {
-            e.printStackTrace();
         } finally {
-            // Sicherstellen, dass der MiniCluster ordnungsgemäß bereinigt wird
             miniCluster.close();
         }
     }
