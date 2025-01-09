@@ -10,6 +10,7 @@ build:
 .PHONY: run
 run:
 	docker run -d --name flink_and_psql_container -p 5432:5432 -p 8081:8081 flink_and_psql
+	#docker run -d --name flink_and_psql_container -p 5432:5432 -p 8081:8081 --user 999:999 flink_and_psql
 
 .PHONY: start 
 start:

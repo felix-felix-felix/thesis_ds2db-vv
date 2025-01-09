@@ -1,30 +1,24 @@
 package org.example;
 
 import org.apache.flink.streaming.api.functions.source.SourceFunction;
+import java.io.Serializable;
 
-import java.util.Random;
-
-// Benutzerdefinierte Quelle für zufällige Binärzahlen
-public class RandomBinaryGenerator implements SourceFunction<Integer> {
-    private volatile boolean running = true;
+public class RandomBinaryGenerator implements SourceFunction<Integer>, Serializable {
+    private static final long serialVersionUID = 1L;
+    private volatile boolean isRunning = true;
 
     @Override
-    public void run(SourceContext<Integer> ctx) {
-        Random random = new Random();
-
-        // Generiere kontinuierlich Werte bis zur Beendigung
-        while (running) {
-            ctx.collect(random.nextInt(2)); // 0 oder 1
-            try {
-                Thread.sleep(500); // Halbe Sekunde zwischen den Daten
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+    public void run(SourceContext<Integer> ctx) throws Exception {
+        while (isRunning) {
+            synchronized (ctx.getCheckpointLock()) {
+                ctx.collect((int) (Math.random() * 2));
             }
+            Thread.sleep(1000);
         }
     }
 
     @Override
     public void cancel() {
-        running = false;
+        isRunning = false;
     }
 }
