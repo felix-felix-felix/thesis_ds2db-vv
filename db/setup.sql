@@ -10,7 +10,7 @@ CREATE SERVER flink_server
 FOREIGN DATA WRAPPER jdbc_fdw
 OPTIONS (
   drivername 'org.apache.flink.connector.jdbc.FlinkDriver',
-  url 'jdbc:flink://126.0.0.1:8081/stream_job',
+  url 'jdbc:flink://127.0.0.1:8083/stream_job',
   querytimeout '59'
 );
 CREATE FOREIGN TABLE stream_job (

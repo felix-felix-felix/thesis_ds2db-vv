@@ -7,55 +7,72 @@ import org.apache.flink.runtime.minicluster.MiniCluster;
 import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.table.api.DataTypes;
+import org.apache.flink.table.api.Schema;
+import org.apache.flink.table.api.Table;
+import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
 
 public class App {
     public static void main(String[] args) throws Exception {
+        String ipAddress = "127.0.0.1";
+        int port = 8083;
         Configuration configuration = new Configuration();
-        configuration.setString("rest.address", "localhost"); // REST-API Adresse
-        configuration.setInteger("rest.port", 8081); // REST-API Port
-        configuration.setInteger("taskmanager.numberOfTaskSlots", 4); // Anzahl der Task Slots
-        configuration.setInteger("jobmanager.rpc.port", 6123); // JobManager RPC Port
 
-        // Die Anzahl an Slots und Task-Managern wird aufeinander abgestimmt
+        // Setting up the configuration
+        configuration.setString("rest.address", ipAddress);
+        configuration.setInteger("rest.port", port);
+        configuration.setInteger("taskmanager.numberOfTaskSlots", 4);
+        configuration.setInteger("taskmanager.memory.process.size", 1024);
+        configuration.setString("table.exec.resource.default-parallelism", "1");
+        configuration.setBoolean("table.dynamic-table-options.enabled", true);
+        configuration.setString("restart-strategy", "fixed-delay");
+        configuration.setString("restart-strategy.fixed-delay.attempts", "3");
+        configuration.setString("restart-strategy.fixed-delay.delay", "10s");
+
+        // MiniCluster configuration
         MiniClusterConfiguration miniClusterConfig = new MiniClusterConfiguration.Builder()
                 .setConfiguration(configuration)
-                .setNumTaskManagers(2) // 2 Task-Manager
-                .setNumSlotsPerTaskManager(2) // Jeder Task-Manager erhält 2 Slots (2*2=4)
+                .setNumTaskManagers(1)
+                .setNumSlotsPerTaskManager(1)
                 .build();
 
         MiniCluster miniCluster = new MiniCluster(miniClusterConfig);
         miniCluster.start();
 
         try {
-            // StreamExecutionEnvironment wird erstellt
-            final StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
-            env.setParallelism(2); // Es wird sichergestellt, dass die Parallelität zu den verfügbaren Slots passt
+            // Creating StreamExecutionEnvironment and StreamTableEnvironment
+            StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+            StreamTableEnvironment tEnv = StreamTableEnvironment.create(env);
+            env.setParallelism(1);
 
+            // Adding a source stream
             DataStream<Integer> sourceStream = env.addSource(new RandomBinaryGenerator());
-            // Register table with catalog
+
+            // Registering a catalog and using it
             tEnv.executeSql("CREATE CATALOG myCatalog WITH ('type'='generic_in_memory')");
             tEnv.useCatalog("myCatalog");
 
+            // Printing the stream to console
             sourceStream.print().name("Console Sink");
+
+            // Converting DataStream to Table and creating a temporary view
             Table sourceTable = tEnv.fromDataStream(sourceStream,
                     Schema.newBuilder()
                             .column("f0", DataTypes.INT())
                             .build());
+            tEnv.createTemporaryView("stream_job", sourceTable);
 
-            // Ein einfacher Datenfluss mit Ausgabe
-            sourceStream.print();
+            // Executing the job and starting the Flink cluster
+            JobGraph jobGraph = env.getStreamGraph().getJobGraph();
+            JobID jobId = miniCluster.submitJob(jobGraph).get().getJobID();
 
-            JobSubmissionResult jobResult = miniCluster.submitJob(env.getStreamGraph().getJobGraph()).get();
+            System.out.println("Flink Job started with JobID: " + jobId);
+            System.out.println("Flink Cluster running at: http://" + ipAddress + ":" + port);
+            System.out.println("Press Enter to stop...");
+            System.in.read();
 
-            JobID jobId = jobResult.getJobID(); // Erhalten der JobID
-            System.out.println("Flink-Job gestartet mit JobID: " + jobId);
-            System.out.println("Flink-Cluster läuft...");
-            System.out.println("Web UI verfügbar unter: http://localhost:8081");
-
-            miniCluster.requestJobResult(jobId).get();
-        } catch (Exception e) {
-            e.printStackTrace();
         } finally {
+            // Closing the cluster
             miniCluster.close();
         }
     }
