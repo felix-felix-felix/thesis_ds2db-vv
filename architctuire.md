@@ -86,19 +86,19 @@ I believe this is due to an version mismatch, that negatively affects the ClassL
 - Custom optimizer component to evaluate semi-join vs regular join efficiency
 - Statistics collector gathering metrics from both systems
 - Decision engine to determine optimal join strategy
+- Optimized join plan with TotalTime, ResponseTime and BytesSent [9]
 
 ### Statistics Collection
 
 **Stream Statistics**
-- Number of records processed per minute[5]
-- Stream watermarks and processing time[5]
+- Number of records processed per time[5]
 - State size and checkpoint metrics[4]
 
 **Database Statistics**
 - Table sizes and row counts[7]
 - Index statistics and access patterns[7]
 - I/O costs for different join strategies[7]
-- Query execution times for sample workloads
+- Query execution times
 
 ```sql
 ANALYZE stream_view;
@@ -111,13 +111,12 @@ ANALYZE base_table;
    - Collect stream metrics via Flink metrics system
    - Gather PostgreSQL table statistics using ANALYZE
    - Monitor actual query execution patterns
-   - Monitor Totaltime, ResponseTime and BytesSent [9]
 
 2. **Cost Estimation**
-   - Calculate estimated I/O costs for regular join
+   - Calculate estimated costs for regular join
    - Estimate network transfer costs for semi-join
    - Consider state size impact for stream processing
-   - Factor in data skew and distribution[4]
+   - Factor in data distribution[4]
 
 3. **Decision Making**
    - Compare costs of semi-join vs regular join
