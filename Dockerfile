@@ -78,7 +78,7 @@ RUN chmod +x setup.sql join.sql
 
 
 # Install Flink
-ENV FLINK_VERSION=1.20.0
+ENV FLINK_VERSION=1.19.0
 ENV SCALA_VERSION=2.12
 ENV FLINK_HOME=/opt/flink
 

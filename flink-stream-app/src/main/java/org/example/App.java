@@ -1,18 +1,18 @@
 package org.example;
 
 import org.apache.flink.api.common.JobID;
-import org.apache.flink.configuration.Configuration;
 import org.apache.flink.runtime.jobgraph.JobGraph;
-import org.apache.flink.runtime.minicluster.MiniCluster;
-import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
-import org.apache.flink.table.api.DataTypes;
-import org.apache.flink.table.api.Schema;
-import org.apache.flink.table.api.Table;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.runtime.minicluster.MiniCluster;
+import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
+import org.apache.flink.table.api.*;
 import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
+import org.apache.flink.types.Row;
 
 public class App {
+
     public static void main(String[] args) throws Exception {
         String ipAddress = "127.0.0.1";
         int port = 8083;
@@ -21,13 +21,15 @@ public class App {
         // Setting up the configuration
         configuration.setString("rest.address", ipAddress);
         configuration.setInteger("rest.port", port);
-        configuration.setInteger("taskmanager.numberOfTaskSlots", 4);
         configuration.setInteger("taskmanager.memory.process.size", 1024);
+        //configuration.setInteger("taskmanager.numberOfTaskSlots",1);
         configuration.setString("table.exec.resource.default-parallelism", "1");
         configuration.setBoolean("table.dynamic-table-options.enabled", true);
         configuration.setString("restart-strategy", "fixed-delay");
         configuration.setString("restart-strategy.fixed-delay.attempts", "3");
         configuration.setString("restart-strategy.fixed-delay.delay", "10s");
+        configuration.setString("akka.ask.timeout", "60 s");
+
 
         // MiniCluster configuration
         MiniClusterConfiguration miniClusterConfig = new MiniClusterConfiguration.Builder()
@@ -42,28 +44,41 @@ public class App {
         try {
             // Creating StreamExecutionEnvironment and StreamTableEnvironment
             StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
-            StreamTableEnvironment tEnv = StreamTableEnvironment.create(env);
-            env.setParallelism(1);
+            TableEnvironment tEnv = StreamTableEnvironment.create(env);
+            // Fully programmatic
+            //tEnv.fromValues(1).execute().print();
 
-            // Adding a source stream
-            DataStream<Integer> sourceStream = env.addSource(new RandomBinaryGenerator());
+            //StreamTableEnvironment tableEnv = StreamTableEnvironment.create(env);
+
+            // -- Create a table from a DataGen source
+
+            // By default, the source is unbounded.
+
+            Table table =
+                    tEnv.from(
+                            TableDescriptor.forConnector("datagen")
+                                    .schema(
+                                            Schema.newBuilder()
+                                                    .column("id", DataTypes.BIGINT())
+                                                    .column("name", DataTypes.STRING())
+                                                    .build())
+                                    .option("rows-per-second", "10")
+                                    .option("fields.id.min", "100")
+                                    .option("fields.id.max", "999")
+                                    .option("fields.name.length", "32")
+                                    .build());
 
             // Registering a catalog and using it
             tEnv.executeSql("CREATE CATALOG myCatalog WITH ('type'='generic_in_memory')");
             tEnv.useCatalog("myCatalog");
+            tEnv.createTemporaryView("stream_job", table);
+            // -- Print locally while staying in Table API
 
-            // Printing the stream to console
-            sourceStream.print().name("Console Sink");
-
-            // Converting DataStream to Table and creating a temporary view
-            Table sourceTable = tEnv.fromDataStream(sourceStream,
-                    Schema.newBuilder()
-                            .column("f0", DataTypes.INT())
-                            .build());
-            tEnv.createTemporaryView("stream_job", sourceTable);
-
+            //table.execute().print();
             // Executing the job and starting the Flink cluster
-            JobGraph jobGraph = env.getStreamGraph().getJobGraph();
+            DataStream<Row> dataStream = ((StreamTableEnvironment) tEnv).toDataStream(table);
+            JobGraph jobGraph = env.getStreamGraph(dataStream.getTransformation().isParallelismConfigured()).getJobGraph();
+            //JobGraph jobGraph = env.getStreamGraph().getJobGraph();
             JobID jobId = miniCluster.submitJob(jobGraph).get().getJobID();
 
             System.out.println("Flink Job started with JobID: " + jobId);
@@ -75,5 +90,6 @@ public class App {
             // Closing the cluster
             miniCluster.close();
         }
+
     }
 }
