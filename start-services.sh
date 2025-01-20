@@ -12,6 +12,7 @@ done
 echo "PostgreSQL is up and running."
 
 # Start Flink job
+start-service.sh
 flink run /flink/stream-job.jar & 
 
 # Keep the container running

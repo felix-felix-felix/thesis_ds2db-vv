@@ -1,7 +1,10 @@
 package org.example;
 
 import org.apache.flink.api.common.JobID;
+import org.apache.flink.configuration.AkkaOptions;
+import org.apache.flink.configuration.RestOptions;
 import org.apache.flink.runtime.jobgraph.JobGraph;
+import org.apache.flink.runtime.rest.RestServerEndpointConfiguration;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.configuration.Configuration;
@@ -22,16 +25,14 @@ public class App {
         configuration.setString("rest.address", ipAddress);
         configuration.setInteger("rest.port", port);
         configuration.setInteger("taskmanager.memory.process.size", 1024);
-        //configuration.setInteger("taskmanager.numberOfTaskSlots",1);
-        configuration.setString("table.exec.resource.default-parallelism", "1");
-        configuration.setBoolean("table.dynamic-table-options.enabled", true);
-        configuration.setString("restart-strategy", "fixed-delay");
-        configuration.setString("restart-strategy.fixed-delay.attempts", "3");
-        configuration.setString("restart-strategy.fixed-delay.delay", "10s");
-        configuration.setString("akka.ask.timeout", "60 s");
+        //configuration.setString("security.user", "Felix");
+        //configuration.setString("security.password", "Password");
+        configuration.setString(RestOptions.BIND_PORT, String.valueOf(8081));
+
+        configuration.setBoolean(RestOptions.ENABLE_FLAMEGRAPH, true);
+        configuration.setString(AkkaOptions.ASK_TIMEOUT, "5 min");
 
 
-        // MiniCluster configuration
         MiniClusterConfiguration miniClusterConfig = new MiniClusterConfiguration.Builder()
                 .setConfiguration(configuration)
                 .setNumTaskManagers(1)
@@ -39,6 +40,8 @@ public class App {
                 .build();
 
         MiniCluster miniCluster = new MiniCluster(miniClusterConfig);
+
+
         miniCluster.start();
 
         try {
@@ -85,11 +88,9 @@ public class App {
             System.out.println("Flink Cluster running at: http://" + ipAddress + ":" + port);
             System.out.println("Press Enter to stop...");
             System.in.read();
-
         } finally {
             // Closing the cluster
             miniCluster.close();
         }
-
     }
 }

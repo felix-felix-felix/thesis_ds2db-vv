@@ -1,10 +1,15 @@
 # Stage 1: Build Flink Stream Application
-FROM maven:3.8.3-openjdk-17-slim AS build-flink
+FROM maven:3.5-jdk-8-alpine AS build-flink
 WORKDIR /app/stream
-# Copy stream source code and build
+
+# Copy pom.xml and download dependencies
 COPY flink-stream-app/pom.xml .
 RUN mvn dependency:go-offline
+
+# Copy source code
 COPY flink-stream-app/src/main/java/org/example/ ./src/main/java/
+
+# Build the application
 RUN mvn clean package -DskipTests
 
 # Stage 2: Set up PostgreSQL with FDW and Initialize Database
@@ -78,7 +83,7 @@ RUN chmod +x setup.sql join.sql
 
 
 # Install Flink
-ENV FLINK_VERSION=1.19.0
+ENV FLINK_VERSION=1.20.0
 ENV SCALA_VERSION=2.12
 ENV FLINK_HOME=/opt/flink
 
