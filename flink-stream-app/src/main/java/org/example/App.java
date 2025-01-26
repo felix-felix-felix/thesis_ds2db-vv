@@ -1,18 +1,44 @@
 package org.example;
 
 import org.apache.flink.api.common.JobID;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.common.typeinfo.Types;
 import org.apache.flink.configuration.Configuration;
+import org.apache.flink.connector.datagen.source.DataGeneratorSource;
+import org.apache.flink.connector.datagen.source.GeneratorFunction;
 import org.apache.flink.runtime.jobgraph.JobGraph;
 import org.apache.flink.runtime.minicluster.MiniCluster;
 import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
 import org.apache.flink.streaming.api.datastream.DataStream;
+import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.streaming.api.functions.source.SourceFunction;
 import org.apache.flink.table.api.DataTypes;
 import org.apache.flink.table.api.Schema;
 import org.apache.flink.table.api.Table;
 import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
+import org.apache.flink.streaming.api.datastream.DataStream;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 
 public class App {
+
+    public static class GeneratorSource implements SourceFunction<String> {
+        private volatile boolean isRunning = true;
+
+        @Override
+        public void run(SourceFunction.SourceContext<String> ctx) throws Exception {
+            while (isRunning) {
+                ctx.collect("Generated data");
+                Thread.sleep(1000);
+            }
+        }
+
+        @Override
+        public void cancel() {
+            isRunning = false;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         String ipAddress = "127.0.0.1";
         int port = 8083;
@@ -46,7 +72,18 @@ public class App {
             env.setParallelism(1);
 
             // Adding a source stream
-            DataStream<Integer> sourceStream = env.addSource(new RandomBinaryGenerator());
+            GeneratorFunction<Long, String> generatorFunction = new GeneratorFunction<Long, String>() {
+                @Override
+                public String map(Long index) {
+                    return "Number: " + index;
+                }
+            };
+
+            long numberOfRecords = 1000;
+            ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+            Class clazz = classLoader.loadClass("org.example.DataGenerator");
+            Object obj = clazz.newInstance();
+            DataStreamSource<String> sourceStream = env.addSource((SourceFunction<String>) obj);
 
             // Registering a catalog and using it
             tEnv.executeSql("CREATE CATALOG myCatalog WITH ('type'='generic_in_memory')");
@@ -75,5 +112,6 @@ public class App {
             // Closing the cluster
             miniCluster.close();
         }
+
     }
 }

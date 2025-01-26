@@ -18,31 +18,32 @@
               <goal>shade</goal>
             </goals>
             <configuration>
+              <relocations>
+                <relocation>
+                  <pattern>org.example</pattern>
+                  <shadedPattern>org.example</shadedPattern>
+                </relocation>
+              </relocations>
               <filters>
                 <filter>
-                  <artifact>*:*</artifact>
-                  <excludes>
-                    <exclude>META-INF/*.SF</exclude>
-                    <exclude>META-INF/*.DSA</exclude>
-                    <exclude>META-INF/*.RSA</exclude>
-                  </excludes>
+                  <includes>
+                    <include>org/example/**</include>
+                  </includes>
                 </filter>
               </filters>
-              <transformers>
-                <transformer>
-                  <mainClass>org.example.App</mainClass>
-                </transformer>
-              </transformers>
             </configuration>
           </execution>
         </executions>
       </plugin>
       <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.8.1</version>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.2.0</version>
         <configuration>
-          <source>${java.version}</source>
-          <target>${java.version}</target>
+          <archive>
+            <manifest>
+              <mainClass>my.shaded.org.example.App</mainClass>
+            </manifest>
+          </archive>
         </configuration>
       </plugin>
     </plugins>
@@ -84,12 +85,6 @@
     </dependency>
     <dependency>
       <groupId>org.apache.flink</groupId>
-      <artifactId>flink-streaming-java</artifactId>
-      <version>1.20.0</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.flink</groupId>
       <artifactId>flink-connector-jdbc</artifactId>
       <version>3.2.0-1.19</version>
       <scope>test</scope>
@@ -105,8 +100,10 @@
     </dependencies>
   </dependencyManagement>
   <properties>
+    <maven.compiler.target>${java.version}</maven.compiler.target>
     <java.version>11</java.version>
-    <scala.version>2.12</scala.version>
+    <maven.compiler.source>${java.version}</maven.compiler.source>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <flink.version>1.20.0</flink.version>
   </properties>
 </project>
