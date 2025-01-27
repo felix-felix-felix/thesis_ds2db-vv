@@ -14,6 +14,8 @@ import org.apache.flink.table.api.*;
 import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
 import org.apache.flink.types.Row;
 
+import java.net.URI;
+
 public class App {
 
     public static void main(String[] args) throws Exception {
@@ -21,17 +23,28 @@ public class App {
         int port = 8083;
         Configuration configuration = new Configuration();
 
-        // Setting up the configuration
-        configuration.setString("rest.address", ipAddress);
-        configuration.setInteger("rest.port", port);
-        configuration.setInteger("taskmanager.memory.process.size", 1024);
-        //configuration.setString("security.user", "Felix");
-        //configuration.setString("security.password", "Password");
-        configuration.setString(RestOptions.BIND_PORT, String.valueOf(8081));
+        // REST endpoint configuration
+        configuration.setString(RestOptions.BIND_ADDRESS, ipAddress);
+        configuration.setString(RestOptions.BIND_PORT, "8082-8090");
+        configuration.setInteger(RestOptions.PORT, 8083);
 
-        configuration.setBoolean(RestOptions.ENABLE_FLAMEGRAPH, true);
+        // REST endpoint bindings
+        configuration.setString("sql-gateway.endpoint.rest.bind-address", ipAddress);
+        configuration.setString("sql-gateway.endpoint.rest.bind-port", "8083");
+        String jdbcUrl = "jdbc:flink://" + ipAddress + ":8083";
+
+        // SQL Gateway endpoint settings
+        configuration.setString("sql-gateway.endpoint.rest.address", ipAddress);
+        configuration.setInteger("sql-gateway.endpoint.rest.port", 8083);
+        configuration.setString("sql-gateway.endpoint.type", "rest");
+
+        // Set additional configurations
         configuration.setString(AkkaOptions.ASK_TIMEOUT, "5 min");
-
+        configuration.setInteger("taskmanager.memory.process.size", 1024);
+        configuration.setString("session.idle-timeout", "1d");
+        configuration.setString("session.check-interval", "1h");
+        configuration.setInteger("session.max-count", 1000000);
+        configuration.setString("server.jvm_args", "-Xmx2018m -Xms1024m");
 
         MiniClusterConfiguration miniClusterConfig = new MiniClusterConfiguration.Builder()
                 .setConfiguration(configuration)
@@ -43,6 +56,11 @@ public class App {
 
 
         miniCluster.start();
+
+        URI restAddress = miniCluster.getRestAddress().get();
+        int selectedPort = restAddress.getPort();
+        System.out.println("Flink is running on " + jdbcUrl);
+
 
         try {
             // Creating StreamExecutionEnvironment and StreamTableEnvironment

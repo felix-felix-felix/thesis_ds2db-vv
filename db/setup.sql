@@ -10,7 +10,8 @@ CREATE SERVER flink_server
 FOREIGN DATA WRAPPER jdbc_fdw
 OPTIONS (
   drivername 'org.apache.flink.connector.jdbc.FlinkDriver',
-  url 'jdbc:flink://127.0.0.1:8083/stream_job',
+  url 'jdbc:flink://127.0.0.1:8083',
+  jarfile '/usr/lib/postgresql/flink-sql-jdbc-driver-bundle-1.20.0.jar',
   querytimeout '59'
 );
 CREATE FOREIGN TABLE stream_job (
@@ -24,3 +25,4 @@ CREATE FOREIGN TABLE stream_job (
 CREATE USER MAPPING FOR postgres
 SERVER flink_server
 OPTIONS (user 'Felix', password 'Password');
+

@@ -101,6 +101,12 @@ COPY --from=build-flink /app/stream/target/flink-stream-app-1.0-SNAPSHOT.jar /fl
 RUN curl https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-jdbc-driver-bundle/${FLINK_VERSION}/flink-sql-jdbc-driver-bundle-${FLINK_VERSION}.jar -O
 RUN mv flink-sql-jdbc-driver-bundle-${FLINK_VERSION}.jar /usr/share/postgresql/16/extension/
 
+
+RUN curl -O https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-jdbc-driver-bundle/1.20.0/flink-sql-jdbc-driver-bundle-1.20.0.jar
+
+RUN cp flink-sql-jdbc-driver-bundle-1.20.0.jar $(pg_config --pkglibdir)
+
+
 # Copy PostgreSQL setup
 #COPY --from=postgres-setup /docker-entrypoint-initdb.d /docker-entrypoint-initdb.d
 
