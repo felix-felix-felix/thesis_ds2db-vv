@@ -24,5 +24,5 @@ CREATE FOREIGN TABLE stream_job (
 );
 CREATE USER MAPPING FOR postgres
 SERVER flink_server
-OPTIONS (user 'Felix', password 'Password');
+OPTIONS (user '', password '');
 
