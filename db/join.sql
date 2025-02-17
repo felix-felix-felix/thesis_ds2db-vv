@@ -1,11 +1,10 @@
 SELECT 
-    objs.id AS pg_id,
-    objs.name AS pg_name,
-    flink_stream.value AS flink_value
-FROM 
-    objs
-JOIN 
-    flink_stream
-ON 
-    objs.id = flink_stream.id;
+    o.id AS pg_id,
+    o.name AS pg_name,
+    fs.value,
+    fs.event_time
+FROM objs o
+FULL JOIN flink_stream fs
+ON o.id = fs.stream_id
+WHERE fs.event_time > NOW() - INTERVAL '1 minute';
 

@@ -5,39 +5,16 @@ PORT := 5431
 
 .PHONY: build
 build:
-	docker build -t $(DOCKER_IMAGE_NAME) .
-
-.PHONY: run
-run:
-	docker run -d --name flink_and_psql_container -p 5432:5432 -p 8081:8081 flink_and_psql
-	#docker run -d --name flink_and_psql_container -p 5432:5432 -p 8081:8081 --user 999:999 flink_and_psql
-
+	sudo docker-compose up -d --build
 .PHONY: start 
-start:
-	docker start $(DOCKER_CONTAINER_NAME) 
-.PHONY: stop
-stop:
-	docker stop $(DOCKER_CONTAINER_NAME)
-
-.PHONY: rm
-rm:
-	docker rm $(DOCKER_CONTAINER_NAME)
-
-.PHONY: rmi
-rmi:
-	docker rmi $(DOCKER_IMAGE_NAME)
-
-.PHONY: restart
-restart: stop rm run
-
+start: 
+	docker-compose up -d
 .PHONY: clean
-clean: stop rm rmi
-
-.PHONY: psql
-psql:
-	docker exec -it $(DOCKER_CONTAINER_NAME) psql -U postgres
-
-.PHONY: bash
-bash:
-	docker exec -it $(DOCKER_CONTAINER_NAME) /bin/bash
+clean:
+	docker-compose down -v --remove-orphans
+.PHONY: restart 
+restart: 
+	make clean && make
+.PHONY: flink_join 
+flink_join: 
 

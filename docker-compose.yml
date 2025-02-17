@@ -1,27 +1,123 @@
-version: '3.9'
+version: '3.8'
+
 services:
+  jdk8:
+    build:
+      context: .
+      dockerfile: jdk8.Dockerfile
+    networks:
+      - flink-network
+  flink-jobmanager:
+    build:
+      context: .
+      dockerfile: flink.Dockerfile
+    mem_limit: 1g
+    mem_reservation: 768m
+    command: jobmanager
+    volumes:
+      - ./flink.sql:/opt/flink/flink.sql
+      - ./stream/join.sql:/opt/flink/join.sql
+      - ./stream/psqlcdc.sql:/opt/flink/psqlcdc.sql
+      - ./stream/setup.sql:/opt/flink/setup.sql
+      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        rest.address: 0.0.0.0
+    ports:
+      - "8081:8081"
+      - "6123:6123"
+    networks:
+      - flink-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    stop_grace_period: 30s  
+ 
+  flink-taskmanager:
+    build:
+      context: .
+      dockerfile: flink.Dockerfile
+    command: taskmanager
+    volumes:
+      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+    networks:
+      - flink-network
+
+  sql-gateway:
+    build:
+      context: .
+      dockerfile: flink.Dockerfile
+    command: ./bin/sql-gateway.sh start-foreground -Dsql-gateway.endpoint.rest.address=0.0.0.0 -Dsql-gateway.endpoint.rest.port=8083
+    ports:
+      - "8083:8083"
+    volumes:
+      - ./flink.sql:/opt/flink/flink.sql
+      - ./stream/join.sql:/opt/flink/join.sql
+      - ./stream/psqlcdc.sql:/opt/flink/psqlcdc.sql
+      - ./stream/setup.sql:/opt/flink/setup.sql
+      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        rest.address: 0.0.0.0
+        rest.port: 8081
+        sql-gateway.endpoint.rest.address: 0.0.0.0
+        sql-gateway.endpoint.rest.port: 8083
+    depends_on:
+      flink-jobmanager:
+        condition: service_healthy
+    networks:
+      - flink-network
+  
   postgres:
     build:
       context: .
-      dockerfile: Dockerfile
-    ports:
-      - "5432:5432"
+      dockerfile: postgresql.Dockerfile
+    command : ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    mem_limit: 512m
+    mem_reservation: 256m
     environment:
-      POSTGRES_DB: project_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres  
+      POSTGRES_PASSWORD: postgres  
+      POSTGRES_DB: pgdb      
+      POSTGRES_HOST_AUTH_METHOD: trust
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - flink-network
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/setup:/src
 
-  flink:
+  sqlline:
     build:
       context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8081:8081"
+      dockerfile: sqlline.Dockerfile
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+    networks:
+      - flink-network
 
 volumes:
-  pgdata:
+  postgres_data:
+
+
+networks:
+  flink-network:
+    driver: bridge
+    name: ds2db-network
+    attachable: true
 
