@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuite tests="1" failures="0" name="org.example.AppTest" time="0.003" errors="0" skipped="0">
+<testsuite tests="1" failures="0" name="org.example.AppTest" time="0.002" errors="0" skipped="0">
   <properties>
     <property name="jansi.mode" value="force"/>
     <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
-    <property name="java.vm.version" value="21.0.5+11-Ubuntu-1ubuntu124.10"/>
+    <property name="java.vm.version" value="21.0.6+7-Ubuntu-124.10.1"/>
     <property name="sun.boot.library.path" value="/usr/lib/jvm/java-21-openjdk-amd64/lib"/>
     <property name="maven.multiModuleProjectDirectory" value="/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/flink-stream-app"/>
     <property name="java.vm.vendor" value="Ubuntu"/>
@@ -16,7 +16,7 @@
     <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
     <property name="user.dir" value="/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/flink-stream-app"/>
     <property name="java.vm.compressedOopsMode" value="Zero based"/>
-    <property name="java.runtime.version" value="21.0.5+11-Ubuntu-1ubuntu124.10"/>
+    <property name="java.runtime.version" value="21.0.6+7-Ubuntu-124.10.1"/>
     <property name="os.arch" value="amd64"/>
     <property name="java.io.tmpdir" value="/tmp"/>
     <property name="line.separator" value="
@@ -33,7 +33,7 @@
     <property name="java.class.version" value="65.0"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
-    <property name="os.version" value="6.11.0-13-generic"/>
+    <property name="os.version" value="6.11.0-14-generic"/>
     <property name="library.jansi.path" value="/usr/share/maven/lib/jansi-native"/>
     <property name="user.home" value="/home/felix"/>
     <property name="user.timezone" value="Europe/Berlin"/>
@@ -43,20 +43,20 @@
     <property name="java.class.path" value="/usr/share/maven/boot/plexus-classworlds-2.x.jar"/>
     <property name="java.vm.specification.version" value="21"/>
     <property name="sun.arch.data.model" value="64"/>
-    <property name="sun.java.command" value="org.codehaus.plexus.classworlds.launcher.Launcher clean package"/>
+    <property name="sun.java.command" value="org.codehaus.plexus.classworlds.launcher.Launcher package"/>
     <property name="java.home" value="/usr/lib/jvm/java-21-openjdk-amd64"/>
     <property name="user.language" value="en"/>
     <property name="java.specification.vendor" value="Oracle Corporation"/>
     <property name="java.vm.info" value="mixed mode, sharing"/>
-    <property name="java.version" value="21.0.5"/>
+    <property name="java.version" value="21.0.6"/>
     <property name="native.encoding" value="UTF-8"/>
     <property name="java.vendor" value="Ubuntu"/>
     <property name="maven.home" value="/usr/share/maven"/>
     <property name="file.separator" value="/"/>
-    <property name="java.version.date" value="2024-10-15"/>
+    <property name="java.version.date" value="2025-01-21"/>
     <property name="java.vendor.url.bug" value="https://bugs.launchpad.net/ubuntu/+source/openjdk-21"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="sun.cpu.endian" value="little"/>
   </properties>
-  <testcase classname="org.example.AppTest" name="testApp" time="0.003"/>
+  <testcase classname="org.example.AppTest" name="testApp" time="0.002"/>
 </testsuite>

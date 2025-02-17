@@ -110,7 +110,7 @@ under the License.
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.7.3</version>
+            <version>42.7.4</version>
         </dependency>
         <dependency>
             <groupId>org.apache.flink</groupId>
@@ -128,6 +128,7 @@ under the License.
             <artifactId>flink-connector-datagen</artifactId>
             <version>${flink.version}</version>
         </dependency>
+
 
         <!-- Add connector dependencies here. They must be in the default scope (compile). -->
 
@@ -310,3 +311,4 @@ under the License.
         </pluginManagement>
     </build>
 </project>
+
