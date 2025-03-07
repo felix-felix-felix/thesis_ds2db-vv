@@ -7,85 +7,78 @@ services:
       dockerfile: jdk8.Dockerfile
     networks:
       - flink-network
-  flink-jobmanager:
+
+  sql-client:
+    container_name: 'sql-client'
     build:
       context: .
-      dockerfile: flink.Dockerfile
-    mem_limit: 1g
-    mem_reservation: 768m
-    command: jobmanager
-    volumes:
-      - ./flink.sql:/opt/flink/flink.sql
-      - ./stream/join.sql:/opt/flink/join.sql
-      - ./stream/psqlcdc.sql:/opt/flink/psqlcdc.sql
-      - ./stream/setup.sql:/opt/flink/setup.sql
-      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
-    environment:
-      FLINK_PROPERTIES: |
-        jobmanager.rpc.address: flink-jobmanager
-        rest.address: 0.0.0.0
-    ports:
-      - "8081:8081"
-      - "6123:6123"
-    networks:
-      - flink-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8081"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    stop_grace_period: 30s  
- 
-  flink-taskmanager:
-    build:
-      context: .
-      dockerfile: flink.Dockerfile
-    command: taskmanager
-    volumes:
-      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
+      dockerfile: flink/Dockerfile
     depends_on:
-      flink-jobmanager:
+      jobmanager:
         condition: service_healthy
+    environment:
+      FLINK_JOBMANAGER_HOST: jobmanager
+    ports:
+    - "8083:8083"
+    volumes:
+      - ./settings/:/settings
     networks:
       - flink-network
 
-  sql-gateway:
-    build:
-      context: .
-      dockerfile: flink.Dockerfile
-    command: ./bin/sql-gateway.sh start-foreground -Dsql-gateway.endpoint.rest.address=0.0.0.0 -Dsql-gateway.endpoint.rest.port=8083
+  jobmanager:
+    image:  flink:1.19.0-scala_2.12-java11
     ports:
-      - "8083:8083"
-    volumes:
-      - ./flink.sql:/opt/flink/flink.sql
-      - ./stream/join.sql:/opt/flink/join.sql
-      - ./stream/psqlcdc.sql:/opt/flink/psqlcdc.sql
-      - ./stream/setup.sql:/opt/flink/setup.sql
-      - ./flink-conf.yaml:/opt/flink/conf/flink-conf.yaml
+      - "8081:8081"
+    mem_limit: 2g
+    mem_reservation: 1g
+    command: jobmanager
     environment:
-      FLINK_PROPERTIES: |
-        jobmanager.rpc.address: flink-jobmanager
-        rest.address: 0.0.0.0
-        rest.port: 8081
-        sql-gateway.endpoint.rest.address: 0.0.0.0
-        sql-gateway.endpoint.rest.port: 8083
-    depends_on:
-      flink-jobmanager:
-        condition: service_healthy
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+    volumes:
+      - ./settings/:/settings
+      - ./data/:/data
+      - ./flink/conf/:/opt/flink/conf
     networks:
       - flink-network
-  
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/overview"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    stop_grace_period: 30s
+
+  taskmanager:
+    image:  flink:1.19.0-scala_2.12-java11
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+    command: taskmanager
+    scale: 1
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 10
+    volumes:
+      - ./settings/:/settings
+      - ./data/:/data
+      - ./flink/conf/:/opt/flink/conf
+    networks:
+      - flink-network
+
   postgres:
     build:
       context: .
-      dockerfile: postgresql.Dockerfile
+      dockerfile: postgresql/Dockerfile
     command : ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
     mem_limit: 512m
     mem_reservation: 256m
     environment:
-      POSTGRES_USER: postgres  
-      POSTGRES_PASSWORD: postgres  
-      POSTGRES_DB: pgdb      
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pgdb
       POSTGRES_HOST_AUTH_METHOD: trust
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
@@ -113,7 +106,6 @@ services:
 
 volumes:
   postgres_data:
-
 
 networks:
   flink-network:

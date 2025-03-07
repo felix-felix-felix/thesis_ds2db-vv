@@ -1,0 +1,16 @@
+blob.server.port: 6124
+taskmanager.memory.process.size: 1024m
+sql-gateway.endpoint.rest.address: 0.0.0.0
+jobmanager.rpc.address: jobmanager
+sql-gateway.endpoint.rest.port: 8083
+env.log.file: flink.log
+jobmanager.memory.process.size: 1024m
+catalog.store.type: file
+table.catalog-store.kind: file
+query.server.port: 6125
+catalog.store.path: /opt/flink/catalogs
+sql-gateway.endpoint.type: rest
+env.log.dir: /opt/flink/log
+table.catalog-store.file.path: /opt/flink/catalogs
+taskmanager.numberOfTaskSlots: 10
+metrics.reporter.prom.class: org.apache.flink.metrics.prometheus.PrometheusReporter

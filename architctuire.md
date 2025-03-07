@@ -149,16 +149,18 @@ ANALYZE base_table;
 
 ### Architecture Draft
 
-*   Build a container that connects to the Flink metrics API and to the Postgres database.
+*   Build a container X that connects to the Flink metrics API and to the Postgres database.
+*   X comunicates with client, contains execution and delegation engine.
 *   Gather relevant statistics and analyze them with NumPy.
+*   Make execution plan based on statitics and send join delegation.
 *   A join can be conducted in four ways:
 
 |                | flink-side | psql-side     |
 | :------------- | :--------- | :------------ |
-| semi-join      |            |               |
-| not-semi-join  |            |               |
+| semi-join      |    x1      |     x2        |
+| not-semi-join  |    y1      |     y2        |
 
-Send via network to container what join to conduct.
+*   recive data and send it to client.
 
 ### Additional ideas 
 

@@ -17,4 +17,9 @@ restart:
 	make clean && make
 .PHONY: flink_join 
 flink_join: 
+	echo "not implemented"
+.PHONY: sqlline 
+sqlline:
+	docker exec -it thesis_ds2db-vv-sqlline-1 java -cp /sqlline.jar:/flink-sql-jdbc-driver-bundle.jar:/slf4j-api.jar:/slf4j-simple.jar sqlline.SqlLine
+
 
