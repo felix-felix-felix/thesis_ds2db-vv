@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y wget gnupg && \
     apt-get update && apt-get install -y \
     temurin-8-jdk \
     curl \
+    net-tools \
     gnupg \
     software-properties-common \
     make \
@@ -33,7 +34,7 @@ COPY postgresql/jars/target/flink-jdbc-all-1.0-SNAPSHOT-jar-with-dependencies.ja
 RUN chown postgres:postgres /usr/lib/postgresql/*.jar
 
 #RUN echo "jdbc.drivers=org.apache.flink.table.jdbc.FlinkDriver" > /var/lib/postgresql/jdbc.properties
-#RUN export CLASSPATH=/usr/lib/postgresql/flink-sql-jdbc-driver-bundle-1.19.0.jar:/usr/lib/postgresql/slf4j-api-1.7.36.jar:/usr/lib/postgresql/slf4j-reload4j-1.7.36.jar:/usr/lib/postgresql/log4j-1.2.17.jar
+#RUN export CLASSPATH=/usr/lib/postgresql/flink-sql-jdbc-driver-bundle-1.19.0.jar:/usr/lib/postgresql/slf4j-api-1.7.36.jar:/usr/lib/postgresql/slf4j-sqlreload4j-1.7.36.jar:/usr/lib/postgresql/log4j-1.2.17.jar
 RUN git clone https://github.com/pgspider/jdbc_fdw.git && \
     cd jdbc_fdw && \
     make USE_PGXS=1 && \
@@ -56,6 +57,9 @@ RUN mkdir -p /etc/jdbc/conf && \
     echo "jdbc.drivers=org.apache.flink.table.jdbc.FlinkDriver" > /etc/jdbc/conf/jdbc.properties
 COPY postgresql/scripts/* .
 COPY postgresql/postgresql.conf /etc/postgresql/postgresql.conf
+COPY postgresql/pg_hba.conf /etc/postgresql/pg_hba.conf
 RUN chmod 600 /etc/postgresql/postgresql.conf && \
-    chown postgres:postgres /etc/postgresql/postgresql.conf
+    chmod 600 /etc/postgresql/pg_hba.conf && \
+    chown postgres:postgres /etc/postgresql/postgresql.conf && \
+    chown postgres:postgres /etc/postgresql/pg_hba.conf
 CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]

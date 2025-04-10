@@ -13,6 +13,7 @@ services:
     build:
       context: .
       dockerfile: flink/Dockerfile
+    image: sql-client:local
     depends_on:
       jobmanager:
         condition: service_healthy
@@ -26,7 +27,11 @@ services:
       - flink-network
 
   jobmanager:
-    image:  flink:1.19.0-scala_2.12-java11
+    container_name: 'jobmanager'
+    #image:  flink:1.19.0-scala_2.12-java11
+    build:
+      context: .
+      dockerfile: flink/jobmanager.Dockerfile
     ports:
       - "8081:8081"
     mem_limit: 2g
@@ -50,10 +55,17 @@ services:
     stop_grace_period: 30s
 
   taskmanager:
-    image:  flink:1.19.0-scala_2.12-java11
+    container_name: 'taskmanager'
+    #image:  flink:1.19.0-scala_2.12-java11
+    build:
+      context: .
+      dockerfile: flink/taskmanager.Dockerfile
     depends_on:
       jobmanager:
         condition: service_healthy
+      sql-client:
+        condition: service_started
+    image: taskmanager:local
     command: taskmanager
     scale: 1
     environment:
@@ -66,9 +78,13 @@ services:
       - ./data/:/data
       - ./flink/conf/:/opt/flink/conf
     networks:
-      - flink-network
+      flink-network:      
+        aliases:
+          - flink-task
+
 
   postgres:
+    container_name: 'postgres'
     build:
       context: .
       dockerfile: postgresql/Dockerfile
@@ -82,17 +98,19 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
       PGDATA: /var/lib/postgresql/data/pgdata
     ports:
-      - "5433:5432"
+      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - flink-network
+      flink-network:
+        aliases:
+          - postgres-db
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/setup:/src
+      - ./postgresql/scripts/setup:/src
 
   sqlline:
     build:
@@ -103,7 +121,6 @@ services:
         condition: service_healthy
     networks:
       - flink-network
-
 volumes:
   postgres_data:
 

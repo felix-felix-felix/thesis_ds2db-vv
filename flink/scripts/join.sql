@@ -1,16 +1,28 @@
 SET 'sql-client.execution.result-mode' = 'TABLEAU';
 
-USE CATALOG my_catalog;
+CREATE CATALOG pg_catalog WITH(
+    'type' = 'jdbc',
+    'default-database' = 'pgdb',
+    'username' = 'postgres',
+    'password' = 'postgres',
+    'base-url' = 'jdbc:postgresql://postgres:5432'
+);
 
-USE default_database;
+SELECT * FROM pg_catalog.pgdb.objs;
 
-SELECT * FROM stream_table;
+CREATE TABLE stream_table (
+    stream_id INT,
+    val STRING,
+    `event_time` TIMESTAMP(3)
+) WITH (
+    'connector' = 'datagen',
+    'rows-per-second' = '1',
+    'fields.stream_id.kind' = 'sequence',
+    'fields.stream_id.start' = '1',
+    'fields.stream_id.end' = '1000',
+    'fields.val.length' = '10'
+);
 
---CREATE TEMPORARY VIEW joined_view AS
---SELECT s.*, p.name AS pg_name 
---FROM stream_table s
---LEFT JOIN postgres_table p 
---ON s.stream_id = p.id;
-
-
---SELECT * FROM joined_view;
+SELECT * 
+FROM pg_catalog.pgdb.objs, stream_table
+WHERE pg_catalog.pgdb.objs.id = stream_table.stream_id;

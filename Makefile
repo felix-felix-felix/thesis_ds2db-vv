@@ -9,12 +9,22 @@ build:
 .PHONY: start 
 start: 
 	docker-compose up -d
+.PHONY: flink 
+flink:
+	docker exec -it flink /opt/sql-client/sql-client.sh
+.PHONY: psql  
+psql:
+	docker exec -it postgres psql -U postgres -d pgdb
 .PHONY: clean
 clean:
 	docker-compose down -v --remove-orphans
 .PHONY: restart 
 restart: 
 	make clean && make
+.PHONY: reset
+reset: 
+	docker-compose down -v && docker-compose build --no-cache &&docker-compose up -d
+
 .PHONY: flink_join 
 flink_join: 
 	echo "not implemented"
