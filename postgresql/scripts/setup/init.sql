@@ -1,3 +1,6 @@
+--DROP SCHEMA public CASCADE;
+--CREATE SCHEMA public;
+CREATE DATABASE hivemetastore;
 \c pgdb;
 DROP TABLE IF EXISTS objs;
 CREATE TABLE objs (
@@ -13,5 +16,4 @@ ALTER TABLE public.objs REPLICA IDENTITY FULL;
 
 -- In db/setup.sql
 CREATE EXTENSION IF NOT EXISTS jdbc_fdw;
-
 

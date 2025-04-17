@@ -5,10 +5,10 @@ PORT := 5431
 
 .PHONY: build
 build:
-	sudo docker-compose up -d --build
+	sudo docker compose up -d --build
 .PHONY: start 
 start: 
-	docker-compose up -d
+	docker compose up -d
 .PHONY: flink 
 flink:
 	docker exec -it flink /opt/sql-client/sql-client.sh
@@ -17,13 +17,13 @@ psql:
 	docker exec -it postgres psql -U postgres -d pgdb
 .PHONY: clean
 clean:
-	docker-compose down -v --remove-orphans
+	docker compose down -v --remove-orphans
 .PHONY: restart 
 restart: 
 	make clean && make
 .PHONY: reset
 reset: 
-	docker-compose down -v && docker-compose build --no-cache &&docker-compose up -d
+	docker compose down -v && docker compose build --no-cache &&docker compose up -d
 
 .PHONY: flink_join 
 flink_join: 

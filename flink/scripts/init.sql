@@ -1,8 +1,16 @@
-CREATE CATALOG my_catalog WITH (
-    'type' = 'generic_in_memory'
+--CREATE CATALOG my_catalog WITH (
+--    'type' = 'generic_in_memory'
+--);
+CREATE CATALOG my_hive WITH (
+    'type' = 'hive',
+    'hive-conf-dir' = '/opt/hive/conf',
+    'default-database' = 'default',
+    'hive-version' = '3.1.3'
 );
 
-USE CATALOG my_catalog;
+--USE CATALOG my_catalog;
+
+USE CATALOG my_hive;
 
 CREATE DATABASE IF NOT EXISTS default_database;
 

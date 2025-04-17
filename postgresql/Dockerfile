@@ -52,6 +52,8 @@ log4j.appender.console.layout=org.apache.log4j.PatternLayout\n\
 log4j.appender.console.layout.ConversionPattern=%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1}:%L - %m%n" \
     > /etc/jdbc/conf/log4j.properties
 
+#COPY postgresql/scripts/setup/init.sql /docker-entrypoint-initdb.d/init.sql
+
 # Create a directory for Java configuration
 RUN mkdir -p /etc/jdbc/conf && \
     echo "jdbc.drivers=org.apache.flink.table.jdbc.FlinkDriver" > /etc/jdbc/conf/jdbc.properties
