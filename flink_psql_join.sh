@@ -172,3 +172,175 @@ psql_run_query "SELECT CURRENT_TIME;"
 psql_run_query "SELECT stream_id FROM stream_job WHERE stream_id IS NOT NULL LIMIT 1;"
 psql_run_query "SELECT * FROM stream_job LIMIT 5;"
 
+#  docker exec -it sqlline bash
+#  root@b2d59d7d5664:/# java -cp "flink-sql-jdbc-driver-bundle.jar" org.apache.flink.table.client.SqlClient
+#  Exception in thread "main" java.lang.NoClassDefFoundError: org/slf4j/LoggerFactory
+        #  at org.apache.flink.table.client.SqlClient.<clinit>(SqlClient.java:69)
+#  Caused by: java.lang.ClassNotFoundException: org.slf4j.LoggerFactory
+        #  at java.net.URLClassLoader.findClass(URLClassLoader.java:387)
+        #  at java.lang.ClassLoader.loadClass(ClassLoader.java:418)
+        #  at sun.misc.Launcher$AppClassLoader.loadClass(Launcher.java:352)
+        #  at java.lang.ClassLoader.loadClass(ClassLoader.java:351)
+        #  ... 1 more
+#  root@b2d59d7d5664:/# java -cp "sqlline.jar:slf4j-api.jar:slf4j-simple.jar:flink-sql-jdbc-driver-bundle.jar" sqlline.SqlLine
+#  sqlline version 1.12.0
+#  sqlline> !connect jdbc:flink://flink:8083
+#  Enter username for jdbc:flink://flink:8083:
+#  Enter password for jdbc:flink://flink:8083:
+#  [main] INFO org.apache.flink.table.client.gateway.ExecutorImpl - Open session to http://flink:8083 with connection version: V2.
+#  Error: FlinkConnection#setReadOnly is not supported yet. (state=,code=0)
+#  Error: FlinkDatabaseMetaData#getDefaultTransactionIsolation is not supported (state=,code=0)
+#  0: jdbc:flink://flink:8083> select * from stream_job;
+#  >
+#  org.apache.flink.table.client.gateway.SqlExecutionException: Failed to get response for the operation e78ebd9c-d335-4ab0-8828-2bc8ffe77377.
+        #  at org.apache.flink.table.client.gateway.ExecutorImpl.getFetchResultResponse(ExecutorImpl.java:489)
+        #  at org.apache.flink.table.client.gateway.ExecutorImpl.fetchUtilResultsReady(ExecutorImpl.java:449)
+        #  at org.apache.flink.table.client.gateway.ExecutorImpl.executeStatement(ExecutorImpl.java:310)
+        #  at org.apache.flink.table.jdbc.FlinkStatement.executeInternal(FlinkStatement.java:137)
+        #  at org.apache.flink.table.jdbc.FlinkStatement.execute(FlinkStatement.java:122)
+        #  at sqlline.Commands.executeSingleQuery(Commands.java:1130)
+        #  at sqlline.Commands.execute(Commands.java:1079)
+        #  at sqlline.Commands.sql(Commands.java:1033)
+        #  at sqlline.SqlLine.dispatch(SqlLine.java:822)
+        #  at sqlline.SqlLine.begin(SqlLine.java:596)
+        #  at sqlline.SqlLine.start(SqlLine.java:269)
+        #  at sqlline.SqlLine.main(SqlLine.java:208)
+#  Caused by: org.apache.flink.runtime.rest.util.RestClientException: [Internal server error., <Exception on server side:
+#  org.apache.flink.table.gateway.api.utils.SqlGatewayException: org.apache.flink.table.gateway.api.utils.SqlGatewayException: Failed to fetchResults.
+        #  at org.apache.flink.table.gateway.rest.handler.statement.FetchResultsHandler.handleRequest(FetchResultsHandler.java:91)
+        #  at org.apache.flink.table.gateway.rest.handler.AbstractSqlGatewayRestHandler.respondToRequest(AbstractSqlGatewayRestHandler.java:84)
+        #  at org.apache.flink.table.gateway.rest.handler.AbstractSqlGatewayRestHandler.respondToRequest(AbstractSqlGatewayRestHandler.java:52)
+        #  at org.apache.flink.runtime.rest.handler.AbstractHandler.respondAsLeader(AbstractHandler.java:196)
+        #  at org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.lambda$channelRead0$0(LeaderRetrievalHandler.java:88)
+        #  at java.base/java.util.Optional.ifPresent(Optional.java:183)
+        #  at org.apache.flink.util.OptionalConsumer.ifPresent(OptionalConsumer.java:45)
+        #  at org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.channelRead0(LeaderRetrievalHandler.java:85)
+        #  at org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.channelRead0(LeaderRetrievalHandler.java:50)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+        #  at org.apache.flink.runtime.rest.handler.router.RouterHandler.routed(RouterHandler.java:115)
+        #  at org.apache.flink.runtime.rest.handler.router.RouterHandler.channelRead0(RouterHandler.java:94)
+        #  at org.apache.flink.runtime.rest.handler.router.RouterHandler.channelRead0(RouterHandler.java:55)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+        #  at org.apache.flink.shaded.netty4.io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:103)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+        #  at org.apache.flink.runtime.rest.FileUploadHandler.channelRead0(FileUploadHandler.java:233)
+        #  at org.apache.flink.runtime.rest.FileUploadHandler.channelRead0(FileUploadHandler.java:70)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436)
+        #  at org.apache.flink.shaded.netty4.io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:346)
+        #  at org.apache.flink.shaded.netty4.io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:318)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1410)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:919)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:166)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:788)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650)
+        #  at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+        #  at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+        #  at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+        #  at java.base/java.lang.Thread.run(Thread.java:829)
+#  Caused by: org.apache.flink.table.gateway.api.utils.SqlGatewayException: Failed to fetchResults.
+        #  at org.apache.flink.table.gateway.service.SqlGatewayServiceImpl.fetchResults(SqlGatewayServiceImpl.java:229)
+        #  at org.apache.flink.table.gateway.rest.handler.statement.FetchResultsHandler.handleRequest(FetchResultsHandler.java:89)
+        #  ... 48 more
+#  Caused by: org.apache.flink.table.gateway.service.utils.SqlExecutionException: Failed to execute the operation e78ebd9c-d335-4ab0-8828-2bc8ffe77377.
+        #  at org.apache.flink.table.gateway.service.operation.OperationManager$Operation.processThrowable(OperationManager.java:414)
+        #  at org.apache.flink.table.gateway.service.operation.OperationManager$Operation.lambda$run$0(OperationManager.java:267)
+        #  at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+        #  at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+        #  at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+        #  at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+        #  at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+        #  at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+        #  ... 1 more
+#  Caused by: org.apache.flink.table.api.ValidationException: SQL validation failed. From line 1, column 15 to line 1, column 24: Object 'stream_job' not found
+        #  at org.apache.flink.table.planner.calcite.FlinkPlannerImpl.org$apache$flink$table$planner$calcite$FlinkPlannerImpl$$validate(FlinkPlannerImpl.scala:200)
+        #  at org.apache.flink.table.planner.calcite.FlinkPlannerImpl.validate(FlinkPlannerImpl.scala:117)
+        #  at org.apache.flink.table.planner.operations.SqlNodeToOperationConversion.convert(SqlNodeToOperationConversion.java:259)
+        #  at org.apache.flink.table.planner.delegation.ParserImpl.parse(ParserImpl.java:106)
+        #  at org.apache.flink.table.gateway.service.operation.OperationExecutor.executeStatement(OperationExecutor.java:210)
+        #  at org.apache.flink.table.gateway.service.SqlGatewayServiceImpl.lambda$executeStatement$1(SqlGatewayServiceImpl.java:212)
+        #  at org.apache.flink.table.gateway.service.operation.OperationManager.lambda$submitOperation$1(OperationManager.java:119)
+        #  at org.apache.flink.table.gateway.service.operation.OperationManager$Operation.lambda$run$0(OperationManager.java:258)
+        #  ... 7 more
+#  Caused by: org.apache.calcite.runtime.CalciteContextException: From line 1, column 15 to line 1, column 24: Object 'stream_job' not found
+        #  at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+        #  at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+        #  at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+        #  at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+        #  at org.apache.calcite.runtime.Resources$ExInstWithCause.ex(Resources.java:505)
+        #  at org.apache.calcite.sql.SqlUtil.newContextException(SqlUtil.java:932)
+        #  at org.apache.calcite.sql.SqlUtil.newContextException(SqlUtil.java:917)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.newValidationError(SqlValidatorImpl.java:5276)
+        #  at org.apache.calcite.sql.validate.IdentifierNamespace.resolveImpl(IdentifierNamespace.java:183)
+        #  at org.apache.calcite.sql.validate.IdentifierNamespace.validateImpl(IdentifierNamespace.java:188)
+        #  at org.apache.calcite.sql.validate.AbstractNamespace.validate(AbstractNamespace.java:89)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateNamespace(SqlValidatorImpl.java:1059)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateQuery(SqlValidatorImpl.java:1034)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateFrom(SqlValidatorImpl.java:3319)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateFrom(SqlValidatorImpl.java:3301)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateSelect(SqlValidatorImpl.java:3628)
+        #  at org.apache.calcite.sql.validate.SelectNamespace.validateImpl(SelectNamespace.java:64)
+        #  at org.apache.calcite.sql.validate.AbstractNamespace.validate(AbstractNamespace.java:89)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateNamespace(SqlValidatorImpl.java:1059)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateQuery(SqlValidatorImpl.java:1034)
+        #  at org.apache.calcite.sql.SqlSelect.validate(SqlSelect.java:248)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validateScopedExpression(SqlValidatorImpl.java:1009)
+        #  at org.apache.calcite.sql.validate.SqlValidatorImpl.validate(SqlValidatorImpl.java:758)
+        #  at org.apache.flink.table.planner.calcite.FlinkPlannerImpl.org$apache$flink$table$planner$calcite$FlinkPlannerImpl$$validate(FlinkPlannerImpl.scala:196)
+        #  ... 14 more
+#  Caused by: org.apache.calcite.sql.validate.SqlValidatorException: Object 'stream_job' not found
+        #  at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+        #  at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+        #  at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+        #  at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+        #  at org.apache.calcite.runtime.Resources$ExInstWithCause.ex(Resources.java:505)
+        #  at org.apache.calcite.runtime.Resources$ExInst.ex(Resources.java:599)
+        #  ... 33 more
+#  
+#  End of exception on server side>]
+        #  at org.apache.flink.runtime.rest.RestClient.parseResponse(RestClient.java:644)
+        #  at org.apache.flink.runtime.rest.RestClient.lambda$submitRequest$6(RestClient.java:628)
+        #  at java.util.concurrent.CompletableFuture.uniCompose(CompletableFuture.java:966)
+        #  at java.util.concurrent.CompletableFuture$UniCompose.tryFire(CompletableFuture.java:940)
+        #  at java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:456)
+        #  at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+        #  at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+        #  at java.lang.Thread.run(Thread.java:750)
+#  0: jdbc:flink://flink:8083> show catalogs;
+#  +-----------------+
+#  |  catalog name   |
+#  +-----------------+
+#  | default_catalog |
+#  +-----------------+
+#  1 row selected (0.173 seconds)
+#  0: jdbc:flink://flink:8083> show databases;
+#  +------------------+
+#  |  database name   |
+#  +------------------+
+#  | default_database |
+#  +------------------+
+#  1 row selected (0.134 seconds)
+#  0: jdbc:flink://flink:8083> show tables;
+#  +------------+
+#  | table name |
+#  +------------+
+#  No rows selected (0.116 seconds)
+#  0: jdbc:flink://flink:8083>
