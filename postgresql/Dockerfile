@@ -29,6 +29,23 @@ RUN mkdir -p /usr/lib64 && \
 #    wget https://repo1.maven.org/maven2/org/apache/flink/flink-sql-jdbc-driver-bundle/1.19.0/flink-sql-jdbc-driver-bundle-1.19.0.jar && \
 #    wget https://repo1.maven.org/maven2/org/apache/flink/flink-connector-jdbc/3.2.0-1.19/flink-connector-jdbc-3.2.0-1.19.jar
 
+# multicorn 
+# Python for Multicorn
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-venv \
+    postgresql-server-dev-17 \
+    git make gcc \
+    libpq-dev
+RUN pip3 install --break-system-packages multicorn
+RUN pip3 install --break-system-packages requests
+RUN git clone https://github.com/pgsql-io/multicorn2.git && \
+    cd multicorn2 && \
+    make && make install
+COPY postgresql/fdw/flink_fdw.py /usr/share/postgresql/extension/flink_fdw.py
+COPY postgresql/fdw/flink_fdw.py /usr/local/lib/python3.11/dist-packages/flink_fdw.py
+COPY postgresql/fdw/__init__.py /usr/local/lib/python3.11/dist-packages/__init__.py
+
+
 COPY postgresql/jars/target/flink-jdbc-all-1.0-SNAPSHOT-jar-with-dependencies.jar /usr/lib/postgresql/
 
 RUN chown postgres:postgres /usr/lib/postgresql/*.jar

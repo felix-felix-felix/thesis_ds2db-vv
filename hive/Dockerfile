@@ -8,6 +8,9 @@ RUN apt-get update && \
 RUN wget -P /opt/hive/lib/ \
     https://jdbc.postgresql.org/download/postgresql-42.7.3.jar
 
+RUN mkdir -p /tmp/hive/warehouse && \
+    chmod -R 777 /tmp/hive
+
 USER hive 
 COPY hive/scripts/start-hive.sh /opt/hive/start-hive.sh
 

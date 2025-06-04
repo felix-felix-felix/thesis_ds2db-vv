@@ -1,16 +1,19 @@
---CREATE CATALOG my_catalog WITH (
---    'type' = 'generic_in_memory'
---);
-CREATE CATALOG my_hive WITH (
-    'type' = 'hive',
-    'hive-conf-dir' = '/opt/hive/conf',
-    'default-database' = 'default',
-    'hive-version' = '3.1.3'
+SET 'sql-client.execution.result-mode' = 'TABLEAU';
+
+CREATE CATALOG my_catalog WITH (
+    'type' = 'generic_in_memory'
 );
 
---USE CATALOG my_catalog;
+--CREATE CATALOG my_hive WITH (
+    --'type' = 'hive',
+    --'hive-conf-dir' = '/opt/hive/conf',
+    --'default-database' = 'default',
+    --'hive-version' = '3.1.3'
+--);
 
-USE CATALOG my_hive;
+USE CATALOG my_catalog;
+
+--USE CATALOG my_hive;
 
 CREATE DATABASE IF NOT EXISTS default_database;
 
@@ -29,3 +32,4 @@ CREATE TABLE stream_table (
     'fields.val.length' = '10'
 );
 
+SELECT * FROM stream_table;

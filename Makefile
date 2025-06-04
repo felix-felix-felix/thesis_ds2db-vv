@@ -9,18 +9,43 @@ build:
 .PHONY: start 
 start: 
 	docker compose up -d
-.PHONY: flink 
+
+.PHONY: flink psql
+
 flink:
-	docker exec -it flink /opt/sql-client/sql-client.sh
-.PHONY: psql  
+ifeq ($(strip $(script)),)
+	docker exec -it sql-client /opt/sql-client/bin/sql-client.sh
+else
+	cat $(script)
+	docker cp $(script) sql-client:/tmp/script.sql
+	docker exec -it sql-client /opt/sql-client/bin/sql-client.sh -f /tmp/script.sql
+endif
+
 psql:
+ifeq ($(strip $(script)),)
 	docker exec -it postgres psql -U postgres -d pgdb
+else
+	cat $(script)
+	docker cp $(script) postgres:/tmp/script.sql
+	docker exec -it postgres psql -U postgres -d pgdb -f /tmp/script.sql
+endif
+
 .PHONY: clean
 clean:
+ifeq ($(container),)
 	docker compose down -v --remove-orphans
-.PHONY: restart 
-restart: 
-	make clean && make
+else
+	docker compose stop $(container) && docker compose rm -f $(container)
+endif
+
+.PHONY: restart
+restart:
+ifeq ($(container),)
+		make clean && make
+else
+	make clean container=$(container) && docker compose up -d $(container)
+endif
+
 .PHONY: reset
 reset: 
 	docker compose down -v && docker compose build --no-cache &&docker compose up -d

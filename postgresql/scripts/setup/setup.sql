@@ -15,20 +15,11 @@ ALTER TABLE public.objs REPLICA IDENTITY FULL;
 CREATE EXTENSION IF NOT EXISTS jdbc_fdw;
 
 DROP SERVER IF EXISTS flink_server CASCADE;
-
-CREATE SERVER flink_serverrr
-FOREIGN DATA WRAPPER jdbc_fdw
-OPTIONS (
-    drivername 'org.apache.flink.table.jdbc.FlinkDriver',
-    url 'jdbc:flink://sql-client:8083/v1',
-    jarfile '/usr/lib/postgresql/flink-sql-jdbc-driver-bundle-1.19.0.jar:/usr/lib/postgresql/slf4j-api-1.7.36.jar'
-);
 CREATE SERVER flink_server
 FOREIGN DATA WRAPPER jdbc_fdw
 OPTIONS (
     drivername 'org.apache.flink.table.jdbc.FlinkDriver',
-    --url 'jdbc:flink://flink-jobmanager:8083',
-    url 'jdbc:flink://sql-client:8083/v1',
+    url 'jdbc:flink://sql-client:8083',
     jarfile '/usr/lib/postgresql/flink-jdbc-all-1.0-SNAPSHOT-jar-with-dependencies.jar',
     options '-Djava.class.path=/usr/lib/postgresql/*'
 );
@@ -36,8 +27,8 @@ OPTIONS (
 CREATE USER MAPPING FOR postgres
 SERVER flink_server
 OPTIONS (
-    user 'default',
-    password ''
+    user 'flink',
+    password 'flink'
 );
 
 --CREATE USER MAPPING FOR postgres
