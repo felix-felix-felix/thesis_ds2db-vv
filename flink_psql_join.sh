@@ -128,24 +128,47 @@ flink_run_query "CREATE TABLE stream_table ( stream_id INT, val STRING, \`event_
 flink_run_query "SHOW TABLES"
 flink_run_query "SELECT * FROM stream_table LIMIT 2"
 
+psql_run_query "CREATE EXTENSION IF NOT EXISTS jdbc_fdw;"
 
-psql_run_query "CREATE EXTENSION IF NOT EXISTS multicorn;"
 psql_run_query "DROP SERVER IF EXISTS flink_server CASCADE;"
 
-psql_run_query "CREATE SERVER flink_server FOREIGN DATA WRAPPER multicorn OPTIONS (
-  wrapper 'flink_fdw.FlinkSQLFDW',
-  gateway_url 'http://sql-client:8083/',
-  session_handle '${sessionHandle}',
-  statement 'SELECT * FROM stream_table'
-);"
+psql_run_query "
+CREATE SERVER flink_server
+FOREIGN DATA WRAPPER jdbc_fdw
+OPTIONS (
+  drivername 'org.apache.calcite.avatica.remote.Driver',
+  url 'jdbc:avatica:remote:url=http://sql-client:8083',
+  querytimeout '10'
+);
+"
 
-psql_run_query "CREATE FOREIGN TABLE stream_job (
+psql_run_query "
+CREATE USER MAPPING FOR CURRENT_USER
+SERVER flink_server
+OPTIONS (
+  username '', -- or 'admin'
+  password ''
+);
+"
+
+psql_run_query "
+CREATE FOREIGN TABLE stream_job (
   stream_id INTEGER,
   val TEXT,
   event_time TIMESTAMP
-) SERVER flink_server;"
+)
+SERVER flink_server
+OPTIONS (
+  table_name 'stream_table'
+);
+"
 
-flink_run_query "SELECT CURRENT_TIMESTAMP;"
 psql_run_query "SELECT CURRENT_TIME;"
+# this s the initialization similar to multicorn fdw 
+# the query of strem table dosent return valid result's
+# when i open jdbc via sql gateway the stream_job is also not avialable
+# i belive this is due to an issue with flink sessions 
+# the table also dosent exsist in sqlline
+psql_run_query "SELECT stream_id FROM stream_job WHERE stream_id IS NOT NULL LIMIT 1;"
 psql_run_query "SELECT * FROM stream_job LIMIT 5;"
 

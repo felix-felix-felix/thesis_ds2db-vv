@@ -5,10 +5,8 @@ sql-gateway.endpoint.rest.address: 0.0.0.0
 jobmanager.rpc.address: jobmanager
 env.log.file: flink.log
 sql-gateway.endpoint.rest.port: 8083
-#HIVE_CONF_DIR: /opt/hive/conf
 jobmanager.memory.process.size: 3072m
 query.server.port: 6125
-#HADOOP_CLASSPATH: "/opt/flink/lib/hadoop-common-3.3.6.jar:/opt/flink/lib/hadoop-client-3.3.6.jar:/opt/flink/lib/hadoop-hdfs-3.3.6.jar"
 default-database: default
 env.log.dir: /opt/flink/log
 sql-gateway.execution.parallelism: 1
