@@ -8,28 +8,6 @@ services:
     networks:
       - ds2db-network
 
-  sql-client:
-    container_name: 'sql-client'
-    build:
-      context: .
-      dockerfile: flink/Dockerfile
-    image: sql-client:local
-    depends_on:
-      jobmanager:
-        condition: service_healthy
-    environment:
-      FLINK_JOBMANAGER_HOST: jobmanager
-    ports:
-    - "8083:8083"
-    volumes:
-      - ./settings/:/settings
-      - ./flink_catalog:/tmp/flink_catalog
-      #- ./hive/conf:/opt/hive/conf
-    networks:
-      ds2db-network:
-        aliases:
-          - sql-client
-          - flink
   coordinator:
     container_name: 'coordinator'
     build:
@@ -39,98 +17,127 @@ services:
       - ds2db-network
     volumes:
       - ./psql/scripts:/scripts/psql
-      - ./flink/scripts:/scripts/flink
+      - ./data:/data 
     depends_on:
-      - sql-client
-      - jobmanager
       - postgres
 
-
-  sql-gateway:
-    container_name: 'sql-gateway'
-    build:
-      context: .
-      dockerfile: flink/sql-gateway.Dockerfile 
-    image: sql-gateway:local
-    depends_on:
-      jobmanager:
-        condition: service_healthy
-    ports:
-      - "8085:8085"   
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
     environment:
-      FLINK_JOBMANAGER_HOST: jobmanager
-    command: sql-gateway
-    volumes:
-      - ./settings/:/settings
-      - ./flink/conf/:/opt/flink/conf
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
     networks:
       ds2db-network:
         aliases:
-          - sql-gateway
-  
-  jobmanager:
-    container_name: 'jobmanager'
-    #image:  flink:1.19.0-scala_2.12-java11
-    build:
-      context: .
-      dockerfile: flink/jobmanager.Dockerfile
+          - zookeeper
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
     ports:
-      - "8081:8081"
-    mem_limit: 2g
-    mem_reservation: 1g
-    command: jobmanager
+      - "9092:9092"
+      - "29092:29092"
     environment:
-      - |
-        FLINK_PROPERTIES=
-        jobmanager.rpc.address: jobmanager
-    volumes:
-      - ./settings/:/settings
-      - ./data/:/data
-      - ./flink/conf/:/opt/flink/conf
-      - ./flink_catalog:/tmp/flink_catalog
-    networks:
-        ds2db-network:
-          aliases:
-            - jobmanager
-    depends_on:
-      postgres:
-        condition: service_healthy
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
     healthcheck:
-        test: ["CMD", "curl", "-f", "http://localhost:8081/overview"]
-        interval: 10s
-        timeout: 5s
-        retries: 5
-    stop_grace_period: 30s
+      test: ["CMD", "nc", "-z", "localhost", "29092"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      ds2db-network:
+        aliases:
+          - kafka
 
-  taskmanager:
-    container_name: 'taskmanager'
-    #image:  flink:1.19.0-scala_2.12-java11
+  kafka-producer:
     build:
       context: .
-      dockerfile: flink/taskmanager.Dockerfile
+      dockerfile: kafka/producer.Dockerfile
+    container_name: kafka-producer
     depends_on:
-      jobmanager:
-        condition: service_healthy
-      sql-client:
-        condition: service_started
-    image: taskmanager:local
-    command: taskmanager
-    scale: 1
-    environment:
-      - |
-        FLINK_PROPERTIES=
-        jobmanager.rpc.address: jobmanager
-        taskmanager.numberOfTaskSlots: 10
+      - kafka
     volumes:
-      - ./settings/:/settings
-      - ./data/:/data
-      - ./flink/conf/:/opt/flink/conf
-      - ./flink_catalog:/tmp/flink_catalog
+      - ./data:/app/data
     networks:
-      ds2db-network:      
+      ds2db-network:
         aliases:
-          - flink-task
+          - kafka-producer
 
+ 
+  kafka-connect:
+    build:
+      context: .
+      dockerfile: kafka/connect.Dockerfile
+    container_name: kafka-connect
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: kafka:29092
+      CONNECT_BOOTSTRAP_SERVERS: kafka:29092
+      CONNECT_REST_PORT: 8083
+      CONNECT_GROUP_ID: "connect-cluster"
+      CONNECT_CONFIG_STORAGE_TOPIC: "connect-configs"
+      CONNECT_OFFSET_STORAGE_TOPIC: "connect-offsets"
+      CONNECT_STATUS_STORAGE_TOPIC: "connect-status"
+      CONNECT_KEY_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_INTERNAL_KEY_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_INTERNAL_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
+      CONNECT_PLUGIN_PATH: /usr/share/confluent-hub-components
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      ds2db-network:
+        aliases:
+          - kafka-connect
+
+  ksqldb-server:
+    container_name: 'ksqldb-server'
+    image: confluentinc/ksqldb-server:0.29.0
+    ports:
+      - "8088:8088"
+    environment:
+      KSQL_CONFIG_DIR: "/etc/ksql"
+      KSQL_BOOTSTRAP_SERVERS: "kafka:29092"
+      KSQL_LISTENERS: "http://0.0.0.0:8088"
+      KSQL_KSQL_SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+    networks:
+      ds2db-network:
+        aliases:
+          - ksqldb-server
+
+  ksqldb-cli:
+    container_name: 'ksqldb-cli'
+    image: confluentinc/ksqldb-cli:0.29.0
+    entrypoint: /bin/sh
+    stdin_open: true
+    tty: true
+    depends_on:
+      - ksqldb-server
+    command: ["ksql", "http://ksqldb-server:8088"]
+    networks:
+      ds2db-network:
+        aliases:
+          - ksqldb-cli
 
   postgres:
     container_name: 'postgres'

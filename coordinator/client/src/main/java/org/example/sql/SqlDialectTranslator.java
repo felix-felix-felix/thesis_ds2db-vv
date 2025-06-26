@@ -1,0 +1,40 @@
+package org.example.sql;
+
+import org.apache.calcite.sql.SqlNode;
+import org.apache.calcite.sql.dialect.HiveSqlDialect;
+import org.apache.calcite.sql.parser.SqlParser;
+import org.apache.calcite.sql.parser.SqlParser.Config;
+import org.apache.calcite.sql.dialect.PostgresqlSqlDialect;
+import org.apache.calcite.sql.dialect.AnsiSqlDialect;
+import org.apache.calcite.sql.SqlDialect;
+
+public class SqlDialectTranslator {
+
+    public enum Dialect {
+        NEUTRAL,
+        POSTGRESQL,
+        FLINK,
+        KAFKA
+    }
+
+
+    public static String translate(String sql, Dialect to) {
+        try {
+            SqlParser.Config cfg = SqlParser.config();
+            SqlParser parser = SqlParser.create(sql, cfg);
+            SqlNode node = parser.parseStmt();
+
+            SqlDialect dialect = switch (to) {
+                case POSTGRESQL -> PostgresqlSqlDialect.DEFAULT;
+                case FLINK -> HiveSqlDialect.DEFAULT;
+                case KAFKA -> KafkaSqlDialect.DEFAULT;
+                default -> AnsiSqlDialect.DEFAULT;
+            };
+
+            return node.toSqlString(dialect).getSql();
+        } catch (Exception e) {
+            throw new RuntimeException("SQL translation error", e);
+        }
+    }
+
+}

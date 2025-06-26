@@ -1,1 +1,51 @@
-*.jar
+# Maven build artifacts
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+
+# IDE settings
+.idea/
+*.iml
+*.iws
+*.ipr
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*~
+*.swp
+*.swo
+*.bak
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter notebook checkpoints (if any)
+.ipynb_checkpoints/
+
+# PostgreSQL generated data
+flink_catalog/
+data/
+logs/
+tmp/
+*.pid
+# Include datadownload file 
+!data/flink_data/download_src.sh
+
+# Docker stuff
+*.pid
+*.log
+docker-compose.override.yml
+
+# Node/npm cache (if any)
+node_modules/
+
+# Misc
+.env
+*.out
+
