@@ -73,8 +73,11 @@ join_ksql:
 	@echo "Setting up ksqlDB streams and tables..."
 	curl -X POST http://localhost:8088/ksql -H "Content-Type: application/vnd.ksql.v1+json" \
 		-d '{"ksql": "'"$$(cat kafka/scripts/join.sql | tr '\n' ' ' | sed 's/"/\\"/g')"'","streamsProperties":{}}'
+.PHONY: query_ksql
+query_ksql:
+	echo '{"ksql": "SELECT * FROM enriched_book_stream EMIT CHANGES;", "streamsProperties": {}}' | wscat -c ws://localhost:8088/query
 
-.PHONY: enricher_kafka
+.PHONY: enrich_kafka
 enrich_kafka:
 	make psql script=postgresql/scripts/setup.sql
 	docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-offsets --partitions 1 --replication-factor 1 --config cleanup.policy=compact
@@ -85,5 +88,11 @@ enrich_kafka:
 	docker exec -it kafka kafka-topics --bootstrap-server kafka:29092 --list
 	make join_ksql
 
-		
+.PHONY: psql_side_join 
+psql_side_join:
+	 make psql script=postgresql/scripts/setup-kafka.sql
+
+.PHONY: trino 
+trino:
+	docker exec -it trino trino
 

@@ -51,6 +51,9 @@ services:
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      KAFKA_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      KAFKA_STATUS_STORAGE_REPLICATION_FACTOR: "1"
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "29092"]
       interval: 10s
@@ -100,6 +103,9 @@ services:
       CONNECT_INTERNAL_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
       CONNECT_REST_ADVERTISED_HOST_NAME: kafka-connect
       CONNECT_PLUGIN_PATH: /usr/share/confluent-hub-components
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8083/"]
       interval: 10s
@@ -138,6 +144,18 @@ services:
       ds2db-network:
         aliases:
           - ksqldb-cli
+  
+  schema-registry:
+    container_name: 'schema-registry'
+    image: confluentinc/cp-schema-registry:7.5.0
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:29092
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+    depends_on:
+      - kafka
+
 
   postgres:
     container_name: 'postgres'
@@ -169,6 +187,21 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./postgresql/scripts/setup:/src
       - ./postgresql/scripts:/src
+
+  #trino:
+    #image: trinodb/trino:latest
+    #container_name: trino
+    #ports:
+      #- "8080:8080"
+    #volumes:
+      #- ./trino/etc:/etc/trino
+      #- ./trino/data:/var/trino/data
+    #depends_on:
+      #- kafka
+      #- schema-registry
+      #- postgres
+    #networks:
+      #- ds2db-network
 
   sqlline:
     container_name: 'sqlline'

@@ -56,7 +56,7 @@ public class KafkaFileProducer {
 
         while ((line = reader.readLine()) != null) {
             // Include bookId in the message, CSV: bookId,author,title,lineNumber,line
-            String value = String.format("%d,%s,%s,%d,%s", bookId, author, title, lineNumber++, line);
+            String value = String.format("%d,\"%s\",\"%s\",%d,\"%s\"", bookId, author, title, lineNumber++, line);
             producer.send(new ProducerRecord<>("book-stream-output-topic", null, value));
         }
 

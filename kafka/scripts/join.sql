@@ -33,4 +33,3 @@ FROM book_stream bs
 LEFT JOIN books_meta bm
   ON bs.book_id = bm.book_id
 EMIT CHANGES;
-
