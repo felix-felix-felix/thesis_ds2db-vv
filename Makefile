@@ -92,7 +92,20 @@ enrich_kafka:
 psql_side_join:
 	 make psql script=postgresql/scripts/setup-kafka.sql
 
-.PHONY: trino 
+.PHONY: trino
 trino:
 	docker exec -it trino trino
+
+.PHONY: trino_join
+trino_join:
+	docker exec -i trino trino --execute "\
+SELECT \
+  * \
+FROM \
+  postgres.public.books_meta AS psql \
+JOIN \
+  kafka.default.book_stream AS kafka \
+ON \
+  psql.book_id = kafka.book_id \
+LIMIT 10;"
 

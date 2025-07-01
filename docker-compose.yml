@@ -188,20 +188,21 @@ services:
       - ./postgresql/scripts/setup:/src
       - ./postgresql/scripts:/src
 
-  #trino:
-    #image: trinodb/trino:latest
-    #container_name: trino
-    #ports:
-      #- "8080:8080"
-    #volumes:
-      #- ./trino/etc:/etc/trino
-      #- ./trino/data:/var/trino/data
-    #depends_on:
-      #- kafka
-      #- schema-registry
-      #- postgres
-    #networks:
-      #- ds2db-network
+  trino:
+    image: trinodb/trino:latest
+    container_name: trino
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./trino/etc:/etc/trino
+      - ./trino/data:/var/trino/data
+    depends_on:
+      - kafka
+      - kafka-connect
+      - schema-registry
+      - postgres
+    networks:
+      - ds2db-network
 
   sqlline:
     container_name: 'sqlline'
