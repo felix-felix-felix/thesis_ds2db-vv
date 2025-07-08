@@ -1,52 +1,60 @@
 package org.example.connection;
 
-import org.apache.calcite.jdbc.CalciteConnection;
-import org.apache.calcite.tools.FrameworkConfig;
-import org.apache.calcite.tools.Frameworks;
-import org.apache.calcite.tools.Planner;
-import org.apache.calcite.tools.RelConversionException;
-import org.apache.calcite.tools.ValidationException;
-import org.apache.calcite.rel.RelRoot;
-import org.apache.calcite.rel.RelNode;
-import org.apache.calcite.rel.RelCollations;
-import org.apache.calcite.plan.RelOptUtil;
-import org.apache.calcite.sql.SqlNode;
-import org.apache.calcite.schema.SchemaPlus;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.serialization.StringDeserializer;
 
-import java.io.FileReader;
-import java.sql.*;
-import java.util.Properties;
+import java.time.Duration;
+import java.util.*;
 
 public class KafkaQueryExecutor implements QueryExecutor {
 
-    private Connection connection;
+    private KafkaConsumer<String, String> consumer;
 
     @Override
-    public Connection getConnection() {
-        return connection;
+    public void connect() {
+        Properties props = new Properties();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "kafka-broker:9092");
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, "query-executor-group");
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+
+        consumer = new KafkaConsumer<>(props);
+        consumer.subscribe(Collections.singletonList("output-topic")); // Topic from stream output
     }
 
     @Override
-    public void connect() throws Exception {
-        Properties info = new Properties();
-        info.setProperty("model", "src/main/resources/kafka.json");
+    public Object execute(String sqlLikeText) {
+        // Just a keyword param for simulation, e.g., a word to filter
+        String query = sqlLikeText.toLowerCase();
 
-        connection = DriverManager.getConnection("jdbc:calcite:", info);
-    }
+        Map<String, Long> result = new HashMap<>();
+        ConsumerRecords<String, String> records = consumer.poll(Duration.ofSeconds(2));
 
-    @Override
-    public ResultSet execute(String sql) throws Exception {
-        if (connection == null) throw new IllegalStateException("Not connected.");
+        for (ConsumerRecord<String, String> record : records) {
+            String key = record.key();
+            String value = record.value();
 
-        Statement stmt = connection.createStatement();
-        return stmt.executeQuery(sql);
-    }
-
-    @Override
-    public void close() throws Exception {
-        if (connection != null) {
-            connection.close();
-            connection = null;
+            if (key != null && key.toLowerCase().contains(query)) {
+                result.put(key, Long.parseLong(value));
+            }
         }
+
+        return result;
+    }
+
+    @Override
+    public void close() {
+        if (consumer != null) {
+            consumer.close();
+        }
+    }
+
+    @Override
+    public Object getConnection() {
+        return consumer;
     }
 }

@@ -49,3 +49,18 @@ node_modules/
 .env
 *.out
 
+# Tex 
+*.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls 
+*.out
+*.bcf
+*.run.xml
+*.synctex.gz
+*-SAVE-ERROR 
+
+# aspell 
+*.bak

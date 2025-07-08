@@ -36,6 +36,8 @@
               <goal>shade</goal>
             </goals>
             <configuration>
+              <shadedArtifactAttached>true</shadedArtifactAttached>
+              <shadedClassifierName>shaded</shadedClassifierName>
               <filters>
                 <filter>
                   <artifact>*:*</artifact>
@@ -50,6 +52,7 @@
                 <transformer>
                   <mainClass>org.example.Main</mainClass>
                 </transformer>
+                <transformer />
               </transformers>
             </configuration>
           </execution>
@@ -57,6 +60,19 @@
       </plugin>
     </plugins>
   </build>
+  <repositories>
+    <repository>
+      <id>ksqlDB</id>
+      <name>ksqlDB Maven Repo</name>
+      <url>https://ksqldb-maven.s3.amazonaws.com/maven/</url>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>ksqlDB</id>
+      <url>https://ksqldb-maven.s3.amazonaws.com/maven/</url>
+    </pluginRepository>
+  </pluginRepositories>
   <dependencyManagement>
     <dependencies>
       <dependency>
@@ -72,5 +88,6 @@
     <maven.compiler.target>17</maven.compiler.target>
     <maven.compiler.source>17</maven.compiler.source>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <ksqldb.version>0.26.0</ksqldb.version>
   </properties>
 </project>

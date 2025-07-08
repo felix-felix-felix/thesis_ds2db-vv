@@ -1,4 +1,5 @@
 CREATE STREAM book_stream (
+  tuple_id INTEGER,
   book_id INTEGER,
   author VARCHAR,
   title VARCHAR,

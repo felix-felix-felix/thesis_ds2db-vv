@@ -5,9 +5,9 @@ import java.sql.ResultSet;
 
 public interface QueryExecutor {
 
-    Connection getConnection();
+    Object getConnection();
 
     void connect() throws Exception;
-    ResultSet execute(String sql) throws Exception;
+    Object execute(String sql) throws Exception;
     void close() throws Exception;
 }

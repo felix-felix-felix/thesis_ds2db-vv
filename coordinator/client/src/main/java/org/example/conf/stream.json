@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "defaultSchema": "kafka",
+  "schemas": [
+    {
+      "name": "kafka",
+      "type": "custom",
+      "factory": "org.apache.calcite.adapter.kafka.KafkaSchemaFactory",
+      "operand": {
+        "bootstrap.servers": "localhost:9092"
+      }
+    }
+  ]
+}

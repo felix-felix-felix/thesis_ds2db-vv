@@ -1,0 +1,13 @@
+% Introduction 
+% Static and Dynamic Data
+Data in modern systems typically originates from two types of sources: static sources, such as relational databases, and dynamic sources, such as real-time data streams.
+Static data is characterized by its persistent, slowly changing nature and often represents historical or reference information (e.g., customer records, product catalogs).
+In contrast, dynamic data arrives continuously and changes rapidly, commonly representing real-time events like sensor readings, user interactions, or transaction logs \cite{leontjeva2016combining}. 
+Static and dynamic data are usually treates as seperated \ {botan2009design,derakhshan2016towards}, although
+% Stream-Relation Joins (SRJ)
+in many analytical and operational contexts, it is essential to combine information from both static and dynamic sources to derive insights or trigger actions.
+This integration task is conceptually about enriching or contextualizing real-time data with long-term, stable information, and is formally known as a Stream-Relation Join (SRJ) \cite{derakhshan2013new, derakhshan2016towards}.
+
+SRJs can be implemented by sending data from one source to the other or by streaming both to a third processing system, such as a Stream Processing Engine (SPE).
+However, transferring data across systems—especially from slow databases to high-throughput stream processors—is often a costly operation in terms of latency, bandwidth, and computational resources \cite{naeem2017multi, bornea2011semi}.
+Consequently, reducing the amount of data that needs to be transferred or processed during the join is critical for improving performance and scalability in real-time data integration systems.

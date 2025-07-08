@@ -1,0 +1,10 @@
+% In Proposal : joining streams and db - semi stream joins
+        %For joining stream and batch data symmetric, hash join and mesh join algorithms are predominantly used.
+         %\textsc{SSIJ} (Semi-streamed index join) algorithm joins batch and streamdata by first buffering stream tuples and then joining blocks of tuples \cite{bornea2011semi}. 
+        %Stream Relational Joins are an algorithm for batch stream joins that caches incoming stream data and then joins the cached data aiming to preserve the order of the data  \cite{derakhshan2013new}.
+        %Multi way semi-stream join is an extension of cash joins for batch stream joins. The join executes sequentially multiple cash joins \cite{naeem2017multi,naeem2019memory}.
+        %Other systems like MaxStream \cite{botan2009design,botan2010demonstration} join data from datastream by registering it via the ISTREAM operator, a sliding window join \cite{arasu2006cql}, inside a database.
+        %S-Store integrates stream and batch data into a unified federated schema by joining stream as it arrives in batches of fixed size into a relational table \cite{cetintemel2014s}.
+        %\\
+Joining static and dynamic data conceptually means combining long-term, stable information with real-time or frequently changing information.
+This is fromalized as Stream Relation Joins (SRJ) \cite{derakhshan2013new, derakhshan2016towards}

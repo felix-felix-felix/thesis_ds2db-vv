@@ -4,18 +4,23 @@ FOREIGN DATA WRAPPER kafka_fdw
 OPTIONS (
     brokers 'kafka:29092'
 );
+DROP FOREIGN TABLE IF EXISTS kafka_books;
+
 CREATE FOREIGN TABLE kafka_books (
     book_id bigint,
     author text,
     title text,
     line_number bigint,
-    content text
+    content text,
+    ts timestamptz 
 )
 SERVER kafka_server
 OPTIONS (
     topic 'book-stream-output-topic',
     format 'csv'
 );
+
+DROP TABLE IF EXISTS books_meta;
 CREATE TABLE books_meta (
     book_id SERIAL PRIMARY KEY,
     title TEXT NOT NULL,
@@ -37,9 +42,17 @@ SELECT
     bm.genre,
     bm.published_year,
     kb.line_number,
-    kb.content
+    kb.content,
+    kb.ts
 FROM kafka_books kb
 JOIN books_meta bm
     ON kb.book_id = bm.book_id
 LIMIT 20;
+SELECT
+    now() as now,
+    MIN(ts) AS min_t,
+    MAX(ts) AS max_t,
+    COUNT(*) AS n
+FROM kafka_books
+LIMIT 1;
 

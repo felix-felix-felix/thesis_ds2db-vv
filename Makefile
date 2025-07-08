@@ -68,6 +68,11 @@ submit-flink-job:
 	  run_response=$$(curl -s -X POST http://jobmanager:8081/jars/$$jar_id/run); \
 	  echo "Job run response: $$run_response"; \
 	'
+
+.PHONY: ksqldb
+ksqldb:
+	docker exec -it ksqldb-cli ksql http://ksqldb-server:8088
+
 .PHONY: join_ksql
 join_ksql:
 	@echo "Setting up ksqlDB streams and tables..."
@@ -80,9 +85,9 @@ query_ksql:
 .PHONY: enrich_kafka
 enrich_kafka:
 	make psql script=postgresql/scripts/setup.sql
-	docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-offsets --partitions 1 --replication-factor 1 --config cleanup.policy=compact
-	docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-configs --partitions 1 --replication-factor 1 --config cleanup.policy=compact
-	docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-status --partitions 1 --replication-factor 1 --config cleanup.policy=compact
+	#docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-offsets --partitions 1 --replication-factor 1 --config cleanup.policy=compact
+	#docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-configs --partitions 1 --replication-factor 1 --config cleanup.policy=compact
+	#docker exec -it kafka kafka-topics --bootstrap-server localhost:9092 --create --topic connect-status --partitions 1 --replication-factor 1 --config cleanup.policy=compact
 	docker exec -it coordinator curl -X POST -H "Content-Type: application/json" --data "@/workspace/conn/jdbc-postgres.json" http://kafka-connect:8083/connectors
 	docker exec -it coordinator curl http://kafka-connect:8083/connectors
 	docker exec -it kafka kafka-topics --bootstrap-server kafka:29092 --list
