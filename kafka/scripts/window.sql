@@ -72,6 +72,7 @@ PRINT 'AVG_LIN_NUM_SESSION' FROM BEGINNING LIMIT 5;
 --FROM book_stream
 --WINDOW SESSION (2 MINUTES);
 
+-- but all these work, i think the alst one is what we need
 CREATE TABLE batch_per_min
 WITH (KEY_FORMAT='JSON') AS
 SELECT

@@ -54,10 +54,10 @@ public class KafkaFileProducer {
                     }
                 }).start();
             }
-            if (true)
+            Thread.sleep(10000); // keep main alive while threads run
+            if (true && false)
                     break;
         }
-        Thread.sleep(10000); // keep main alive while threads run
         producer.close();
     }
 

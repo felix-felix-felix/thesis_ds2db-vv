@@ -1,14 +1,37 @@
 package org.example;
 
 import org.example.connection.*;
-import org.example.connection.CalaciteKafkaQueryExecutor;
 import org.example.sql.*;
+import org.example.stat.*;
 
 import java.sql.ResultSet;
+import java.time.Duration;
+import java.util.List;
+import java.util.stream.Stream;
 
 
 public class Main {
     public static void main(String[] args) throws Exception {
+        KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
+        kafkaConsumer.connect();
+        List<Integer> positions = List.of(0, 1, 6);
+
+        KafkaStat stat = new KafkaStat(kafkaConsumer, positions, Duration.ofSeconds(25));
+        int i = 0;
+        while (i < 10) {
+            List<Stat> stats = stat.collectStats();
+            stats.forEach(s -> System.out.printf("%s = %d %s (%s)%n", s.getName(), s.getValue(), s.getUnit(), s.getDescription()));
+            i++;
+        }
+        /*
+        try {
+            while (true) {
+                Stream<List<String>> stream = kafkaConsumer.streamRecords(Duration.ofSeconds(2), positions);
+                stream.forEach(row -> System.out.println("Received: " + row));
+            }
+        } finally {
+            kafkaConsumer.close();
+        }
         KsqlDBQueryExecutor kafkaExecutor = new KsqlDBQueryExecutor("localhost", 8088);
         CalaciteKafkaQueryExecutor ckqe = new CalaciteKafkaQueryExecutor("/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/coordinator/client/src/main/java/org/example/conf/stream.json");
         String createSql = "CREATE STREAM book_stream (" +
@@ -38,7 +61,6 @@ public class Main {
     } finally {
         kafkaExecutor.close();
     }
-        /*
         PostgresQueryExecutor psql = new PostgresQueryExecutor();
         String ansiSql = "SELECT \"id\", \"name\" FROM \"objs\" WHERE \"value\" > 22";
 
