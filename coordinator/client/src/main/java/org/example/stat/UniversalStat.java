@@ -1,20 +1,44 @@
 package org.example.stat;
 
-public class UniversalStat implements Stat {
-    private final String name;
-    private final long value;
-    private final String unit;
-    private final String description;
+import java.util.HashMap;
+import java.util.Map;
 
-    public UniversalStat(String name, long value, String unit, String description) {
-        this.name = name;
-        this.value = value;
-        this.unit = unit;
-        this.description = description;
+public class UniversalStat implements Stat {
+
+    private final Map<String, ColumnStats> statsByKey = new HashMap<>();
+
+    public void putStat(String source, String dataset, String column, ColumnStats stats) {
+        String key = source + "." + dataset + "." + column;
+        putStat(key, stats);
     }
 
-    @Override public String getName() { return name; }
-    @Override public long getValue() { return value; }
-    @Override public String getUnit() { return unit; }
-    @Override public String getDescription() { return description; }
+    public void putStat(String key, ColumnStats stats) {
+        statsByKey.put(key, stats);
+    }
+
+    public ColumnStats getStat(String source, String dataset, String column) {
+        String key = source + "." + dataset + "." + column;
+        return getStat(key);
+    }
+    public ColumnStats getStat(String key) {
+        return statsByKey.get(key);
+    }
+
+    public Map<String, ColumnStats> getAllStats() {
+        return statsByKey;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder builder = new StringBuilder("UniversalStat:\n");
+        for (Map.Entry<String, ColumnStats> entry : statsByKey.entrySet()) {
+            builder.append("  ").append(entry.getKey()).append(" : ").append(entry.getValue()).append("\n");
+        }
+        return builder.toString();
+    }
+
+    @Override public String getName() { return null; }
+    @Override public long getValue() { return 0; }
+    @Override public String getUnit() { return null; }
+    @Override public String getDescription() { return null; }
 }

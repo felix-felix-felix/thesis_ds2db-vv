@@ -25,4 +25,4 @@ COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar /app/li
 
 
 COPY data/kafka_data /app/data/kafka_data
-CMD ["java", "-jar", "linearroad.jar"]
+CMD ["java", "-jar", "app.jar"]

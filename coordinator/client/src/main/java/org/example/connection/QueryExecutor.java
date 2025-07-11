@@ -5,7 +5,8 @@ import java.sql.ResultSet;
 
 public interface QueryExecutor {
 
-    Object getConnection();
+
+    Connection getConnection();
 
     void connect() throws Exception;
     Object execute(String sql) throws Exception;

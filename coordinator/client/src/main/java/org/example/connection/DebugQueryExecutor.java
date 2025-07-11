@@ -8,7 +8,6 @@ public class DebugQueryExecutor implements QueryExecutor {
 
     }
 
-    @Override
     public Connection getConnection() {
         return null;
     }

@@ -2,35 +2,76 @@ package org.example.stat;
 
 import org.example.connection.QueryExecutor;
 
-import javax.sql.DataSource;
 import java.sql.*;
 import java.util.*;
-import java.util.concurrent.*;
-
-import static org.example.connection.QueryExecutor.*;
+import java.util.stream.Collectors;
 
 public class PostgresStat {
+    public final String source = "psql";
+    private final UniversalStat universalStat;
     private final QueryExecutor executor;
 
-    public PostgresStat(QueryExecutor executor) {
+    public PostgresStat(UniversalStat universalStat, QueryExecutor executor) {
+        this.universalStat = universalStat;
         this.executor = executor;
     }
-/*
-    private List<Stat> fetchStats() throws SQLException {
-        List<Stat> stats = new ArrayList<>();
-        try (Connection conn = QueryExecutor.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT datname, numbackends, xact_commit, blks_read FROM pg_stat_database")) {
 
-            while (rs.next()) {
-                String dbName = rs.getString("datname");
+    public void collectStats(String table) throws SQLException {
+        collectStats(table, null);
+    }
 
-                stats.add(new UniversalStat(dbName + ".connections", rs.getLong("numbackends"), "connections", "Active backend connections"));
-                stats.add(new UniversalStat(dbName + ".commits", rs.getLong("xact_commit"), "tx", "Transaction commits"));
-                stats.add(new UniversalStat(dbName + ".disk_reads", rs.getLong("blks_read"), "blocks", "Disk blocks read"));
+    public void collectStats(String table, List<Integer> keyPositions) throws SQLException {
+        String schema = "public";
+        String dataset = table;
+
+        try (Connection conn = executor.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            stmt.execute("ANALYZE " + table);
+
+            String sql = "SELECT attname, avg_width, null_frac, n_distinct, most_common_vals " +
+                    "FROM pg_stats WHERE tablename = ? AND schemaname = ?";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, table);
+                ps.setString(2, schema);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    int colIndex = 0;
+
+                    while (rs.next()) {
+                        if (keyPositions != null && !keyPositions.contains(colIndex)) {
+                            colIndex++;
+                            continue;
+                        }
+
+                        String column = rs.getString("attname");
+                        double avgWidth = rs.getDouble("avg_width");
+                        double nullFrac = rs.getDouble("null_frac");
+                        double nDistinct = rs.getDouble("n_distinct");
+                        String[] mostCommon = parsePgArray(rs.getString("most_common_vals"));
+
+                        Map<String, Integer> freqMap = Arrays.stream(mostCommon)
+                                .collect(Collectors.toMap(v -> v, v -> 1, Integer::sum));
+
+                        ColumnStats colStats = new ColumnStats(
+                                -1,
+                                avgWidth,
+                                (long) nDistinct,
+                                mostCommon.length > 0 ? mostCommon[0] : null,
+                                nullFrac,
+                                freqMap
+                        );
+
+                        universalStat.putStat(source, dataset, column, colStats);
+                        colIndex++;
+                    }
+                }
             }
         }
-        return stats;
-    }*/
-}
+    }
 
+    private String[] parsePgArray(String pgArray) {
+        if (pgArray == null) return new String[0];
+        return pgArray.replaceAll("[{}]", "").split(",");
+    }
+}

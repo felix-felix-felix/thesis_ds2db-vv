@@ -39,7 +39,6 @@ public class HiveQueryExecutor implements QueryExecutor {
         return statement.executeQuery(sql);  // ResultSet returned here
     }
 
-    @Override
     public Connection getConnection() {
         return this.connection;
     }

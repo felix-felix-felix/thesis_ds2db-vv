@@ -21,7 +21,6 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
         this.url = String.format("jdbc:postgresql://%s:%s/%s", host, port, db);
     }
-
     @Override
     public Connection getConnection() {
         if (connection == null) {

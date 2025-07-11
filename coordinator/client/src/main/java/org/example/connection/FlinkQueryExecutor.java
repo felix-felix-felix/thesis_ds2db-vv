@@ -35,7 +35,6 @@ public class FlinkQueryExecutor implements QueryExecutor {
     }
 
 
-    @Override
     public Connection getConnection() {
         return null;
     }

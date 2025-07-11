@@ -5,25 +5,59 @@ import org.example.sql.*;
 import org.example.stat.*;
 
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
 import java.util.stream.Stream;
 
 
 public class Main {
+    public static void psql(UniversalStat universalStat) throws SQLException {
+        PostgresQueryExecutor psql = new PostgresQueryExecutor();
+        PostgresStat pgStat = new PostgresStat(universalStat, psql);
+        pgStat.collectStats("books_meta");
+        System.out.println(universalStat.toString());
+        /*
+        String ansiSql = "SELECT * FROM \"books_meta\"";
+
+        String postgresSql = SqlDialectTranslator.translate(ansiSql, SqlDialectTranslator.Dialect.POSTGRESQL);
+        try {
+            psql.connect();
+            ResultSet rs = psql.query(postgresSql, true);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                psql.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }*/
+    }
+    public static void kafka(UniversalStat universalStat) {
+        KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
+        kafkaConsumer.connect();
+        KafkaStat kafkaStat = new KafkaStat(universalStat, kafkaConsumer, Duration.ofSeconds(25), 1);
+        List<Integer> positions = List.of(0, 1, 6);
+        kafkaStat.collectStats("book-stream-output-topic", positions);
+        System.out.println(universalStat.toString());
+    }
     public static void main(String[] args) throws Exception {
+        UniversalStat universalStat = new UniversalStat();
+        psql(universalStat);
+        kafka(universalStat);
+        /*
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
         kafkaConsumer.connect();
         List<Integer> positions = List.of(0, 1, 6);
 
-        KafkaStat stat = new KafkaStat(kafkaConsumer, positions, Duration.ofSeconds(25));
+        KafkaStat stat = new KafkaStat(kafkaConsumer, positions, Duration.ofSeconds(25), 1);
         int i = 0;
         while (i < 10) {
             List<Stat> stats = stat.collectStats();
             stats.forEach(s -> System.out.printf("%s = %d %s (%s)%n", s.getName(), s.getValue(), s.getUnit(), s.getDescription()));
             i++;
         }
-        /*
         try {
             while (true) {
                 Stream<List<String>> stream = kafkaConsumer.streamRecords(Duration.ofSeconds(2), positions);
@@ -61,22 +95,6 @@ public class Main {
     } finally {
         kafkaExecutor.close();
     }
-        PostgresQueryExecutor psql = new PostgresQueryExecutor();
-        String ansiSql = "SELECT \"id\", \"name\" FROM \"objs\" WHERE \"value\" > 22";
-
-        String postgresSql = SqlDialectTranslator.translate(ansiSql, SqlDialectTranslator.Dialect.POSTGRESQL);
-        try {
-            psql.connect();
-            ResultSet rs = psql.query(postgresSql, true);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            try {
-                psql.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
 */
 
     }

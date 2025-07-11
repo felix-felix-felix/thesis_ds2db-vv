@@ -10,6 +10,7 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.URI;
+import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -119,8 +120,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         }
     }
 
-    @Override
-    public Object getConnection() {
+    public Connection getConnection() {
         return null;
     }
 }

@@ -4,6 +4,7 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
+import java.sql.Connection;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Stream;
@@ -71,9 +72,8 @@ public class KafkaConsumer implements QueryExecutor {
         }
     }
 
-    @Override
-    public Object getConnection() {
-        return consumer;
+    public Connection getConnection() {
+        return null;
     }
 
     public static class SimulateKafkaConsumer {

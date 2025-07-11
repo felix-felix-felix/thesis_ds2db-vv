@@ -7,6 +7,7 @@ OPTIONS (
 DROP FOREIGN TABLE IF EXISTS kafka_books;
 
 CREATE FOREIGN TABLE kafka_books (
+    id bigint,
     book_id bigint,
     author text,
     title text,
