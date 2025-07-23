@@ -76,6 +76,4 @@ public class KafkaConsumer implements QueryExecutor {
         return null;
     }
 
-    public static class SimulateKafkaConsumer {
-    }
 }

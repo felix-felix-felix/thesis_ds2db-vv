@@ -17,7 +17,19 @@ public class SqlDialectTranslator {
         KAFKA
     }
 
-
+    public static String translate(String sql, String to) {
+        if (sql == null || sql.isEmpty()) {
+        return sql;
+        }
+        to = to.toLowerCase();
+        if (to.contains("psql") || to.contains("postgres") || to.contains("postgresql")) {
+            translate(sql, Dialect.POSTGRESQL);
+        }
+        if (to.contains("kafka")) {
+            translate(sql, Dialect.KAFKA);
+        }
+        return sql;
+    }
     public static String translate(String sql, Dialect to) {
         try {
             SqlParser.Config cfg = SqlParser.config();

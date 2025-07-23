@@ -1,0 +1,19 @@
+{
+  "name": "postgres-source",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:postgresql://postgres:5432/dbName",
+    "connection.user": "postgres",
+    "connection.password": "postgres",
+    "table.whitelist": "tableName",
+    "mode": "incrementing",
+    "incrementing.column.name": "keyName",
+    "topic.prefix": "jdbc-",
+    "poll.interval.ms": "5000",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": false,
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": false
+  }
+}
+

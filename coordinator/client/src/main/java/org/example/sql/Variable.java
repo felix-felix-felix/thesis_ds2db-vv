@@ -1,0 +1,84 @@
+package org.example.sql;
+
+import java.util.List;
+import java.util.Objects;
+
+public class Variable {
+    private String prefix = "";
+    private final String name;
+    private String alias;
+    private String type;
+    private boolean isLiteral;
+
+    public Variable(String name, String alias, String type) {
+        this(name, alias);
+        this.type = type;
+    }
+    public Variable(String name, String alias) {
+        assert name != null && alias != null && !name.trim().isEmpty() && !alias.trim().isEmpty();
+        this(name);
+        this.alias = alias;
+    }
+    public Variable(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Variable name cannot be null or empty");
+        }
+        name = name.trim();
+        if (!name.contains(".")) {
+            throw new IllegalArgumentException("Variable name must be qualified (e.g., alias.column): " + name);
+        }
+        name = name.trim();
+        List<String> split = List.of(name.split("\\."));
+        if (split.size() >= 2) {
+
+            this.prefix = split.get(0);
+            for (int i = 1; i < split.size()-1; i++) {
+                this.prefix = this.prefix + "." + split.get(i);
+            }
+            this.name = split.get(split.size() - 1);
+        } else {
+            this.name = name;
+        }
+    }
+    public Variable(String name, boolean isLiteral) {
+        this.name = name;
+        this.isLiteral = isLiteral;
+
+        if (!isLiteral && (!this.name.contains("."))) {
+            throw new IllegalArgumentException("Variable name must be qualified (e.g., alias.column): " + this.name);
+        }
+    }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Variable variable = (Variable) o;
+        return Objects.equals(name, variable.name) &&
+                Objects.equals(alias, variable.alias) &&
+                Objects.equals(type, variable.type);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name, alias, type);
+    }
+    public String getName() {
+        return prefix.isEmpty() ?  name : (prefix + "." + name);
+    }
+    public String getAlias() {
+        return alias;
+    }
+    public String getPrefix() {
+        return prefix;
+    }
+    public String getNameWithoutPrefix() {
+        return name;
+    }
+    public String getType() {
+        return type;
+    }
+    @Override
+    public String toString() {
+        return alias != null ? name + " AS " + alias : name;
+    }
+}

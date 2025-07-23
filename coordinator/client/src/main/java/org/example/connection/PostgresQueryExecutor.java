@@ -44,20 +44,39 @@ public class PostgresQueryExecutor implements QueryExecutor {
     public ResultSet execute(String sql) throws SQLException {
         return query(sql, false);
     }
+
     public ResultSet query(String sql, boolean print) throws SQLException {
-        ResultSet rs;
-        try (Statement stmt = connection.createStatement()) {
+        Statement stmt = connection.createStatement();
+        ResultSet rs = null;
+        if (sql.startsWith("SELECT")) {
             rs = stmt.executeQuery(sql);
+        if (print) {
             ResultSetMetaData meta = rs.getMetaData();
             int columnCount = meta.getColumnCount();
-                while (rs.next() && print) {
-                    for (int i = 1; i <= columnCount; i++) {
-                        System.out.print(meta.getColumnLabel(i) + ": " + rs.getString(i) + "\t");
-                    }
-                    System.out.println();
+            while (rs.next()) {
+                for (int i = 1; i <= columnCount; i++) {
+                    System.out.print(meta.getColumnLabel(i) + ": " + rs.getString(i) + "\t");
+                }
+                System.out.println();
             }
         }
+        } else {
+            executeUpdate(sql);
+        }
         return rs;
+    }
+
+    public int executeUpdate(String sql) throws SQLException {
+        try (Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate(sql);
+        }
+        return 0;
+    }
+
+    public boolean executeGeneric(String sql) throws SQLException {
+        try (Statement stmt = connection.createStatement()) {
+            return stmt.execute(sql);
+        }
     }
 
     @Override

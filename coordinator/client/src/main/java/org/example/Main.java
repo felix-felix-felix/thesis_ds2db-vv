@@ -1,13 +1,17 @@
 package org.example;
 
 import org.example.connection.*;
+import org.example.delegationEngine.DelegationEngine;
 import org.example.sql.*;
 import org.example.stat.*;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Stream;
 
 
@@ -42,10 +46,90 @@ public class Main {
         kafkaStat.collectStats("book-stream-output-topic", positions);
         System.out.println(universalStat.toString());
     }
+    public static void execKafka(KsqlDBQueryExecutor executor) {
+        String createSql = "CREATE STREAM book_stream (" +
+                "  tuple_id INTEGER," +
+                "book_id INTEGER," +
+                "  author VARCHAR," +
+                "  title VARCHAR," +
+                "  linenumber INTEGER," +
+                "  line VARCHAR  " +
+                ") WITH (" +
+                "  KAFKA_TOPIC='book-stream-output-topic'," +
+                "  VALUE_FORMAT='JSON'" +
+                ");";
+        try {
+            executor.execute(createSql);
+        } catch (ExecutionException e) {
+            throw new RuntimeException(e);
+        }
+        //String selectSql = "SELECT * FROM book_stream EMIT CHANGES LIMIT 10;";
+        //try {
+            //Object out = executor.execute(selectSql);
+            //System.out.println(out);
+        //} catch (ExecutionException e) {
+            //throw new RuntimeException(e);
+        //}
+    }
+    public static void initPostgresql(PostgresQueryExecutor executor) {
+        try {
+            executor.connect();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            executor.execute("CREATE EXTENSION IF NOT EXISTS kafka_fdw;\n");
+        }catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            executor.execute("CREATE SERVER IF NOT EXISTS kafka_server\n" +
+                    "FOREIGN DATA WRAPPER kafka_fdw\n" +
+                    "OPTIONS (\n" +
+                    "    brokers 'kafka:29092'\n" +
+                    ");\n");
+        }catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) throws Exception {
+        Map<String, QueryExecutor> map = new HashMap<>();
+        map.put("kafka", kafka_executor);
+        map.put("postgresql", postgres_executor);
+        DelegationEngine delegationEngine = new DelegationEngine(map);
+        String createSql = "SELECT\n" +
+                "  bs.tuple_id,\n" +
+                "  bs.book_id,\n" +
+                "  bs.author,\n" +
+                "  bs.title,\n" +
+                "  bs.linenumber,\n" +
+                "  bs.line,\n" +
+                "  bm.genre,\n" +
+                "  bm.published_year\n" +
+                "FROM kafka.book-stream-output-topic.book_stream AS bs,\n" +
+                "postgresql.pgdb.books_meta AS bm\n" +
+                "WHERE bs.book_id = bm.book_id\n " +
+                "AND bs.linenumber > 2 AND bs.linenumber < 976";
+
+        SqlQuerey sqlQuerey = new SqlQuerey(createSql);
+        System.out.println("SELECT :" + sqlQuerey.getSelect());
+        System.out.println("FROM   :" +sqlQuerey.getFrom());
+        System.out.println("WHERE  :" + sqlQuerey.getWhere());
+        System.out.println("JOIN   :" +sqlQuerey.getJoin());
+
+        Map<String, Object> result =  delegationEngine.execute(createSql );
+    }
     public static void main(String[] args) throws Exception {
-        UniversalStat universalStat = new UniversalStat();
-        psql(universalStat);
-        kafka(universalStat);
+        //UniversalStat universalStat = new UniversalStat();
+        //psql(universalStat);
+        //kafka(universalStat);
+        KsqlDBQueryExecutor kafka_executor = new KsqlDBQueryExecutor("localhost", 8088);
+        kafka_executor.connect();
+        execKafka(kafka_executor);
+        PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
+        initPostgresql(postgres_executor);
+        joinKafkaPsql(kafka_executor, postgres_executor);
+
         /*
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
         kafkaConsumer.connect();
