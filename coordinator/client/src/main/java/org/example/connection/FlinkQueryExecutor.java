@@ -13,6 +13,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.util.List;
 
 public class FlinkQueryExecutor implements QueryExecutor {
 
@@ -194,6 +195,16 @@ public class FlinkQueryExecutor implements QueryExecutor {
             }
         }
         return rs;
+    }
+
+    @Override
+    public List<String> getKeys(String table) {
+        return List.of();
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        return List.of();
     }
 
     @Override

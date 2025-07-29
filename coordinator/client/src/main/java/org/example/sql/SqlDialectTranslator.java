@@ -7,9 +7,12 @@ import org.apache.calcite.sql.parser.SqlParser.Config;
 import org.apache.calcite.sql.dialect.PostgresqlSqlDialect;
 import org.apache.calcite.sql.dialect.AnsiSqlDialect;
 import org.apache.calcite.sql.SqlDialect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class SqlDialectTranslator {
 
+    private static final Logger log = LoggerFactory.getLogger(SqlDialectTranslator.class);
     public enum Dialect {
         NEUTRAL,
         POSTGRESQL,

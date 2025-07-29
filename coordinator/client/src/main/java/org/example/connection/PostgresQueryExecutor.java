@@ -1,10 +1,16 @@
 package org.example.connection;
 
 import org.example.util.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class PostgresQueryExecutor implements QueryExecutor {
+
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(PostgresQueryExecutor.class);
 
     private final String url;
     private final String user;
@@ -42,8 +48,72 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
     @Override
     public ResultSet execute(String sql) throws SQLException {
+        log.info("Executing query: {}", sql);
         return query(sql, false);
     }
+
+    @Override
+    public List<String> getKeys(String table) {
+        String sql = """
+        SELECT a.attname
+        FROM   pg_index i
+        JOIN   pg_attribute a ON a.attrelid = i.indrelid
+                             AND a.attnum = ANY(i.indkey)
+        WHERE  i.indrelid = ?::regclass
+        AND    i.indisprimary;
+        """;
+
+        List<String> keys = new ArrayList<>();
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, table);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    keys.add(rs.getString("attname"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to get primary keys for table: " + table, e);
+        }
+        return keys;
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        if (variables == null || variables.isEmpty()) return List.of();
+
+        String placeholders = variables.stream()
+                .map(v -> "?")
+                .collect(Collectors.joining(", "));
+
+        String sql = """
+        SELECT column_name, data_type
+        FROM information_schema.columns
+        WHERE table_name = ?
+        AND column_name IN (%s)
+        """.formatted(placeholders);
+
+        List<String> datatypes = new ArrayList<>();
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, table);
+            for (int i = 0; i < variables.size(); i++) {
+                stmt.setString(i + 2, variables.get(i));
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String column = rs.getString("column_name");
+                    String type = rs.getString("data_type");
+                    datatypes.add(column + ":" + type);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Failed to get datatypes for table: " + table, e);
+        }
+
+        return datatypes;
+    }
+
 
     public ResultSet query(String sql, boolean print) throws SQLException {
         Statement stmt = connection.createStatement();

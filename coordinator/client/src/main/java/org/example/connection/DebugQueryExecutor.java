@@ -2,6 +2,7 @@ package org.example.connection;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.util.List;
 
 public class DebugQueryExecutor implements QueryExecutor {
     public DebugQueryExecutor() {
@@ -21,6 +22,17 @@ public class DebugQueryExecutor implements QueryExecutor {
         System.out.println(query);
         return null;
     }
+
+    @Override
+    public List<String> getKeys(String table) {
+        return List.of();
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        return List.of();
+    }
+
     @Override
     public void close() {}
 }

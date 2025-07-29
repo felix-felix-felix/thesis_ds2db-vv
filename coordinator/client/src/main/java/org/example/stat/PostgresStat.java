@@ -1,12 +1,15 @@
 package org.example.stat;
 
 import org.example.connection.QueryExecutor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class PostgresStat {
+    private static final Logger log = LoggerFactory.getLogger(PostgresStat.class);
     public final String source = "psql";
     private final UniversalStat universalStat;
     private final QueryExecutor executor;
@@ -27,7 +30,7 @@ public class PostgresStat {
         try (Connection conn = executor.getConnection();
              Statement stmt = conn.createStatement()) {
 
-            stmt.execute("ANALYZE " + table);
+            // if not that recent do : stmt.execute("ANALYZE " + table);
 
             String sql = "SELECT attname, avg_width, null_frac, n_distinct, most_common_vals " +
                     "FROM pg_stats WHERE tablename = ? AND schemaname = ?";

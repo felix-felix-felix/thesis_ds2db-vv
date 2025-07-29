@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -13,10 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.util.*;
 import java.util.concurrent.*;
@@ -48,6 +51,78 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             return executeViaHttp(sql);
         }
     }
+
+    @Override
+    public List<String> getKeys(String table) {
+        String request = String.format("""
+        {
+            "ksql": "DESCRIBE %s;",
+            "streamsProperties": {}
+        }
+        """, table);
+
+        HttpPost post = new HttpPost(ksqlUrl + "/ksql");
+        post.setHeader("Content-Type", "application/json");
+        post.setEntity(new StringEntity(request, StandardCharsets.UTF_8));
+
+        try (CloseableHttpResponse response = httpClient.execute(post)) {
+            JsonNode root = objectMapper.readTree(response.getEntity().getContent());
+            JsonNode desc = root.get(0).get("sourceDescription");
+
+            List<String> keys = new ArrayList<>();
+            if (desc.has("key")) {
+                JsonNode keyField = desc.get("key");
+                if (keyField != null && keyField.has("name")) {
+                    keys.add(keyField.get("name").asText());
+                }
+            }
+            return keys;
+        } catch (IOException e) {
+            log.error("Failed to get keys for table: {}", table, e);
+            throw new RuntimeException("KSQL getKeys failed", e);
+        }
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        String request = String.format("""
+        {
+            "ksql": "DESCRIBE %s;",
+            "streamsProperties": {}
+        }
+        """, table);
+
+        HttpPost post = new HttpPost(ksqlUrl + "/ksql");
+        post.setHeader("Content-Type", "application/json");
+        post.setEntity(new StringEntity(request, StandardCharsets.UTF_8));
+
+        try (CloseableHttpResponse response = httpClient.execute(post)) {
+            JsonNode root = objectMapper.readTree(response.getEntity().getContent());
+            JsonNode columns = root.get(0).get("sourceDescription").get("fields");
+
+            Map<String, String> fieldTypeMap = new HashMap<>();
+            for (JsonNode field : columns) {
+                String name = field.get(0).asText();
+                String type = field.get(1).asText();
+                fieldTypeMap.put(name.toLowerCase(), type);
+            }
+
+            List<String> result = new ArrayList<>();
+            for (String var : variables) {
+                String type = fieldTypeMap.get(var.toLowerCase());
+                if (type != null) {
+                    result.add(var + ":" + type);
+                }
+            }
+
+            return result;
+        } catch (IOException e) {
+            log.error("Failed to get datatypes for table: {}", table, e);
+            throw new RuntimeException("KSQL getDatatypes failed", e);
+        }
+    }
+
+
     private List<Map<String, Object>> executeViaHttp(String sql) throws ExecutionException {
         List<Map<String, Object>> resultList = new ArrayList<>();
         try {

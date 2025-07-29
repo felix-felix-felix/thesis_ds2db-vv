@@ -4,6 +4,8 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.checkerframework.framework.qual.DefaultQualifier;
 import org.example.connection.KafkaConsumer;
 import org.example.util.Logger;
+import org.example.util.Pair;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.*;
@@ -12,36 +14,68 @@ import java.util.stream.Stream;
 
 public class KafkaStat {
 
+    private static final org.slf4j.Logger log = LoggerFactory.getLogger(KafkaStat.class);
     public final String source = "kafka";
+    private final String topic;
+    private final List<Integer> positions = Collections.synchronizedList(new ArrayList<>());
     private final KafkaConsumer kafkaConsumer;
     private UniversalStat universalStat;
     private final Duration pollDuration;
-    private final float pollRate;
     public boolean conceptDrift;
     private double driftThreshold = 0.1;
+    private float pollRate;
+    private final float minPollRate = 0.1f;
+    private final float maxPollRate = 10.0f;
+    private final float adjustmentFactor = 0.9f;
 
-    public KafkaStat(UniversalStat universalStat, KafkaConsumer kafkaConsumer,Duration pollDuration, float pollRate) {
+
+    public KafkaStat(UniversalStat universalStat, KafkaConsumer kafkaConsumer,Duration pollDuration, float pollRate, String topic) {
+        this(universalStat, kafkaConsumer, pollDuration, pollRate, topic, new ArrayList<>());
+    }
+    public KafkaStat(UniversalStat universalStat, KafkaConsumer kafkaConsumer,Duration pollDuration, float pollRate, String topic, List<Integer> keyPositions) {
+        log.trace("Creating KafkaStat for {} monitoring keys {}", topic, keyPositions);
         this.universalStat = universalStat;
         this.kafkaConsumer = kafkaConsumer;
         this.pollDuration = pollDuration;
         this.pollRate = pollRate;
+        this.topic = topic;
+        this.positions.addAll(keyPositions);
+        startMonitoring();
+    }
+    public void monitorCol(String topic, int pos) {
+        if (!topic.equals(this.topic)) {
+            log.error("Topic {} does not match topic {}", topic, this.topic);
+            return;
+        }
+        if (this.positions.contains(pos)) {
+            log.error("Position {} already exists", pos);
+            return;
+        }
+        log.trace("Monitoring position {}", pos);
+        this.positions.add(pos);
+        this.pollRate = this.minPollRate;
     }
 
-    public void collectStats(String topic, List<Integer> keyPositions) {
+    private void startMonitoring() {
+        new Thread(this::monitorStream, "KafkaStat-Monitor-" + topic).start();
+    }
+
+    private void collectStats() {
+        log.info("Collecting stats for {} positions {}", this.topic, this.positions);
         //System.out.println("Collecting stats, key positions: " + keyPositions);
-        Stream<List<String>> records = kafkaConsumer.streamRecords(pollDuration, keyPositions);
+        Stream<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions);
 
         Map<Integer, List<Double>> numericValues = new HashMap<>();
         Map<Integer, Map<String, Integer>> frequencyMap = new HashMap<>();
 
-        for (int pos : keyPositions) {
+        for (int pos : positions) {
             numericValues.put(pos, new ArrayList<>());
             frequencyMap.put(pos, new HashMap<>());
         }
 
         records.forEach(row -> {
-            for (int i = 0; i < keyPositions.size(); i++) {
-                int pos = keyPositions.get(i);
+            for (int i = 0; i < positions.size(); i++) {
+                int pos = positions.get(i);
                 if (pos < row.size()) {
                     String val = row.get(i);
 
@@ -57,7 +91,7 @@ public class KafkaStat {
         });
 
 
-        for (int pos : keyPositions) {
+        for (int pos : positions) {
             List<Double> nums = numericValues.get(pos);
             Map<String, Integer> freqs = frequencyMap.get(pos);
 
@@ -88,56 +122,61 @@ public class KafkaStat {
                     valueDistribution
             );
 
+            log.info("Collecting stats for {}{}{} column {}", source, topic, column, columnStats);
             universalStat.putStat(source, topic, column, columnStats);
         }
-
     }
 
-    public void monitorStream(List<String> topics, List<List<Integer> > keyPositionsList) {
-        Map<Integer, Double> previousAverages = new HashMap<>();
-        assert topics.size() == keyPositionsList.size();
+    private void monitorStream() {
+        Map<String, Double> previousAverages = new HashMap<>();
         while (true) {
             try {
-                for (int i = 0; i < topics.size(); i++) {
-                collectStats(topics.get(i), keyPositionsList.get(i));
-                conceptDrift = false;
+                    collectStats();
+                    conceptDrift = false;
 
-                /*
-                ToDo : adapt this to new stat obj
-                for (Stat stat : stats) {
-                    Logger.info(stat.toString());
-                }
-                for (Stat stat : stats) {
-                    if (stat.getName().contains("_avg")) {
-                        int keyPos = Integer.parseInt(stat.getName().split("\\[|\\]")[1]);
-                        double currentAvg = ((Number) stat.getValue()).doubleValue();
+                    List<Pair<String,ColumnStats>> stats = universalStat.getSourceStat("kafka");
+                    for (Pair<String, ColumnStats> statsPair : stats) {
+                        String name = statsPair.getFirst();
+                        ColumnStats stat = statsPair.getSecond();
+                        log.info(stat.toString());
+                        if (stat.avg != null) {
+                            double currentAvg = stat.getAvg();
 
-                        if (previousAverages.containsKey(keyPos)) {
-                            double previousAvg = previousAverages.get(keyPos);
-                            double relativeChange = Math.abs(currentAvg - previousAvg) / (previousAvg == 0 ? 1 : previousAvg);
-                            if (relativeChange > driftThreshold) {
-                                conceptDrift = true;
-                                Logger.warn(String.format(
-                                        "Concept drift detected at key[%d]: previous=%.2f, current=%.2f",
-                                        keyPos, previousAvg, currentAvg
-                                ));
+                            if (previousAverages.containsKey(name)) {
+                                double previousAvg = previousAverages.get(name);
+                                double relativeChange = Math.abs(currentAvg - previousAvg) / (previousAvg == 0 ? 1 : previousAvg);
+                                if (relativeChange > driftThreshold) {
+                                    conceptDrift = true;
+                                    log.warn(String.format(
+                                            "Concept drift detected at %s: previous=%.2f, current=%.2f",
+                                            name, previousAvg, currentAvg
+                                    ));
+                                }
                             }
-                        }
 
-                        previousAverages.put(keyPos, currentAvg);
+                            previousAverages.put(name, currentAvg);
+                        }
                     }
-                }*/
+
+
+                if (conceptDrift) {
+                    pollRate = Math.max(minPollRate, pollRate * adjustmentFactor);
+                    log.warn(String.format("Increasing poll frequency (pollRate=%.2f s)", pollRate));
+                } else {
+                    pollRate = Math.min(maxPollRate, pollRate / adjustmentFactor);
+                    log.info(String.format("Decreasing poll frequency (pollRate=%.2f s)", pollRate));
                 }
 
                 long sleepMillis = (long) (pollRate * 1000);
                 Thread.sleep(sleepMillis);
 
+
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                Logger.error("Stream monitoring interrupted.");
+                log.error("Stream monitoring interrupted.");
                 break;
             } catch (Exception ex) {
-                Logger.error("Error while monitoring stream: " + ex.getMessage());
+                log.error("Error while monitoring stream: " + ex.getMessage());
             }
         }
     }

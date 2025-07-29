@@ -15,29 +15,33 @@
   "message": {
     "dataFormat": "csv",
     "fields": [
-      {
-        "name": "book_id",
+      { "name": "tuple_id",
         "mapping": "0",
         "type": "BIGINT"
       },
       {
-        "name": "author",
+        "name": "book_id",
         "mapping": "1",
-        "type": "VARCHAR"
+        "type": "BIGINT"
       },
       {
-        "name": "title",
+        "name": "author",
         "mapping": "2",
         "type": "VARCHAR"
       },
       {
-        "name": "line_number",
+        "name": "title",
         "mapping": "3",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "line_number",
+        "mapping": "4",
         "type": "BIGINT"
       },
       {
         "name": "line",
-        "mapping": "4",
+        "mapping": "5",
         "type": "VARCHAR"
       }
     ]

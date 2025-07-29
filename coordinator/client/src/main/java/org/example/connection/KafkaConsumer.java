@@ -3,6 +3,9 @@ package org.example.connection;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.example.delegationEngine.DelegationEngine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.time.Duration;
@@ -11,6 +14,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 public class KafkaConsumer implements QueryExecutor {
+    private static final Logger log = LoggerFactory.getLogger(KafkaConsumer.class);
 
     private org.apache.kafka.clients.consumer.KafkaConsumer<String, String> consumer;
     private String ip_address = "localhost:9092";
@@ -44,6 +48,15 @@ public class KafkaConsumer implements QueryExecutor {
        return result;
     }
 
+    @Override
+    public List<String> getKeys(String table) {
+        return List.of();
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        return List.of();
+    }
 
 
     public Stream<List<String>> streamRecords(Duration pollDuration, List<Integer> positions) {

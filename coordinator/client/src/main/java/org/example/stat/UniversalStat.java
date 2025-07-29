@@ -1,6 +1,8 @@
 package org.example.stat;
 
+import org.example.util.Pair;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class UniversalStat implements Stat {
@@ -22,6 +24,20 @@ public class UniversalStat implements Stat {
     }
     public ColumnStats getStat(String key) {
         return statsByKey.get(key);
+    }
+    public List<Pair<String,ColumnStats>> getSourceStat(String source) {
+        String prefix = source + ".";
+        return statsByKey.entrySet().stream()
+                .filter(entry -> entry.getKey().startsWith(prefix))
+                .map(e-> new Pair<>(e.getKey(), e.getValue()))
+                .toList();
+    }
+    public List<Pair<String,ColumnStats>> getDatasetStat(String source, String dataset) {
+        String prefix = source + "." + dataset + ".";
+        return statsByKey.entrySet().stream()
+                .filter(entry -> entry.getKey().startsWith(prefix))
+                .map(e-> new Pair<>(e.getKey(), e.getValue()))
+                .toList();
     }
 
     public Map<String, ColumnStats> getAllStats() {

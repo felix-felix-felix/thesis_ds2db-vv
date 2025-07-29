@@ -15,6 +15,15 @@ import java.util.concurrent.ExecutionException;
 import java.util.stream.Stream;
 
 
+/*
+| Format      | Human-Readable | Schema Registry Required | Schema Evolution | Notes                         |
+| ----------- | -------------- | ------------------------ | ---------------- | ----------------------------- |
+| `JSON`      | Yes          | No                     | No             | Simple, no schema enforcement |
+| `AVRO`      | No           | Yes                    | Yes            | Common enterprise format      |
+| `PROTOBUF`  | No           | Yes                    | Yes            | Compact, supports nesting     |
+| `DELIMITED` | Yes (CSV)    | No                     | No             | For basic data ingestion      |
+| `JSON_SR`   | Yes          | Yes                    | Yes            | Combines JSON + schema mgmt   |
+ */
 public class Main {
     public static void psql(UniversalStat universalStat) throws SQLException {
         PostgresQueryExecutor psql = new PostgresQueryExecutor();
@@ -41,15 +50,26 @@ public class Main {
     public static void kafka(UniversalStat universalStat) {
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
         kafkaConsumer.connect();
-        KafkaStat kafkaStat = new KafkaStat(universalStat, kafkaConsumer, Duration.ofSeconds(25), 1);
-        List<Integer> positions = List.of(0, 1, 6);
-        kafkaStat.collectStats("book-stream-output-topic", positions);
-        System.out.println(universalStat.toString());
+        List<Integer> positions = List.of(0);
+                KafkaStat kafkaStat = new KafkaStat(universalStat, kafkaConsumer, Duration.ofSeconds(5), 1, "book-stream-output-topic", positions);
+            int i = 0;
+        while (true) {
+            if (i == 20) {
+            kafkaStat.monitorCol("book-stream-output-topic", 2);
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            System.out.println("Universal stat "+ i +" : \n\n" + universalStat.toString());
+            i++;
+        }
     }
     public static void execKafka(KsqlDBQueryExecutor executor) {
         String createSql = "CREATE STREAM book_stream (" +
                 "  tuple_id INTEGER," +
-                "book_id INTEGER," +
+                "  book_id INTEGER," +
                 "  author VARCHAR," +
                 "  title VARCHAR," +
                 "  linenumber INTEGER," +
@@ -120,15 +140,15 @@ public class Main {
         Map<String, Object> result =  delegationEngine.execute(createSql );
     }
     public static void main(String[] args) throws Exception {
-        //UniversalStat universalStat = new UniversalStat();
+        UniversalStat universalStat = new UniversalStat();
         //psql(universalStat);
-        //kafka(universalStat);
+        kafka(universalStat);
         KsqlDBQueryExecutor kafka_executor = new KsqlDBQueryExecutor("localhost", 8088);
-        kafka_executor.connect();
-        execKafka(kafka_executor);
-        PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
-        initPostgresql(postgres_executor);
-        joinKafkaPsql(kafka_executor, postgres_executor);
+        //kafka_executor.connect();
+        //execKafka(kafka_executor);
+        //PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
+        //initPostgresql(postgres_executor);
+        //joinKafkaPsql(kafka_executor, postgres_executor);
 
         /*
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");

@@ -5,6 +5,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.sql.SQLException;
+import java.util.List;
 
 public class HiveQueryExecutor implements QueryExecutor {
 
@@ -37,6 +38,16 @@ public class HiveQueryExecutor implements QueryExecutor {
 
         Statement statement = connection.createStatement();
         return statement.executeQuery(sql);  // ResultSet returned here
+    }
+
+    @Override
+    public List<String> getKeys(String table) {
+        return List.of();
+    }
+
+    @Override
+    public List<String> getDatatypes(String table, List<String> variables) {
+        return List.of();
     }
 
     public Connection getConnection() {

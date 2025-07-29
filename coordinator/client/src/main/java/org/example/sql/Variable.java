@@ -15,8 +15,8 @@ public class Variable {
         this.type = type;
     }
     public Variable(String name, String alias) {
-        assert name != null && alias != null && !name.trim().isEmpty() && !alias.trim().isEmpty();
         this(name);
+        assert name != null && alias != null && !name.trim().isEmpty() && !alias.trim().isEmpty();
         this.alias = alias;
     }
     public Variable(String name) {

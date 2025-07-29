@@ -19,10 +19,29 @@ public class ColumnStats {
         this.nullFraction = nullFraction;
         this.valueDistribution = valueDistribution;
     }
+    public long getRowCount() {
+        return rowCount;
+    }
+    public Double getAvg() {
+        return avg;
+    }
+    public long getDistinctCount() {
+        return distinctCount;
+    }
+    public String getMostCommonValue() {
+        return mostCommonValue;
+    }
+    public double getNullFraction() {
+        return nullFraction;
+    }
+    public Map<String, Integer> getValueDistribution() {
+        return valueDistribution;
+    }
 
     @Override
     public String toString() {
         return String.format("RowCount: %d, Avg: %.2f, Distinct: %d, MostCommon: %s, NullFraction: %.2f, Dist: %s",
                 rowCount, avg != null ? avg : 0.0, distinctCount, mostCommonValue, nullFraction, valueDistribution);
     }
+
 }
