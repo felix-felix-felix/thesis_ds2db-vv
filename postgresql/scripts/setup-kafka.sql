@@ -32,9 +32,21 @@ CREATE TABLE books_meta (
 
 -- Insert example metadata
 INSERT INTO books_meta (book_id, title, author, genre, published_year) VALUES
-(1, 'The Great Gatsby', 'F. Scott Fitzgerald', 'Fiction', 1925),
-(2, 'Moby Dick', 'Herman Melville', 'Adventure', 1851),
-(3, '1984', 'George Orwell', 'Dystopian', 1949);
+(1, 'War and Peace', 'Leo Tolstoy', 'Historical Fiction', 1869),
+(2, 'The Brothers Karamazov', 'Fyodor Dostoyevsky', 'Philosophical Fiction', 1880),
+(3, 'The Idiot', 'Fyodor Dostoyevsky', 'Psychological Fiction', 1869),
+(4, 'Crime and Punishment', 'Fyodor Dostoyevsky', 'Psychological Fiction', 1866),
+(5, 'Ulysses', 'James Joyce', 'Modernist Fiction', 1922),
+(6, 'Moby Dick', 'Herman Melville', 'Adventure Fiction', 1851),
+(7, 'The History of the Peloponnesian War', 'Thucydides', 'Classical History', -411),
+(8, 'The History of Herodotus — Volume 1', 'Herodotus', 'Classical History', -440),
+(9, 'Los Cuatro Jinetes del Apocalipsis', 'Vicente Blasco Ibáñez', 'War Drama', 1916),
+(10, 'Pride and Prejudice', 'Jane Austen', 'Romance', 1813),
+(11, '1984', 'George Orwell', 'Dystopian Fiction', 1949),
+(12, 'The Great Gatsby', 'F. Scott Fitzgerald', 'Modernist Fiction', 1925),
+(13, 'The Catcher in the Rye', 'J.D. Salinger', 'Coming-of-Age Fiction', 1951),
+(14, 'To Kill a Mockingbird', 'Harper Lee', 'Southern Gothic', 1960),
+(15, 'The Odyssey', 'Homer', 'Epic Poetry', -700);
 
 --SELECT * FROM kafka_books LIMIT 10;
 SELECT

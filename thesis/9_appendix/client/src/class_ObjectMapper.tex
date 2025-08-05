@@ -1,0 +1,575 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ObjectMapper}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ObjectMapper}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & Feature[] arg0 \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & MapperFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationFeature arg0, DeserializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & SerializationFeature arg0, SerializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_checkInvalidCopy} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.databind.ObjectMapper & SerializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{writerWithDefaultPrettyPrinter} & com.fasterxml.jackson.databind.ObjectWriter &  \\
+\hline
+\hyperlink{fctlink}{version} & com.fasterxml.jackson.core.Version &  \\
+\hline
+\hyperlink{fctlink}{copy} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{getFactory} & com.fasterxml.jackson.core.JsonFactory &  \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & DeserializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & SerializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & MapperFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & StreamReadFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & StreamWriteFeature arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & Base64Variant arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & InjectableValues arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & DeserializationFeature arg0, DeserializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & DeserializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader &  \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & JsonNodeFactory arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & ContextAttributes arg0 \\
+\hline
+\hyperlink{fctlink}{reader} & com.fasterxml.jackson.databind.ObjectReader & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & DateFormat arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & SerializationFeature arg0, SerializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & PrettyPrinter arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & SerializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter &  \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & ContextAttributes arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & CharacterEscapes arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & Base64Variant arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{writer} & com.fasterxml.jackson.databind.ObjectWriter & FilterProvider arg0 \\
+\hline
+\hyperlink{fctlink}{copyWith} & com.fasterxml.jackson.databind.ObjectMapper & JsonFactory arg0 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & SerializationFeature arg0, SerializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationFeature arg0, DeserializationFeature[] arg1 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & Feature[] arg0 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & MapperFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.databind.ObjectMapper & SerializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{setTimeZone} & com.fasterxml.jackson.databind.ObjectMapper & TimeZone arg0 \\
+\hline
+\hyperlink{fctlink}{setLocale} & com.fasterxml.jackson.databind.ObjectMapper & Locale arg0 \\
+\hline
+\hyperlink{fctlink}{addHandler} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationProblemHandler arg0 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.databind.ObjectMapper & Feature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.databind.ObjectMapper & SerializationFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.databind.ObjectMapper & DatatypeFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.databind.ObjectMapper & MapperFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, int arg1, int arg2, Class arg3 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & InputStream arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, int arg1, int arg2, JavaType arg3 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & DataInput arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & DataInput arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, int arg1, int arg2, TypeReference arg3 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & InputStream arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & byte[] arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & String arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & String arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & String arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & URL arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & InputStream arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & Reader arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & Reader arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & Reader arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & File arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, ResolvedType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & URL arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & URL arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & File arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & File arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & byte[] arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & String arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & Reader arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & InputStream arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & URL arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & T & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & File arg0 \\
+\hline
+\hyperlink{fctlink}{writeValueAsString} & java.lang.String & Object arg0 \\
+\hline
+\hyperlink{fctlink}{convertValue} & T & Object arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{convertValue} & T & Object arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{convertValue} & T & Object arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{setAnnotationIntrospector} & com.fasterxml.jackson.databind.ObjectMapper & AnnotationIntrospector arg0 \\
+\hline
+\hyperlink{fctlink}{createDeserializationContext} & com.fasterxml.jackson.databind.deser.DefaultDeserializationContext & JsonParser arg0, DeserializationConfig arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newWriter} & com.fasterxml.jackson.databind.ObjectWriter & SerializationConfig arg0, FormatSchema arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newWriter} & com.fasterxml.jackson.databind.ObjectWriter & SerializationConfig arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newWriter} & com.fasterxml.jackson.databind.ObjectWriter & SerializationConfig arg0, JavaType arg1, PrettyPrinter arg2 \\
+\hline
+\hyperlink{fctlink}{registerModule} & com.fasterxml.jackson.databind.ObjectMapper & Module arg0 \\
+\hline
+\hyperlink{fctlink}{registerModules} & com.fasterxml.jackson.databind.ObjectMapper & Module[] arg0 \\
+\hline
+\hyperlink{fctlink}{registerModules} & com.fasterxml.jackson.databind.ObjectMapper & Iterable arg0 \\
+\hline
+\hyperlink{fctlink}{getRegisteredModuleIds} & java.util.Set<java.lang.Object> &  \\
+\hline
+\hyperlink{fctlink}{findModules} & java.util.List<com.fasterxml.jackson.databind.Module> & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{findModules} & java.util.List<com.fasterxml.jackson.databind.Module> &  \\
+\hline
+\hyperlink{fctlink}{secureGetServiceLoader} & java.util.ServiceLoader<T> & Class arg0, ClassLoader arg1 \\
+\hline
+\hyperlink{fctlink}{findAndRegisterModules} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{createGenerator} & com.fasterxml.jackson.core.JsonGenerator & OutputStream arg0 \\
+\hline
+\hyperlink{fctlink}{createGenerator} & com.fasterxml.jackson.core.JsonGenerator & Writer arg0 \\
+\hline
+\hyperlink{fctlink}{createGenerator} & com.fasterxml.jackson.core.JsonGenerator & DataOutput arg0 \\
+\hline
+\hyperlink{fctlink}{createGenerator} & com.fasterxml.jackson.core.JsonGenerator & File arg0, JsonEncoding arg1 \\
+\hline
+\hyperlink{fctlink}{createGenerator} & com.fasterxml.jackson.core.JsonGenerator & OutputStream arg0, JsonEncoding arg1 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & InputStream arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & byte[] arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & Reader arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & DataInput arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & char[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & char[] arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & String arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & URL arg0 \\
+\hline
+\hyperlink{fctlink}{createParser} & com.fasterxml.jackson.core.JsonParser & File arg0 \\
+\hline
+\hyperlink{fctlink}{createNonBlockingByteArrayParser} & com.fasterxml.jackson.core.JsonParser &  \\
+\hline
+\hyperlink{fctlink}{getSerializationConfig} & com.fasterxml.jackson.databind.SerializationConfig &  \\
+\hline
+\hyperlink{fctlink}{getDeserializationConfig} & com.fasterxml.jackson.databind.DeserializationConfig &  \\
+\hline
+\hyperlink{fctlink}{getDeserializationContext} & com.fasterxml.jackson.databind.DeserializationContext &  \\
+\hline
+\hyperlink{fctlink}{setSerializerFactory} & com.fasterxml.jackson.databind.ObjectMapper & SerializerFactory arg0 \\
+\hline
+\hyperlink{fctlink}{getSerializerFactory} & com.fasterxml.jackson.databind.ser.SerializerFactory &  \\
+\hline
+\hyperlink{fctlink}{setSerializerProvider} & com.fasterxml.jackson.databind.ObjectMapper & DefaultSerializerProvider arg0 \\
+\hline
+\hyperlink{fctlink}{getSerializerProvider} & com.fasterxml.jackson.databind.SerializerProvider &  \\
+\hline
+\hyperlink{fctlink}{getSerializerProviderInstance} & com.fasterxml.jackson.databind.SerializerProvider &  \\
+\hline
+\hyperlink{fctlink}{setMixIns} & com.fasterxml.jackson.databind.ObjectMapper & Map arg0 \\
+\hline
+\hyperlink{fctlink}{addMixIn} & com.fasterxml.jackson.databind.ObjectMapper & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{setMixInResolver} & com.fasterxml.jackson.databind.ObjectMapper & MixInResolver arg0 \\
+\hline
+\hyperlink{fctlink}{findMixInClassFor} & java.lang.Class<?> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{mixInCount} & int &  \\
+\hline
+\hyperlink{fctlink}{setMixInAnnotations} & void & Map arg0 \\
+\hline
+\hyperlink{fctlink}{addMixInAnnotations} & void & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{getVisibilityChecker} & com.fasterxml.jackson.databind.introspect.VisibilityChecker<?> &  \\
+\hline
+\hyperlink{fctlink}{setVisibility} & com.fasterxml.jackson.databind.ObjectMapper & PropertyAccessor arg0, Visibility arg1 \\
+\hline
+\hyperlink{fctlink}{setVisibility} & com.fasterxml.jackson.databind.ObjectMapper & VisibilityChecker arg0 \\
+\hline
+\hyperlink{fctlink}{getSubtypeResolver} & com.fasterxml.jackson.databind.jsontype.SubtypeResolver &  \\
+\hline
+\hyperlink{fctlink}{setSubtypeResolver} & com.fasterxml.jackson.databind.ObjectMapper & SubtypeResolver arg0 \\
+\hline
+\hyperlink{fctlink}{setAnnotationIntrospectors} & com.fasterxml.jackson.databind.ObjectMapper & AnnotationIntrospector arg0, AnnotationIntrospector arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_serializerProvider} & com.fasterxml.jackson.databind.ser.DefaultSerializerProvider & SerializationConfig arg0 \\
+\hline
+\hyperlink{fctlink}{defaultClassIntrospector} & com.fasterxml.jackson.databind.introspect.ClassIntrospector &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newReader} & com.fasterxml.jackson.databind.ObjectReader & DeserializationConfig arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newReader} & com.fasterxml.jackson.databind.ObjectReader & DeserializationConfig arg0, JavaType arg1, Object arg2, FormatSchema arg3, InjectableValues arg4 \\
+\hline
+\hyperlink{fctlink}{setPropertyNamingStrategy} & com.fasterxml.jackson.databind.ObjectMapper & PropertyNamingStrategy arg0 \\
+\hline
+\hyperlink{fctlink}{getPropertyNamingStrategy} & com.fasterxml.jackson.databind.PropertyNamingStrategy &  \\
+\hline
+\hyperlink{fctlink}{setAccessorNaming} & com.fasterxml.jackson.databind.ObjectMapper & Provider arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultPrettyPrinter} & com.fasterxml.jackson.databind.ObjectMapper & PrettyPrinter arg0 \\
+\hline
+\hyperlink{fctlink}{setVisibilityChecker} & void & VisibilityChecker arg0 \\
+\hline
+\hyperlink{fctlink}{setPolymorphicTypeValidator} & com.fasterxml.jackson.databind.ObjectMapper & PolymorphicTypeValidator arg0 \\
+\hline
+\hyperlink{fctlink}{getPolymorphicTypeValidator} & com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator &  \\
+\hline
+\hyperlink{fctlink}{setSerializationInclusion} & com.fasterxml.jackson.databind.ObjectMapper & Include arg0 \\
+\hline
+\hyperlink{fctlink}{setPropertyInclusion} & com.fasterxml.jackson.databind.ObjectMapper & Value arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultPropertyInclusion} & com.fasterxml.jackson.databind.ObjectMapper & Value arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultPropertyInclusion} & com.fasterxml.jackson.databind.ObjectMapper & Include arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultSetterInfo} & com.fasterxml.jackson.databind.ObjectMapper & Value arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultVisibility} & com.fasterxml.jackson.databind.ObjectMapper & Value arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultMergeable} & com.fasterxml.jackson.databind.ObjectMapper & Boolean arg0 \\
+\hline
+\hyperlink{fctlink}{setDefaultLeniency} & com.fasterxml.jackson.databind.ObjectMapper & Boolean arg0 \\
+\hline
+\hyperlink{fctlink}{registerSubtypes} & void & Collection arg0 \\
+\hline
+\hyperlink{fctlink}{registerSubtypes} & void & NamedType[] arg0 \\
+\hline
+\hyperlink{fctlink}{registerSubtypes} & void & Class[] arg0 \\
+\hline
+\hyperlink{fctlink}{activateDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & PolymorphicTypeValidator arg0, DefaultTyping arg1, As arg2 \\
+\hline
+\hyperlink{fctlink}{activateDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & PolymorphicTypeValidator arg0, DefaultTyping arg1 \\
+\hline
+\hyperlink{fctlink}{activateDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & PolymorphicTypeValidator arg0 \\
+\hline
+\hyperlink{fctlink}{activateDefaultTypingAsProperty} & com.fasterxml.jackson.databind.ObjectMapper & PolymorphicTypeValidator arg0, DefaultTyping arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{deactivateDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{setDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & TypeResolverBuilder arg0 \\
+\hline
+\hyperlink{fctlink}{enableDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & DefaultTyping arg0 \\
+\hline
+\hyperlink{fctlink}{enableDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{enableDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper & DefaultTyping arg0, As arg1 \\
+\hline
+\hyperlink{fctlink}{enableDefaultTypingAsProperty} & com.fasterxml.jackson.databind.ObjectMapper & DefaultTyping arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{disableDefaultTyping} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{configOverride} & com.fasterxml.jackson.databind.cfg.MutableConfigOverride & Class arg0 \\
+\hline
+\hyperlink{fctlink}{coercionConfigDefaults} & com.fasterxml.jackson.databind.cfg.MutableCoercionConfig &  \\
+\hline
+\hyperlink{fctlink}{coercionConfigFor} & com.fasterxml.jackson.databind.cfg.MutableCoercionConfig & LogicalType arg0 \\
+\hline
+\hyperlink{fctlink}{coercionConfigFor} & com.fasterxml.jackson.databind.cfg.MutableCoercionConfig & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getTypeFactory} & com.fasterxml.jackson.databind.type.TypeFactory &  \\
+\hline
+\hyperlink{fctlink}{setTypeFactory} & com.fasterxml.jackson.databind.ObjectMapper & TypeFactory arg0 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Type arg0 \\
+\hline
+\hyperlink{fctlink}{getNodeFactory} & com.fasterxml.jackson.databind.node.JsonNodeFactory &  \\
+\hline
+\hyperlink{fctlink}{setNodeFactory} & com.fasterxml.jackson.databind.ObjectMapper & JsonNodeFactory arg0 \\
+\hline
+\hyperlink{fctlink}{setConstructorDetector} & com.fasterxml.jackson.databind.ObjectMapper & ConstructorDetector arg0 \\
+\hline
+\hyperlink{fctlink}{setCacheProvider} & com.fasterxml.jackson.databind.ObjectMapper & CacheProvider arg0 \\
+\hline
+\hyperlink{fctlink}{clearProblemHandlers} & com.fasterxml.jackson.databind.ObjectMapper &  \\
+\hline
+\hyperlink{fctlink}{setConfig} & com.fasterxml.jackson.databind.ObjectMapper & SerializationConfig arg0 \\
+\hline
+\hyperlink{fctlink}{setConfig} & com.fasterxml.jackson.databind.ObjectMapper & DeserializationConfig arg0 \\
+\hline
+\hyperlink{fctlink}{setFilters} & void & FilterProvider arg0 \\
+\hline
+\hyperlink{fctlink}{setFilterProvider} & com.fasterxml.jackson.databind.ObjectMapper & FilterProvider arg0 \\
+\hline
+\hyperlink{fctlink}{setBase64Variant} & com.fasterxml.jackson.databind.ObjectMapper & Base64Variant arg0 \\
+\hline
+\hyperlink{fctlink}{tokenStreamFactory} & com.fasterxml.jackson.core.JsonFactory &  \\
+\hline
+\hyperlink{fctlink}{setDateFormat} & com.fasterxml.jackson.databind.ObjectMapper & DateFormat arg0 \\
+\hline
+\hyperlink{fctlink}{getDateFormat} & java.text.DateFormat &  \\
+\hline
+\hyperlink{fctlink}{setHandlerInstantiator} & java.lang.Object & HandlerInstantiator arg0 \\
+\hline
+\hyperlink{fctlink}{setInjectableValues} & com.fasterxml.jackson.databind.ObjectMapper & InjectableValues arg0 \\
+\hline
+\hyperlink{fctlink}{getInjectableValues} & com.fasterxml.jackson.databind.InjectableValues &  \\
+\hline
+\hyperlink{fctlink}{setDefaultAttributes} & com.fasterxml.jackson.databind.ObjectMapper & ContextAttributes arg0 \\
+\hline
+\hyperlink{fctlink}{readValues} & com.fasterxml.jackson.databind.MappingIterator<T> & JsonParser arg0, ResolvedType arg1 \\
+\hline
+\hyperlink{fctlink}{readValues} & com.fasterxml.jackson.databind.MappingIterator<T> & JsonParser arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValues} & com.fasterxml.jackson.databind.MappingIterator<T> & JsonParser arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readValues} & com.fasterxml.jackson.databind.MappingIterator<T> & JsonParser arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{writeValue} & void & Writer arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeValue} & void & JsonGenerator arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeValue} & void & DataOutput arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeValue} & void & OutputStream arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeValue} & void & File arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeTree} & void & JsonGenerator arg0, JsonNode arg1 \\
+\hline
+\hyperlink{fctlink}{writeTree} & void & JsonGenerator arg0, TreeNode arg1 \\
+\hline
+\hyperlink{fctlink}{createObjectNode} & com.fasterxml.jackson.databind.node.ObjectNode &  \\
+\hline
+\hyperlink{fctlink}{createArrayNode} & com.fasterxml.jackson.databind.node.ArrayNode &  \\
+\hline
+\hyperlink{fctlink}{missingNode} & com.fasterxml.jackson.databind.JsonNode &  \\
+\hline
+\hyperlink{fctlink}{nullNode} & com.fasterxml.jackson.core.TreeNode &  \\
+\hline
+\hyperlink{fctlink}{treeAsTokens} & com.fasterxml.jackson.core.JsonParser & TreeNode arg0 \\
+\hline
+\hyperlink{fctlink}{treeToValue} & T & TreeNode arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{treeToValue} & T & TreeNode arg0, TypeReference arg1 \\
+\hline
+\hyperlink{fctlink}{treeToValue} & T & TreeNode arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{valueToTree} & T & Object arg0 \\
+\hline
+\hyperlink{fctlink}{canSerialize} & boolean & Class arg0, AtomicReference arg1 \\
+\hline
+\hyperlink{fctlink}{canSerialize} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{canDeserialize} & boolean & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{canDeserialize} & boolean & JavaType arg0, AtomicReference arg1 \\
+\hline
+\hyperlink{fctlink}{writeValueAsBytes} & byte[] & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writerWithView} & com.fasterxml.jackson.databind.ObjectWriter & Class arg0 \\
+\hline
+\hyperlink{fctlink}{writerFor} & com.fasterxml.jackson.databind.ObjectWriter & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{writerFor} & com.fasterxml.jackson.databind.ObjectWriter & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{writerFor} & com.fasterxml.jackson.databind.ObjectWriter & Class arg0 \\
+\hline
+\hyperlink{fctlink}{writerWithType} & com.fasterxml.jackson.databind.ObjectWriter & Class arg0 \\
+\hline
+\hyperlink{fctlink}{writerWithType} & com.fasterxml.jackson.databind.ObjectWriter & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{writerWithType} & com.fasterxml.jackson.databind.ObjectWriter & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{readerForUpdating} & com.fasterxml.jackson.databind.ObjectReader & Object arg0 \\
+\hline
+\hyperlink{fctlink}{readerFor} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readerFor} & com.fasterxml.jackson.databind.ObjectReader & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{readerFor} & com.fasterxml.jackson.databind.ObjectReader & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{readerForArrayOf} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readerForListOf} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readerForMapOf} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readerWithView} & com.fasterxml.jackson.databind.ObjectReader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_convert} & java.lang.Object & Object arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{updateValue} & T & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{generateJsonSchema} & com.fasterxml.jackson.databind.jsonschema.JsonSchema & Class arg0 \\
+\hline
+\hyperlink{fctlink}{acceptJsonFormatVisitor} & void & Class arg0, JsonFormatVisitorWrapper arg1 \\
+\hline
+\hyperlink{fctlink}{acceptJsonFormatVisitor} & void & JavaType arg0, JsonFormatVisitorWrapper arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructDefaultTypeResolverBuilder} & com.fasterxml.jackson.databind.jsontype.TypeResolverBuilder<?> & DefaultTyping arg0, PolymorphicTypeValidator arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_writeValueAndClose} & void & JsonGenerator arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_writeCloseable} & void & JsonGenerator arg0, Object arg1, SerializationConfig arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_writeCloseableValue} & void & JsonGenerator arg0, Object arg1, SerializationConfig arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_configAndWriteValue} & void & JsonGenerator arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_readValue} & java.lang.Object & DeserializationConfig arg0, JsonParser arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_readMapAndClose} & java.lang.Object & JsonParser arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_readTreeAndClose} & com.fasterxml.jackson.databind.JsonNode & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_initForReading} & com.fasterxml.jackson.core.JsonToken & JsonParser arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifyNoTrailingTokens} & void & JsonParser arg0, DeserializationContext arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findRootDeserializer} & com.fasterxml.jackson.databind.JsonDeserializer<java.lang.Object> & DeserializationContext arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifySchemaType} & void & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_assertNotNull} & void & String arg0, Object arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{SerializerFactory} & & \\
+\hline
+\hyperlink{class}{ObjectWriter} & & \\
+\hline
+\hyperlink{class}{ObjectReader} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{Module} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{DefaultTyping} & & \\
+\hline
+\hyperlink{class}{Module[]} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

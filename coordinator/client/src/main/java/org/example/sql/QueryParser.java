@@ -111,11 +111,11 @@ public class QueryParser {
         StringBuilder sb = new StringBuilder();
         sb.append("SELECT ").append(select).append("\n");
         sb.append("FROM ").append(from).append("\n");
-        if (where != "") {
+        if (!where.isEmpty()) {
             sb.append("WHERE ").append(where).append("\n");
         }
-        if (join != "") {
-            sb.append(where == "" ? "WHERE " : "AND " ).append(join).append("\n\n");
+        if (!join.isEmpty()) {
+            sb.append(where.isEmpty() ? "WHERE " : "AND " ).append(join).append("\n\n");
         }
         subqueries.forEach((table, query) -> {
             sb.append("--Source:").append(table).append("\n");

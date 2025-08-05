@@ -1,0 +1,135 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Base64Variant}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Base64Variant}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.core}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{getName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{equals} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{hashCode} & int &  \\
+\hline
+\hyperlink{fctlink}{decode} & void & String arg0, ByteArrayBuilder arg1 \\
+\hline
+\hyperlink{fctlink}{decode} & byte[] & String arg0 \\
+\hline
+\hyperlink{fctlink}{encode} & java.lang.String & byte[] arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{encode} & java.lang.String & byte[] arg0 \\
+\hline
+\hyperlink{fctlink}{encode} & java.lang.String & byte[] arg0, boolean arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{readResolve} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportBase64UnexpectedPadding} & void &  \\
+\hline
+\hyperlink{fctlink}{paddingReadBehaviour} & com.fasterxml.jackson.core.Base64Variant\textbackslash{}$PaddingReadBehaviour &  \\
+\hline
+\hyperlink{fctlink}{withPaddingAllowed} & com.fasterxml.jackson.core.Base64Variant &  \\
+\hline
+\hyperlink{fctlink}{withPaddingRequired} & com.fasterxml.jackson.core.Base64Variant &  \\
+\hline
+\hyperlink{fctlink}{withPaddingForbidden} & com.fasterxml.jackson.core.Base64Variant &  \\
+\hline
+\hyperlink{fctlink}{withReadPadding} & com.fasterxml.jackson.core.Base64Variant & PaddingReadBehaviour arg0 \\
+\hline
+\hyperlink{fctlink}{withWritePadding} & com.fasterxml.jackson.core.Base64Variant & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{usesPadding} & boolean &  \\
+\hline
+\hyperlink{fctlink}{requiresPaddingOnRead} & boolean &  \\
+\hline
+\hyperlink{fctlink}{acceptsPaddingOnRead} & boolean &  \\
+\hline
+\hyperlink{fctlink}{usesPaddingChar} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{usesPaddingChar} & boolean & char arg0 \\
+\hline
+\hyperlink{fctlink}{getPaddingChar} & char &  \\
+\hline
+\hyperlink{fctlink}{getPaddingByte} & byte &  \\
+\hline
+\hyperlink{fctlink}{getMaxLineLength} & int &  \\
+\hline
+\hyperlink{fctlink}{decodeBase64Char} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{decodeBase64Char} & int & char arg0 \\
+\hline
+\hyperlink{fctlink}{decodeBase64Byte} & int & byte arg0 \\
+\hline
+\hyperlink{fctlink}{encodeBase64BitsAsChar} & char & int arg0 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Chunk} & int & int arg0, byte[] arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Chunk} & int & int arg0, char[] arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Chunk} & void & StringBuilder arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Partial} & int & int arg0, int arg1, byte[] arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Partial} & void & StringBuilder arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{encodeBase64Partial} & int & int arg0, int arg1, char[] arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{encodeBase64BitsAsByte} & byte & int arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportInvalidBase64} & void & char arg0, int arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportBase64EOF} & void &  \\
+\hline
+\hyperlink{fctlink}{unexpectedPaddingMessage} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{missingPaddingMessage} & java.lang.String &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{PaddingReadBehaviour} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{ByteArrayBuilder} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{char} & & \\
+\hline
+\hyperlink{class}{byte} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

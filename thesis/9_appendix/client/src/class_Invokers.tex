@@ -1,0 +1,123 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Invokers}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Invokers}}\\[0.5ex]
+{\normalsize \texttt{java.lang.invoke}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getFunction} & java.lang.invoke.LambdaForm\textbackslash{}$NamedFunction & byte arg0 \\
+\hline
+\hyperlink{fctlink}{createFunction} & java.lang.invoke.LambdaForm\textbackslash{}$NamedFunction & byte arg0 \\
+\hline
+\hyperlink{fctlink}{getNamedFunction} & java.lang.invoke.LambdaForm\textbackslash{}$NamedFunction & String arg0, MethodType arg1 \\
+\hline
+\hyperlink{fctlink}{spreadInvoker} & java.lang.invoke.MethodHandle & int arg0 \\
+\hline
+\hyperlink{fctlink}{maybeCustomize} & void & MethodHandle arg0 \\
+\hline
+\hyperlink{fctlink}{linkToTargetMethod} & java.lang.invoke.MemberName & MethodType arg0 \\
+\hline
+\hyperlink{fctlink}{linkToCallSiteMethod} & java.lang.invoke.MemberName & MethodType arg0 \\
+\hline
+\hyperlink{fctlink}{methodHandleInvokeLinkerMethod} & java.lang.invoke.MemberName & String arg0, MethodType arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{varHandleInvokeLinkerMethod} & java.lang.invoke.MemberName & MethodType arg0 \\
+\hline
+\hyperlink{fctlink}{exactInvoker} & java.lang.invoke.MethodHandle &  \\
+\hline
+\hyperlink{fctlink}{genericInvoker} & java.lang.invoke.MethodHandle &  \\
+\hline
+\hyperlink{fctlink}{varHandleMethodExactInvoker} & java.lang.invoke.MethodHandle & AccessMode arg0 \\
+\hline
+\hyperlink{fctlink}{varHandleMethodInvoker} & java.lang.invoke.MethodHandle & AccessMode arg0 \\
+\hline
+\hyperlink{fctlink}{basicInvoker} & java.lang.invoke.MethodHandle &  \\
+\hline
+\hyperlink{fctlink}{cachedInvoker} & java.lang.invoke.MethodHandle & int arg0 \\
+\hline
+\hyperlink{fctlink}{makeExactOrGeneralInvoker} & java.lang.invoke.MethodHandle & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{setCachedInvoker} & java.lang.invoke.MethodHandle & int arg0, MethodHandle arg1 \\
+\hline
+\hyperlink{fctlink}{invokeBasicMethod} & java.lang.invoke.MemberName & MethodType arg0 \\
+\hline
+\hyperlink{fctlink}{checkInvoker} & boolean & MethodHandle arg0 \\
+\hline
+\hyperlink{fctlink}{cachedVHInvoker} & java.lang.invoke.MethodHandle & boolean arg0, AccessMode arg1 \\
+\hline
+\hyperlink{fctlink}{makeVarHandleMethodInvoker} & java.lang.invoke.MethodHandle & AccessMode arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{setCachedVHInvoker} & java.lang.invoke.MethodHandle & boolean arg0, AccessMode arg1, MethodHandle arg2 \\
+\hline
+\hyperlink{fctlink}{invokeHandleForm} & java.lang.invoke.LambdaForm & MethodType arg0, boolean arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{maybeCompileToBytecode} & void & MethodHandle arg0 \\
+\hline
+\hyperlink{fctlink}{varHandleMethodInvokerHandleForm} & java.lang.invoke.LambdaForm & MethodType arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{checkVarHandleInvoker} & boolean & MethodHandle arg0 \\
+\hline
+\hyperlink{fctlink}{impliedRestargType} & java.lang.Class<?> & MethodType arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{varHandleMethodGenericLinkerHandleForm} & java.lang.invoke.LambdaForm & MethodType arg0 \\
+\hline
+\hyperlink{fctlink}{newWrongMethodTypeException} & java.lang.invoke.WrongMethodTypeException & MethodType arg0, MethodType arg1 \\
+\hline
+\hyperlink{fctlink}{callSiteForm} & java.lang.invoke.LambdaForm & MethodType arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{checkExactType} & void & MethodHandle arg0, MethodType arg1 \\
+\hline
+\hyperlink{fctlink}{checkGenericType} & java.lang.invoke.MethodHandle & MethodHandle arg0, MethodType arg1 \\
+\hline
+\hyperlink{fctlink}{getCallSiteTarget} & java.lang.invoke.MethodHandle & CallSite arg0 \\
+\hline
+\hyperlink{fctlink}{checkCustomized} & void & MethodHandle arg0 \\
+\hline
+\hyperlink{fctlink}{checkVarHandleGenericType} & java.lang.invoke.MethodHandle & VarHandle arg0, AccessDescriptor arg1 \\
+\hline
+\hyperlink{fctlink}{checkVarHandleExactType} & java.lang.invoke.MethodHandle & VarHandle arg0, AccessDescriptor arg1 \\
+\hline
+\hyperlink{fctlink}{directVarHandleTarget} & java.lang.invoke.VarHandle & VarHandle arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{byte} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

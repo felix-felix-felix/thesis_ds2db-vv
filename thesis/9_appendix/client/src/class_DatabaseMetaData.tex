@@ -1,0 +1,403 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{DatabaseMetaData}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{DatabaseMetaData}}\\[0.5ex]
+{\normalsize \texttt{java.sql}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{supportsIntegrityEnhancementFacility} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsDataManipulationTransactionsOnly} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMixedCaseIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsResultSetType} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{getAttributes} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{isReadOnly} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getURL} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getUserName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getConnection} & java.sql.Connection &  \\
+\hline
+\hyperlink{fctlink}{supportsDifferentTableCorrelationNames} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getResultSetHoldability} & int &  \\
+\hline
+\hyperlink{fctlink}{allProceduresAreCallable} & boolean &  \\
+\hline
+\hyperlink{fctlink}{allTablesAreSelectable} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nullsAreSortedHigh} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nullsAreSortedLow} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nullsAreSortedAtStart} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nullsAreSortedAtEnd} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getDatabaseProductName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getDatabaseProductVersion} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getDriverName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getDriverVersion} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getDriverMajorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{getDriverMinorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{usesLocalFiles} & boolean &  \\
+\hline
+\hyperlink{fctlink}{usesLocalFilePerTable} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesUpperCaseIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesLowerCaseIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesMixedCaseIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMixedCaseQuotedIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesUpperCaseQuotedIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesLowerCaseQuotedIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{storesMixedCaseQuotedIdentifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getIdentifierQuoteString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getSQLKeywords} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getNumericFunctions} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getStringFunctions} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getSystemFunctions} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getTimeDateFunctions} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getSearchStringEscape} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getExtraNameCharacters} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{supportsAlterTableWithAddColumn} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsAlterTableWithDropColumn} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsColumnAliasing} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nullPlusNonNullIsNull} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsConvert} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsConvert} & boolean & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{supportsTableCorrelationNames} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsExpressionsInOrderBy} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOrderByUnrelated} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsGroupBy} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsGroupByUnrelated} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsGroupByBeyondSelect} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsLikeEscapeClause} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMultipleResultSets} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMultipleTransactions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsNonNullableColumns} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMinimumSQLGrammar} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCoreSQLGrammar} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsExtendedSQLGrammar} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsANSI92EntryLevelSQL} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsANSI92IntermediateSQL} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsANSI92FullSQL} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOuterJoins} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsFullOuterJoins} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsLimitedOuterJoins} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getSchemaTerm} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getProcedureTerm} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getCatalogTerm} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{isCatalogAtStart} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getCatalogSeparator} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{supportsSchemasInDataManipulation} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSchemasInProcedureCalls} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSchemasInTableDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSchemasInIndexDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSchemasInPrivilegeDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCatalogsInDataManipulation} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCatalogsInProcedureCalls} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCatalogsInTableDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCatalogsInIndexDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCatalogsInPrivilegeDefinitions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsPositionedDelete} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsPositionedUpdate} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSelectForUpdate} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsStoredProcedures} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSubqueriesInComparisons} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSubqueriesInExists} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSubqueriesInIns} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSubqueriesInQuantifieds} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsCorrelatedSubqueries} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsUnion} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsUnionAll} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOpenCursorsAcrossCommit} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOpenCursorsAcrossRollback} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOpenStatementsAcrossCommit} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsOpenStatementsAcrossRollback} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getMaxBinaryLiteralLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxCharLiteralLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnsInGroupBy} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnsInIndex} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnsInOrderBy} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnsInSelect} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxColumnsInTable} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxConnections} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxCursorNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxIndexLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxSchemaNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxProcedureNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxCatalogNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxRowSize} & int &  \\
+\hline
+\hyperlink{fctlink}{doesMaxRowSizeIncludeBlobs} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getMaxStatementLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxStatements} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxTableNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxTablesInSelect} & int &  \\
+\hline
+\hyperlink{fctlink}{getMaxUserNameLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getDefaultTransactionIsolation} & int &  \\
+\hline
+\hyperlink{fctlink}{supportsTransactions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsTransactionIsolationLevel} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{supportsDataDefinitionAndDataManipulationTransactions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{dataDefinitionCausesTransactionCommit} & boolean &  \\
+\hline
+\hyperlink{fctlink}{dataDefinitionIgnoredInTransactions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getProcedures} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getProcedureColumns} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{getTables} & java.sql.ResultSet & String arg0, String arg1, String arg2, String[] arg3 \\
+\hline
+\hyperlink{fctlink}{getSchemas} & java.sql.ResultSet & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getSchemas} & java.sql.ResultSet &  \\
+\hline
+\hyperlink{fctlink}{getCatalogs} & java.sql.ResultSet &  \\
+\hline
+\hyperlink{fctlink}{getTableTypes} & java.sql.ResultSet &  \\
+\hline
+\hyperlink{fctlink}{getColumns} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{getColumnPrivileges} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{getTablePrivileges} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getBestRowIdentifier} & java.sql.ResultSet & String arg0, String arg1, String arg2, int arg3, boolean arg4 \\
+\hline
+\hyperlink{fctlink}{getVersionColumns} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getPrimaryKeys} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getImportedKeys} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getExportedKeys} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getCrossReference} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3, String arg4, String arg5 \\
+\hline
+\hyperlink{fctlink}{getTypeInfo} & java.sql.ResultSet &  \\
+\hline
+\hyperlink{fctlink}{getIndexInfo} & java.sql.ResultSet & String arg0, String arg1, String arg2, boolean arg3, boolean arg4 \\
+\hline
+\hyperlink{fctlink}{supportsResultSetConcurrency} & boolean & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{ownUpdatesAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{ownDeletesAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{ownInsertsAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{othersUpdatesAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{othersDeletesAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{othersInsertsAreVisible} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{updatesAreDetected} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{deletesAreDetected} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{insertsAreDetected} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{supportsBatchUpdates} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getUDTs} & java.sql.ResultSet & String arg0, String arg1, String arg2, int[] arg3 \\
+\hline
+\hyperlink{fctlink}{supportsSavepoints} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsNamedParameters} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsMultipleOpenResults} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsGetGeneratedKeys} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getSuperTypes} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getSuperTables} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{supportsResultSetHoldability} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{getDatabaseMajorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{getDatabaseMinorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{getJDBCMajorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{getJDBCMinorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{getSQLStateType} & int &  \\
+\hline
+\hyperlink{fctlink}{locatorsUpdateCopy} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsStatementPooling} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getRowIdLifetime} & java.sql.RowIdLifetime &  \\
+\hline
+\hyperlink{fctlink}{supportsStoredFunctionsUsingCallSyntax} & boolean &  \\
+\hline
+\hyperlink{fctlink}{autoCommitFailureClosesAllResultSets} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getClientInfoProperties} & java.sql.ResultSet &  \\
+\hline
+\hyperlink{fctlink}{getFunctions} & java.sql.ResultSet & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getFunctionColumns} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{getPseudoColumns} & java.sql.ResultSet & String arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{generatedKeyAlwaysReturned} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getMaxLogicalLobSize} & long &  \\
+\hline
+\hyperlink{fctlink}{supportsRefCursors} & boolean &  \\
+\hline
+\hyperlink{fctlink}{supportsSharding} & boolean &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{RowIdLifetime} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

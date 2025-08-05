@@ -1,0 +1,71 @@
+\documentclass[12pt]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float} 
+\geometry{margin=1in}
+
+
+\lstdefinelanguage{Java}{
+  morekeywords={public,private,protected,static,final,class,void,int,double,if,else,for,while,return,new},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+}
+
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{orange},
+  tabsize=4,
+  breaklines=true,
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!5}
+}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={My Document},
+    pdfauthor={Author Name},
+    pdfkeywords={LaTeX, hyperref, multi-file, document},
+}
+
+% Title
+\title{Main Document with Included Files}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+
+\newpage
+\maketitle
+\newpage
+\hypertarget{contents}{}
+\tableofcontents
+\newpage
+
+% Include files from the src/ folder
+
+\input{src/java_class.tex}
+\input{src/java_fct.tex}
+\end{document}

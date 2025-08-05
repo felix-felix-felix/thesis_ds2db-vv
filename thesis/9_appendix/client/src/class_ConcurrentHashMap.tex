@@ -1,0 +1,253 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ConcurrentHashMap}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ConcurrentHashMap}}\\[0.5ex]
+{\normalsize \texttt{java.util.concurrent}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{remove} & V & Object arg0 \\
+\hline
+\hyperlink{fctlink}{remove} & boolean & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{size} & int &  \\
+\hline
+\hyperlink{fctlink}{get} & V & Object arg0 \\
+\hline
+\hyperlink{fctlink}{put} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{equals} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{values} & java.util.Collection<V> &  \\
+\hline
+\hyperlink{fctlink}{hashCode} & int &  \\
+\hline
+\hyperlink{fctlink}{clear} & void &  \\
+\hline
+\hyperlink{fctlink}{isEmpty} & boolean &  \\
+\hline
+\hyperlink{fctlink}{replace} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{replace} & boolean & Object arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{replaceAll} & void & BiFunction arg0 \\
+\hline
+\hyperlink{fctlink}{contains} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{elements} & java.util.Enumeration<V> &  \\
+\hline
+\hyperlink{fctlink}{merge} & V & Object arg0, Object arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{entrySet} & java.util.Set<java.util.Map\textbackslash{}$Entry<K, V>> &  \\
+\hline
+\hyperlink{fctlink}{putAll} & void & Map arg0 \\
+\hline
+\hyperlink{fctlink}{putIfAbsent} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{compute} & V & Object arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{readObject} & void & ObjectInputStream arg0 \\
+\hline
+\hyperlink{fctlink}{writeObject} & void & ObjectOutputStream arg0 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & long arg0, BiConsumer arg1 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & long arg0, BiFunction arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{containsKey} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{computeIfAbsent} & V & Object arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{keys} & java.util.Enumeration<K> &  \\
+\hline
+\hyperlink{fctlink}{keySet} & java.util.Set &  \\
+\hline
+\hyperlink{fctlink}{keySet} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$KeySetView<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{containsValue} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getOrDefault} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{computeIfPresent} & V & Object arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{tableSizeFor} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{sumCount} & long &  \\
+\hline
+\hyperlink{fctlink}{spread} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{tabAt} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$Node<K, V> & Node[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{putVal} & V & Object arg0, Object arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{initTable} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$Node<K, V>[] &  \\
+\hline
+\hyperlink{fctlink}{casTabAt} & boolean & Node[] arg0, int arg1, Node arg2, Node arg3 \\
+\hline
+\hyperlink{fctlink}{helpTransfer} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$Node<K, V>[] & Node[] arg0, Node arg1 \\
+\hline
+\hyperlink{fctlink}{treeifyBin} & void & Node[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{addCount} & void & long arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{tryPresize} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{replaceNode} & V & Object arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{setTabAt} & void & Node[] arg0, int arg1, Node arg2 \\
+\hline
+\hyperlink{fctlink}{untreeify} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$Node<K, V> & Node arg0 \\
+\hline
+\hyperlink{fctlink}{fullAddCount} & void & long arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{resizeStamp} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{transfer} & void & Node[] arg0, Node[] arg1 \\
+\hline
+\hyperlink{fctlink}{batchFor} & int & long arg0 \\
+\hline
+\hyperlink{fctlink}{comparableClassFor} & java.lang.Class<?> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{compareComparables} & int & Class arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{removeEntryIf} & boolean & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{removeValueIf} & boolean & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{mappingCount} & long &  \\
+\hline
+\hyperlink{fctlink}{newKeySet} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$KeySetView<K, java.lang.Boolean> & int arg0 \\
+\hline
+\hyperlink{fctlink}{newKeySet} & java.util.concurrent.ConcurrentHashMap\textbackslash{}$KeySetView<K, java.lang.Boolean> &  \\
+\hline
+\hyperlink{fctlink}{search} & U & long arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{reduce} & U & long arg0, BiFunction arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{reduceToDouble} & double & long arg0, ToDoubleBiFunction arg1, double arg2, DoubleBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceToLong} & long & long arg0, ToLongBiFunction arg1, long arg2, LongBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceToInt} & int & long arg0, ToIntBiFunction arg1, int arg2, IntBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{forEachKey} & void & long arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{forEachKey} & void & long arg0, Function arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{searchKeys} & U & long arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{reduceKeys} & K & long arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{reduceKeys} & U & long arg0, Function arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{reduceKeysToDouble} & double & long arg0, ToDoubleFunction arg1, double arg2, DoubleBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceKeysToLong} & long & long arg0, ToLongFunction arg1, long arg2, LongBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceKeysToInt} & int & long arg0, ToIntFunction arg1, int arg2, IntBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{forEachValue} & void & long arg0, Function arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{forEachValue} & void & long arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{searchValues} & U & long arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{reduceValues} & V & long arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{reduceValues} & U & long arg0, Function arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{reduceValuesToDouble} & double & long arg0, ToDoubleFunction arg1, double arg2, DoubleBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceValuesToLong} & long & long arg0, ToLongFunction arg1, long arg2, LongBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceValuesToInt} & int & long arg0, ToIntFunction arg1, int arg2, IntBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{forEachEntry} & void & long arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{forEachEntry} & void & long arg0, Function arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{searchEntries} & U & long arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{reduceEntries} & java.util.Map\textbackslash{}$Entry<K, V> & long arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{reduceEntries} & U & long arg0, Function arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{reduceEntriesToDouble} & double & long arg0, ToDoubleFunction arg1, double arg2, DoubleBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceEntriesToLong} & long & long arg0, ToLongFunction arg1, long arg2, LongBinaryOperator arg3 \\
+\hline
+\hyperlink{fctlink}{reduceEntriesToInt} & int & long arg0, ToIntFunction arg1, int arg2, IntBinaryOperator arg3 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{EntrySetView} & & \\
+\hline
+\hyperlink{class}{ToLongBiFunction} & & \\
+\hline
+\hyperlink{class}{IntBinaryOperator} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Node} & & \\
+\hline
+\hyperlink{class}{ValuesView} & & \\
+\hline
+\hyperlink{class}{ToIntBiFunction} & & \\
+\hline
+\hyperlink{class}{Enumeration} & & \\
+\hline
+\hyperlink{class}{Unsafe} & & \\
+\hline
+\hyperlink{class}{ToDoubleBiFunction} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{DoubleBinaryOperator} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{Node[]} & & \\
+\hline
+\hyperlink{class}{CounterCell[]} & & \\
+\hline
+\hyperlink{class}{KeySetView} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

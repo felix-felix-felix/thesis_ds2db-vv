@@ -6,6 +6,8 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,12 +29,7 @@ public class KafkaFileProducer {
 
         KafkaProducer<String, String> producer = new KafkaProducer<>(props);
 
-        // Add book_id as integer (first element)
-        long startTime = java.time.Instant.now().getEpochSecond();
-        long duration = 15 * 60;
-        while (java.time.Instant.now().getEpochSecond() - startTime < duration) {
-
-            String[][] books = {
+        String[][] books = {
                 {"1", "war_and_peace.txt", "Leo Tolstoy", "War and Peace"},
                 {"2", "brothers_karamazov.txt", "Fyodor Dostoyevsky", "The Brothers Karamazov"},
                 {"3", "the_idiot.txt", "Fyodor Dostoyevsky", "The Idiot"},
@@ -42,23 +39,32 @@ public class KafkaFileProducer {
                 {"7", "the_history_of_the_peloponnesian_war.txt", "Thucydides", "The History of the Peloponnesian War"},
                 {"8", "the_history_of_herodotus—volume_1.txt", "Herodotus", "The History of Herodotus — Volume 1"},
                 {"9", "los_cuatro_jinetes_del_apocalipsis.txt", "Vicente Blasco Ibáñez", "Los Cuatro Jinetes del Apocalipsis"}
-            };
+        };
+
+        while (true) {
+            List<Thread> threads = new ArrayList<>();
+
             for (String[] book : books) {
-                new Thread(() -> {
+                Thread t = new Thread(() -> {
                     try {
-                        // Sleep randomly between 10ms and 100ms
-                        Thread.sleep(10 + (int)(Math.random() * 90));
+                        Thread.sleep(ThreadLocalRandom.current().nextInt(10, 100));
                         sendBook(producer, basePath, book[1], book[2], book[3], Integer.parseInt(book[0]));
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                }).start();
+                });
+                t.start();
+                threads.add(t);
             }
-            Thread.sleep(10000); // keep main alive while threads run
-            if (true && false)
-                    break;
+
+            for (Thread t : threads) {
+                t.join();
+            }
+
+            System.out.println("Completed one full cycle through books. Restarting...");
         }
-        producer.close();
+
+        //producer.close()
     }
 
     private static void sendBook(KafkaProducer<String, String> producer, String basePath, String fileName, String author, String title, int bookId) throws Exception {

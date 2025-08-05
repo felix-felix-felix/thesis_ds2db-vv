@@ -1,0 +1,125 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{MapSerializer}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{MapSerializer}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind.ser.std}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{getContentType} & com.fasterxml.jackson.databind.JavaType &  \\
+\hline
+\hyperlink{fctlink}{isEmpty} & boolean & SerializerProvider arg0, Map arg1 \\
+\hline
+\hyperlink{fctlink}{isEmpty} & boolean & SerializerProvider arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{construct} & com.fasterxml.jackson.databind.ser.std.MapSerializer & Set arg0, JavaType arg1, boolean arg2, TypeSerializer arg3, JsonSerializer arg4, JsonSerializer arg5, Object arg6 \\
+\hline
+\hyperlink{fctlink}{construct} & com.fasterxml.jackson.databind.ser.std.MapSerializer & Set arg0, Set arg1, JavaType arg2, boolean arg3, TypeSerializer arg4, JsonSerializer arg5, JsonSerializer arg6, Object arg7 \\
+\hline
+\hyperlink{fctlink}{construct} & com.fasterxml.jackson.databind.ser.std.MapSerializer & String[] arg0, JavaType arg1, boolean arg2, TypeSerializer arg3, JsonSerializer arg4, JsonSerializer arg5, Object arg6 \\
+\hline
+\hyperlink{fctlink}{serializeFilteredAnyProperties} & void & SerializerProvider arg0, JsonGenerator arg1, Object arg2, Map arg3, PropertyFilter arg4, Object arg5 \\
+\hline
+\hyperlink{fctlink}{serializeOptionalFields} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{getSchema} & com.fasterxml.jackson.databind.JsonNode & SerializerProvider arg0, Type arg1 \\
+\hline
+\hyperlink{fctlink}{serializeWithType} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2, TypeSerializer arg3 \\
+\hline
+\hyperlink{fctlink}{serializeWithType} & void & Object arg0, JsonGenerator arg1, SerializerProvider arg2, TypeSerializer arg3 \\
+\hline
+\hyperlink{fctlink}{serialize} & void & Object arg0, JsonGenerator arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{serialize} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{createContextual} & com.fasterxml.jackson.databind.JsonSerializer<?> & SerializerProvider arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{acceptJsonFormatVisitor} & void & JsonFormatVisitorWrapper arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{withContentInclusion} & com.fasterxml.jackson.databind.ser.std.MapSerializer & Object arg0 \\
+\hline
+\hyperlink{fctlink}{withContentInclusion} & com.fasterxml.jackson.databind.ser.std.MapSerializer & Object arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{withFilterId} & com.fasterxml.jackson.databind.JsonSerializer & Object arg0 \\
+\hline
+\hyperlink{fctlink}{serializeFields} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findAndAddDynamic} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & PropertySerializerMap arg0, Class arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findAndAddDynamic} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & PropertySerializerMap arg0, JavaType arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & SerializerProvider arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{withResolved} & com.fasterxml.jackson.databind.ser.std.MapSerializer & BeanProperty arg0, JsonSerializer arg1, JsonSerializer arg2, Set arg3, Set arg4, boolean arg5 \\
+\hline
+\hyperlink{fctlink}{withResolved} & com.fasterxml.jackson.databind.ser.std.MapSerializer & BeanProperty arg0, JsonSerializer arg1, JsonSerializer arg2, Set arg3, boolean arg4 \\
+\hline
+\hyperlink{fctlink}{serializeWithoutTypeInfo} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{getContentSerializer} & com.fasterxml.jackson.databind.JsonSerializer<?> &  \\
+\hline
+\hyperlink{fctlink}{hasSingleElement} & boolean & Map arg0 \\
+\hline
+\hyperlink{fctlink}{hasSingleElement} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_withValueTypeSerializer} & com.fasterxml.jackson.databind.ser.ContainerSerializer & TypeSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_ensureOverride} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_ensureOverride} & void &  \\
+\hline
+\hyperlink{fctlink}{getKeySerializer} & com.fasterxml.jackson.databind.JsonSerializer<?> &  \\
+\hline
+\hyperlink{fctlink}{serializeFieldsUsing} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2, JsonSerializer arg3 \\
+\hline
+\hyperlink{fctlink}{serializeFilteredFields} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2, PropertyFilter arg3, Object arg4 \\
+\hline
+\hyperlink{fctlink}{serializeTypedFields} & void & Map arg0, JsonGenerator arg1, SerializerProvider arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_orderEntries} & java.util.Map<?, ?> & Map arg0, JsonGenerator arg1, SerializerProvider arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_hasNullKey} & boolean & Map arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_writeNullKeyedEntry} & void & JsonGenerator arg0, SerializerProvider arg1, Object arg2 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{Checker} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{ContainerSerializer} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

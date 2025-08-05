@@ -1,0 +1,185 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{VirtualThread}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{VirtualThread}}\\[0.5ex]
+{\normalsize \texttt{java.lang}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{run} & void & Runnable arg0 \\
+\hline
+\hyperlink{fctlink}{run} & void &  \\
+\hline
+\hyperlink{fctlink}{interrupt} & void &  \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiStart} & void &  \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiEnd} & void &  \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiMount} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiUnmount} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiHideFrames} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{notifyJvmtiDisableSuspend} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{equals} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{hashCode} & int &  \\
+\hline
+\hyperlink{fctlink}{park} & void &  \\
+\hline
+\hyperlink{fctlink}{unpark} & void &  \\
+\hline
+\hyperlink{fctlink}{getAndClearInterrupt} & boolean &  \\
+\hline
+\hyperlink{fctlink}{registerNatives} & void &  \\
+\hline
+\hyperlink{fctlink}{start} & void &  \\
+\hline
+\hyperlink{fctlink}{start} & void & ThreadContainer arg0 \\
+\hline
+\hyperlink{fctlink}{tryYield} & void &  \\
+\hline
+\hyperlink{fctlink}{sleepNanos} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{alive} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isTerminated} & boolean &  \\
+\hline
+\hyperlink{fctlink}{joinNanos} & boolean & long arg0 \\
+\hline
+\hyperlink{fctlink}{threadState} & java.lang.Thread\textbackslash{}$State &  \\
+\hline
+\hyperlink{fctlink}{asyncGetStackTrace} & java.lang.StackTraceElement[] &  \\
+\hline
+\hyperlink{fctlink}{blockedOn} & void & Interruptible arg0 \\
+\hline
+\hyperlink{fctlink}{isInterrupted} & boolean &  \\
+\hline
+\hyperlink{fctlink}{state} & int &  \\
+\hline
+\hyperlink{fctlink}{parkNanos} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{runContinuation} & void &  \\
+\hline
+\hyperlink{fctlink}{compareAndSetState} & boolean & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{setParkPermit} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{mount} & void &  \\
+\hline
+\hyperlink{fctlink}{unmount} & void &  \\
+\hline
+\hyperlink{fctlink}{afterDone} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{afterDone} & void &  \\
+\hline
+\hyperlink{fctlink}{afterYield} & void &  \\
+\hline
+\hyperlink{fctlink}{submitFailed} & void & RejectedExecutionException arg0 \\
+\hline
+\hyperlink{fctlink}{setCarrierThread} & void & Thread arg0 \\
+\hline
+\hyperlink{fctlink}{switchToCarrierThread} & void &  \\
+\hline
+\hyperlink{fctlink}{switchToVirtualThread} & void & VirtualThread arg0 \\
+\hline
+\hyperlink{fctlink}{setState} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{lazySubmitRunContinuation} & void & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{submitRunContinuation} & void &  \\
+\hline
+\hyperlink{fctlink}{externalSubmitRunContinuation} & void & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{getAndSetParkPermit} & boolean & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{yieldContinuation} & boolean &  \\
+\hline
+\hyperlink{fctlink}{parkOnCarrierThread} & void & boolean arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{scheduleUnpark} & java.util.concurrent.Future<?> & long arg0 \\
+\hline
+\hyperlink{fctlink}{cancel} & void & Future arg0 \\
+\hline
+\hyperlink{fctlink}{carrierThreadAccessLock} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getTermination} & java.util.concurrent.CountDownLatch &  \\
+\hline
+\hyperlink{fctlink}{tryGetStackTrace} & java.lang.StackTraceElement[] &  \\
+\hline
+\hyperlink{fctlink}{createDefaultScheduler} & java.util.concurrent.ForkJoinPool &  \\
+\hline
+\hyperlink{fctlink}{createDelayedTaskScheduler} & java.util.concurrent.ScheduledExecutorService &  \\
+\hline
+\hyperlink{fctlink}{tracePinningMode} & int &  \\
+\hline
+\hyperlink{fctlink}{continuationScope} & jdk.internal.vm.ContinuationScope &  \\
+\hline
+\hyperlink{fctlink}{executeOnCarrierThread} & V & Callable arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDelayedTaskScheduler\textbackslash{}$5} & java.lang.Thread & Runnable arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDefaultScheduler\textbackslash{}$4} & java.util.concurrent.ForkJoinPool & ForkJoinWorkerThreadFactory arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDefaultScheduler\textbackslash{}$3} & boolean & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDefaultScheduler\textbackslash{}$2} & void & Thread arg0, Throwable arg1 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDefaultScheduler\textbackslash{}$1} & java.util.concurrent.ForkJoinWorkerThread & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$createDefaultScheduler\textbackslash{}$0} & java.util.concurrent.ForkJoinWorkerThread & ForkJoinPool arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{RejectedExecutionException} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Future} & & \\
+\hline
+\hyperlink{class}{ForkJoinWorkerThread} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{ScheduledExecutorService} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{State} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

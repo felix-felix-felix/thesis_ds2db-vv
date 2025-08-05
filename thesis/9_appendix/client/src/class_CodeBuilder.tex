@@ -1,0 +1,479 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{CodeBuilder}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{CodeBuilder}}\\[0.5ex]
+{\normalsize \texttt{java.lang.classfile}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{invoke} & java.lang.classfile.CodeBuilder & Opcode arg0, ClassDesc arg1, String arg2, MethodTypeDesc arg3, boolean arg4 \\
+\hline
+\hyperlink{fctlink}{invoke} & java.lang.classfile.CodeBuilder & Opcode arg0, MemberRefEntry arg1 \\
+\hline
+\hyperlink{fctlink}{lineNumber} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{original} & java.util.Optional<java.lang.classfile.CodeModel> &  \\
+\hline
+\hyperlink{fctlink}{block} & java.lang.classfile.CodeBuilder & Consumer arg0 \\
+\hline
+\hyperlink{fctlink}{swap} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{pop} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{newLabel} & java.lang.classfile.Label &  \\
+\hline
+\hyperlink{fctlink}{labelBinding} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifThen} & java.lang.classfile.CodeBuilder & Consumer arg0 \\
+\hline
+\hyperlink{fctlink}{ifThen} & java.lang.classfile.CodeBuilder & Opcode arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{endLabel} & java.lang.classfile.Label &  \\
+\hline
+\hyperlink{fctlink}{branch} & java.lang.classfile.CodeBuilder & Opcode arg0, Label arg1 \\
+\hline
+\hyperlink{fctlink}{ifThenElse} & java.lang.classfile.CodeBuilder & Opcode arg0, Consumer arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{ifThenElse} & java.lang.classfile.CodeBuilder & Consumer arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{startLabel} & java.lang.classfile.Label &  \\
+\hline
+\hyperlink{fctlink}{fieldAccess} & java.lang.classfile.CodeBuilder & Opcode arg0, FieldRefEntry arg1 \\
+\hline
+\hyperlink{fctlink}{fieldAccess} & java.lang.classfile.CodeBuilder & Opcode arg0, ClassDesc arg1, String arg2, ClassDesc arg3 \\
+\hline
+\hyperlink{fctlink}{i2l} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{i2d} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{i2f} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{i2b} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{i2c} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{i2s} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iand} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{l2i} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{l2d} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{l2f} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{d2i} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{d2l} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{d2f} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{f2i} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{f2l} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{f2d} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{aconst\textbackslash{}_null} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_m1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_0} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_3} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_4} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iconst\textbackslash{}_5} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{bipush} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{sipush} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{ldc} & java.lang.classfile.CodeBuilder & ConstantDesc arg0 \\
+\hline
+\hyperlink{fctlink}{ldc} & java.lang.classfile.CodeBuilder & LoadableConstantEntry arg0 \\
+\hline
+\hyperlink{fctlink}{lconst\textbackslash{}_0} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lconst\textbackslash{}_1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fconst\textbackslash{}_0} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fconst\textbackslash{}_1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fconst\textbackslash{}_2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dconst\textbackslash{}_0} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dconst\textbackslash{}_1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{exceptionCatch} & java.lang.classfile.CodeBuilder & Label arg0, Label arg1, Label arg2, ClassDesc arg3 \\
+\hline
+\hyperlink{fctlink}{exceptionCatch} & java.lang.classfile.CodeBuilder & Label arg0, Label arg1, Label arg2, ClassEntry arg3 \\
+\hline
+\hyperlink{fctlink}{exceptionCatch} & java.lang.classfile.CodeBuilder & Label arg0, Label arg1, Label arg2, Optional arg3 \\
+\hline
+\hyperlink{fctlink}{localVariable} & java.lang.classfile.CodeBuilder & int arg0, String arg1, ClassDesc arg2, Label arg3, Label arg4 \\
+\hline
+\hyperlink{fctlink}{localVariable} & java.lang.classfile.CodeBuilder & int arg0, Utf8Entry arg1, Utf8Entry arg2, Label arg3, Label arg4 \\
+\hline
+\hyperlink{fctlink}{localVariableType} & java.lang.classfile.CodeBuilder & int arg0, String arg1, Signature arg2, Label arg3, Label arg4 \\
+\hline
+\hyperlink{fctlink}{localVariableType} & java.lang.classfile.CodeBuilder & int arg0, Utf8Entry arg1, Utf8Entry arg2, Label arg3, Label arg4 \\
+\hline
+\hyperlink{fctlink}{arrayLoad} & java.lang.classfile.CodeBuilder & TypeKind arg0 \\
+\hline
+\hyperlink{fctlink}{arrayStore} & java.lang.classfile.CodeBuilder & TypeKind arg0 \\
+\hline
+\hyperlink{fctlink}{loadLocal} & java.lang.classfile.CodeBuilder & TypeKind arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{anewarray} & java.lang.classfile.CodeBuilder & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{anewarray} & java.lang.classfile.CodeBuilder & ClassEntry arg0 \\
+\hline
+\hyperlink{fctlink}{return\textbackslash{}_} & java.lang.classfile.CodeBuilder & TypeKind arg0 \\
+\hline
+\hyperlink{fctlink}{return\textbackslash{}_} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{storeLocal} & java.lang.classfile.CodeBuilder & TypeKind arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{loadConstant} & java.lang.classfile.CodeBuilder & ConstantDesc arg0 \\
+\hline
+\hyperlink{fctlink}{loadConstant} & java.lang.classfile.CodeBuilder & Opcode arg0, ConstantDesc arg1 \\
+\hline
+\hyperlink{fctlink}{checkcast} & java.lang.classfile.CodeBuilder & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{checkcast} & java.lang.classfile.CodeBuilder & ClassEntry arg0 \\
+\hline
+\hyperlink{fctlink}{instanceOf} & java.lang.classfile.CodeBuilder & ClassEntry arg0 \\
+\hline
+\hyperlink{fctlink}{instanceOf} & java.lang.classfile.CodeBuilder & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{invokedynamic} & java.lang.classfile.CodeBuilder & InvokeDynamicEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokedynamic} & java.lang.classfile.CodeBuilder & DynamicCallSiteDesc arg0 \\
+\hline
+\hyperlink{fctlink}{multianewarray} & java.lang.classfile.CodeBuilder & ClassDesc arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{multianewarray} & java.lang.classfile.CodeBuilder & ClassEntry arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{new\textbackslash{}_} & java.lang.classfile.CodeBuilder & ClassEntry arg0 \\
+\hline
+\hyperlink{fctlink}{new\textbackslash{}_} & java.lang.classfile.CodeBuilder & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{tableswitch} & java.lang.classfile.CodeBuilder & Label arg0, List arg1 \\
+\hline
+\hyperlink{fctlink}{tableswitch} & java.lang.classfile.CodeBuilder & int arg0, int arg1, Label arg2, List arg3 \\
+\hline
+\hyperlink{fctlink}{receiverSlot} & int &  \\
+\hline
+\hyperlink{fctlink}{parameterSlot} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{allocateLocal} & int & TypeKind arg0 \\
+\hline
+\hyperlink{fctlink}{transforming} & java.lang.classfile.CodeBuilder & CodeTransform arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{trying} & java.lang.classfile.CodeBuilder & Consumer arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{conversion} & java.lang.classfile.CodeBuilder & TypeKind arg0, TypeKind arg1 \\
+\hline
+\hyperlink{fctlink}{nop} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{newBoundLabel} & java.lang.classfile.Label &  \\
+\hline
+\hyperlink{fctlink}{exceptionCatchAll} & java.lang.classfile.CodeBuilder & Label arg0, Label arg1, Label arg2 \\
+\hline
+\hyperlink{fctlink}{characterRange} & java.lang.classfile.CodeBuilder & Label arg0, Label arg1, int arg2, int arg3, int arg4 \\
+\hline
+\hyperlink{fctlink}{aaload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{aastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{aload} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{areturn} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{arraylength} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{astore} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{athrow} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{baload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{bastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{caload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{castore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dadd} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{daload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dcmpg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dcmpl} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ddiv} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dload} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{dmul} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dneg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{drem} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dreturn} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dstore} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{dsub} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup2\textbackslash{}_x1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup2\textbackslash{}_x2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup\textbackslash{}_x1} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{dup\textbackslash{}_x2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fadd} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{faload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fcmpg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fcmpl} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fdiv} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fload} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{fmul} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fneg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{frem} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{freturn} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{fstore} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{fsub} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{getfield} & java.lang.classfile.CodeBuilder & FieldRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{getfield} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, ClassDesc arg2 \\
+\hline
+\hyperlink{fctlink}{getstatic} & java.lang.classfile.CodeBuilder & FieldRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{getstatic} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, ClassDesc arg2 \\
+\hline
+\hyperlink{fctlink}{goto\textbackslash{}_} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{goto\textbackslash{}_w} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{iadd} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iaload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{idiv} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_acmpeq} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_acmpne} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmpeq} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmpge} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmpgt} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmple} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmplt} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_icmpne} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_nonnull} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{if\textbackslash{}_null} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifeq} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifge} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifgt} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifle} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{iflt} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{ifne} & java.lang.classfile.CodeBuilder & Label arg0 \\
+\hline
+\hyperlink{fctlink}{iinc} & java.lang.classfile.CodeBuilder & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{iload} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{imul} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ineg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{invokeinterface} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{invokeinterface} & java.lang.classfile.CodeBuilder & InterfaceMethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokespecial} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{invokespecial} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{invokespecial} & java.lang.classfile.CodeBuilder & MethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokespecial} & java.lang.classfile.CodeBuilder & InterfaceMethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokestatic} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{invokestatic} & java.lang.classfile.CodeBuilder & InterfaceMethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokestatic} & java.lang.classfile.CodeBuilder & MethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{invokestatic} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{invokevirtual} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{invokevirtual} & java.lang.classfile.CodeBuilder & MethodRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{ior} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{irem} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ireturn} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ishl} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ishr} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{istore} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{isub} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{iushr} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ixor} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lookupswitch} & java.lang.classfile.CodeBuilder & Label arg0, List arg1 \\
+\hline
+\hyperlink{fctlink}{ladd} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{laload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{land} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lcmp} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{ldiv} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lload} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{lmul} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lneg} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lor} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lrem} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lreturn} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lshl} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lshr} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lstore} & java.lang.classfile.CodeBuilder & int arg0 \\
+\hline
+\hyperlink{fctlink}{lsub} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lushr} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{lxor} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{monitorenter} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{monitorexit} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{newarray} & java.lang.classfile.CodeBuilder & TypeKind arg0 \\
+\hline
+\hyperlink{fctlink}{pop2} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{putfield} & java.lang.classfile.CodeBuilder & FieldRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{putfield} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, ClassDesc arg2 \\
+\hline
+\hyperlink{fctlink}{putstatic} & java.lang.classfile.CodeBuilder & FieldRefEntry arg0 \\
+\hline
+\hyperlink{fctlink}{putstatic} & java.lang.classfile.CodeBuilder & ClassDesc arg0, String arg1, ClassDesc arg2 \\
+\hline
+\hyperlink{fctlink}{saload} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\hyperlink{fctlink}{sastore} & java.lang.classfile.CodeBuilder &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{Signature} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Opcode} & & \\
+\hline
+\hyperlink{class}{Label} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

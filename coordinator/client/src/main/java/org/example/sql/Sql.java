@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface Sql {
     List<Variable> getSelect();
-    List<String> getSelectNames();
+    List<String> getSelectNames(boolean withPrefix);
     List<String> getSelectAlias();
     List<Table> getFrom();
     Conditions getWhere();

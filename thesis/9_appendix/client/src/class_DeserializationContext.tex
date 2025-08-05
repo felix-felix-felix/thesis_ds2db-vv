@@ -1,0 +1,265 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{DeserializationContext}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{DeserializationContext}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_isCompatible} & boolean & Class arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{getFactory} & com.fasterxml.jackson.databind.deser.DeserializerFactory &  \\
+\hline
+\hyperlink{fctlink}{findClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & DatatypeFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & DeserializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & StreamReadCapability arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & MapperFeature arg0 \\
+\hline
+\hyperlink{fctlink}{setAttribute} & com.fasterxml.jackson.databind.DeserializationContext & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{getAttribute} & java.lang.Object & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getTimeZone} & java.util.TimeZone &  \\
+\hline
+\hyperlink{fctlink}{getLocale} & java.util.Locale &  \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readValue} & T & JsonParser arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{readTree} & com.fasterxml.jackson.databind.JsonNode & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{findObjectId} & com.fasterxml.jackson.databind.deser.impl.ReadableObjectId & Object arg0, ObjectIdGenerator arg1, ObjectIdResolver arg2 \\
+\hline
+\hyperlink{fctlink}{canOverrideAccessModifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getConfig} & com.fasterxml.jackson.databind.cfg.MapperConfig &  \\
+\hline
+\hyperlink{fctlink}{constructSpecializedType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{getActiveView} & java.lang.Class<?> &  \\
+\hline
+\hyperlink{fctlink}{getDatatypeFeatures} & com.fasterxml.jackson.databind.cfg.DatatypeFeatures &  \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyFormat} & com.fasterxml.jackson.annotation.JsonFormat\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getAnnotationIntrospector} & com.fasterxml.jackson.databind.AnnotationIntrospector &  \\
+\hline
+\hyperlink{fctlink}{handlePrimaryContextualization} & com.fasterxml.jackson.databind.JsonDeserializer<?> & JsonDeserializer arg0, BeanProperty arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{handleSecondaryContextualization} & com.fasterxml.jackson.databind.JsonDeserializer<?> & JsonDeserializer arg0, BeanProperty arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadTypeDefinition} & T & BeanDescription arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadPropertyDefinition} & T & BeanDescription arg0, BeanPropertyDefinition arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{invalidTypeIdException} & com.fasterxml.jackson.databind.JsonMappingException & JavaType arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{getTypeFactory} & com.fasterxml.jackson.databind.type.TypeFactory &  \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getNodeFactory} & com.fasterxml.jackson.databind.node.JsonNodeFactory &  \\
+\hline
+\hyperlink{fctlink}{hasValueDeserializerFor} & boolean & JavaType arg0, AtomicReference arg1 \\
+\hline
+\hyperlink{fctlink}{checkUnresolvedObjectId} & void &  \\
+\hline
+\hyperlink{fctlink}{reportTrailingTokens} & T & Class arg0, JsonParser arg1, JsonToken arg2 \\
+\hline
+\hyperlink{fctlink}{findRootValueDeserializer} & com.fasterxml.jackson.databind.JsonDeserializer<java.lang.Object> & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{reportBadDefinition} & T & JavaType arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getParser} & com.fasterxml.jackson.core.JsonParser &  \\
+\hline
+\hyperlink{fctlink}{findKeyDeserializer} & com.fasterxml.jackson.databind.KeyDeserializer & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{reportWrongTokenException} & void & JavaType arg0, JsonToken arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{reportWrongTokenException} & void & JsonDeserializer arg0, JsonToken arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{reportWrongTokenException} & void & Class arg0, JsonToken arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{reportPropertyInputMismatch} & T & JavaType arg0, String arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{reportPropertyInputMismatch} & T & Class arg0, String arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{findCoercionFromBlankString} & com.fasterxml.jackson.databind.cfg.CoercionAction & LogicalType arg0, Class arg1, CoercionAction arg2 \\
+\hline
+\hyperlink{fctlink}{getContextualType} & com.fasterxml.jackson.databind.JavaType &  \\
+\hline
+\hyperlink{fctlink}{getDeserializationFeatures} & int &  \\
+\hline
+\hyperlink{fctlink}{hasDeserializationFeatures} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{hasSomeOfFeatures} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{getBase64Variant} & com.fasterxml.jackson.core.Base64Variant &  \\
+\hline
+\hyperlink{fctlink}{findCoercionAction} & com.fasterxml.jackson.databind.cfg.CoercionAction & LogicalType arg0, Class arg1, CoercionInputShape arg2 \\
+\hline
+\hyperlink{fctlink}{bufferForInputBuffering} & com.fasterxml.jackson.databind.util.TokenBuffer & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{bufferForInputBuffering} & com.fasterxml.jackson.databind.util.TokenBuffer &  \\
+\hline
+\hyperlink{fctlink}{bufferAsCopyOfValue} & com.fasterxml.jackson.databind.util.TokenBuffer & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{findContextualValueDeserializer} & com.fasterxml.jackson.databind.JsonDeserializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findNonContextualValueDeserializer} & com.fasterxml.jackson.databind.JsonDeserializer<java.lang.Object> & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{leaseObjectBuffer} & com.fasterxml.jackson.databind.util.ObjectBuffer &  \\
+\hline
+\hyperlink{fctlink}{returnObjectBuffer} & void & ObjectBuffer arg0 \\
+\hline
+\hyperlink{fctlink}{getArrayBuilders} & com.fasterxml.jackson.databind.util.ArrayBuilders &  \\
+\hline
+\hyperlink{fctlink}{parseDate} & java.util.Date & String arg0 \\
+\hline
+\hyperlink{fctlink}{constructCalendar} & java.util.Calendar & Date arg0 \\
+\hline
+\hyperlink{fctlink}{extractScalarFromObject} & java.lang.String & JsonParser arg0, JsonDeserializer arg1, Class arg2 \\
+\hline
+\hyperlink{fctlink}{readPropertyValue} & T & JsonParser arg0, BeanProperty arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{readPropertyValue} & T & JsonParser arg0, BeanProperty arg1, Class arg2 \\
+\hline
+\hyperlink{fctlink}{readTreeAsValue} & T & JsonNode arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{readTreeAsValue} & T & JsonNode arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_treeAsTokens} & com.fasterxml.jackson.databind.node.TreeTraversingParser & JsonNode arg0 \\
+\hline
+\hyperlink{fctlink}{handleUnknownProperty} & boolean & JsonParser arg0, JsonDeserializer arg1, Object arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{handleWeirdKey} & java.lang.Object & Class arg0, String arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{handleWeirdStringValue} & java.lang.Object & Class arg0, String arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{handleWeirdNumberValue} & java.lang.Object & Class arg0, Number arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{handleWeirdNativeValue} & java.lang.Object & JavaType arg0, Object arg1, JsonParser arg2 \\
+\hline
+\hyperlink{fctlink}{handleMissingInstantiator} & java.lang.Object & Class arg0, ValueInstantiator arg1, JsonParser arg2, String arg3, Object[] arg4 \\
+\hline
+\hyperlink{fctlink}{handleInstantiationProblem} & java.lang.Object & Class arg0, Object arg1, Throwable arg2 \\
+\hline
+\hyperlink{fctlink}{handleUnexpectedToken} & java.lang.Object & Class arg0, JsonToken arg1, JsonParser arg2, String arg3, Object[] arg4 \\
+\hline
+\hyperlink{fctlink}{handleUnexpectedToken} & java.lang.Object & Class arg0, JsonParser arg1 \\
+\hline
+\hyperlink{fctlink}{handleUnexpectedToken} & java.lang.Object & JavaType arg0, JsonParser arg1 \\
+\hline
+\hyperlink{fctlink}{handleUnexpectedToken} & java.lang.Object & JavaType arg0, JsonToken arg1, JsonParser arg2, String arg3, Object[] arg4 \\
+\hline
+\hyperlink{fctlink}{handleUnknownTypeId} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, String arg1, TypeIdResolver arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{handleMissingTypeId} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, TypeIdResolver arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{handleBadMerge} & void & JsonDeserializer arg0 \\
+\hline
+\hyperlink{fctlink}{reportUnresolvedObjectId} & T & ObjectIdReader arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{reportInputMismatch} & T & Class arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportInputMismatch} & T & JsonDeserializer arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportInputMismatch} & T & BeanProperty arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportInputMismatch} & T & JavaType arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadCoercion} & T & JsonDeserializer arg0, Class arg1, Object arg2, String arg3, Object[] arg4 \\
+\hline
+\hyperlink{fctlink}{wrongTokenException} & com.fasterxml.jackson.databind.JsonMappingException & JsonParser arg0, Class arg1, JsonToken arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{wrongTokenException} & com.fasterxml.jackson.databind.JsonMappingException & JsonParser arg0, JavaType arg1, JsonToken arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{weirdKeyException} & com.fasterxml.jackson.databind.JsonMappingException & Class arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{weirdStringException} & com.fasterxml.jackson.databind.JsonMappingException & String arg0, Class arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{weirdNumberException} & com.fasterxml.jackson.databind.JsonMappingException & Number arg0, Class arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{weirdNativeValueException} & com.fasterxml.jackson.databind.JsonMappingException & Object arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{instantiationException} & com.fasterxml.jackson.databind.JsonMappingException & Class arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{instantiationException} & com.fasterxml.jackson.databind.JsonMappingException & Class arg0, Throwable arg1 \\
+\hline
+\hyperlink{fctlink}{missingTypeIdException} & com.fasterxml.jackson.databind.JsonMappingException & JavaType arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_getDateFormat} & java.text.DateFormat &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_shapeForToken} & java.lang.String & JsonToken arg0 \\
+\hline
+\hyperlink{fctlink}{findInjectableValue} & java.lang.Object & Object arg0, BeanProperty arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{deserializerInstance} & com.fasterxml.jackson.databind.JsonDeserializer<java.lang.Object> & Annotated arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{keyDeserializerInstance} & com.fasterxml.jackson.databind.KeyDeserializer & Annotated arg0, Object arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{StreamReadCapability} & & \\
+\hline
+\hyperlink{class}{DateFormat} & & \\
+\hline
+\hyperlink{class}{DeserializationConfig} & & \\
+\hline
+\hyperlink{class}{TokenBuffer} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{ArrayBuilders} & & \\
+\hline
+\hyperlink{class}{InjectableValues} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{ObjectBuffer} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{DeserializerCache} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{ReadableObjectId} & & \\
+\hline
+\hyperlink{class}{TreeTraversingParser} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

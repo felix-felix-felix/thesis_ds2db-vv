@@ -1,0 +1,151 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ClassReader}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ClassReader}}\\[0.5ex]
+{\normalsize \texttt{jdk.internal.org.objectweb.asm}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{getInterfaces} & java.lang.String[] &  \\
+\hline
+\hyperlink{fctlink}{accept} & void & ClassVisitor arg0, Attribute[] arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{accept} & void & ClassVisitor arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{readInt} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{getClassName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{readByte} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{readShort} & short & int arg0 \\
+\hline
+\hyperlink{fctlink}{readUnsignedShort} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{readLong} & long & int arg0 \\
+\hline
+\hyperlink{fctlink}{readAttribute} & jdk.internal.org.objectweb.asm.Attribute & Attribute[] arg0, String arg1, int arg2, int arg3, char[] arg4, int arg5, Label[] arg6 \\
+\hline
+\hyperlink{fctlink}{getMaxStringLength} & int &  \\
+\hline
+\hyperlink{fctlink}{readConst} & java.lang.Object & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readModule} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readBootstrapMethodsAttribute} & int[] & int arg0 \\
+\hline
+\hyperlink{fctlink}{readStream} & byte[] & InputStream arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{computeBufferSize} & int & InputStream arg0 \\
+\hline
+\hyperlink{fctlink}{readClass} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{getFirstAttributeOffset} & int &  \\
+\hline
+\hyperlink{fctlink}{readUTF8} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readUtf} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readUtf} & java.lang.String & int arg0, int arg1, char[] arg2 \\
+\hline
+\hyperlink{fctlink}{readModuleAttributes} & void & ClassVisitor arg0, Context arg1, int arg2, int arg3, String arg4 \\
+\hline
+\hyperlink{fctlink}{readElementValues} & int & AnnotationVisitor arg0, int arg1, boolean arg2, char[] arg3 \\
+\hline
+\hyperlink{fctlink}{readTypeAnnotationTarget} & int & Context arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{readRecordComponent} & int & ClassVisitor arg0, Context arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{readField} & int & ClassVisitor arg0, Context arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{readMethod} & int & ClassVisitor arg0, Context arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{readPackage} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readElementValue} & int & AnnotationVisitor arg0, int arg1, String arg2, char[] arg3 \\
+\hline
+\hyperlink{fctlink}{readParameterAnnotations} & void & MethodVisitor arg0, Context arg1, int arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{readCode} & void & MethodVisitor arg0, Context arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{createLabel} & jdk.internal.org.objectweb.asm.Label & int arg0, Label[] arg1 \\
+\hline
+\hyperlink{fctlink}{createDebugLabel} & void & int arg0, Label[] arg1 \\
+\hline
+\hyperlink{fctlink}{readTypeAnnotations} & int[] & MethodVisitor arg0, Context arg1, int arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{computeImplicitFrame} & void & Context arg0 \\
+\hline
+\hyperlink{fctlink}{getTypeAnnotationBytecodeOffset} & int & int[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{readBytecodeInstructionOffset} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{readStackMapFrame} & int & int arg0, boolean arg1, boolean arg2, Context arg3 \\
+\hline
+\hyperlink{fctlink}{readLabel} & jdk.internal.org.objectweb.asm.Label & int arg0, Label[] arg1 \\
+\hline
+\hyperlink{fctlink}{readVerificationTypeInfo} & int & int arg0, Object[] arg1, int arg2, char[] arg3, Label[] arg4 \\
+\hline
+\hyperlink{fctlink}{readStringish} & java.lang.String & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{readConstantDynamic} & jdk.internal.org.objectweb.asm.ConstantDynamic & int arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{getAccess} & int &  \\
+\hline
+\hyperlink{fctlink}{getSuperName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getItemCount} & int &  \\
+\hline
+\hyperlink{fctlink}{getItem} & int & int arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{Context} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{ConstantDynamic} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\hyperlink{class}{ConstantDynamic[]} & & \\
+\hline
+\hyperlink{class}{Label} & & \\
+\hline
+\hyperlink{class}{ClassVisitor} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

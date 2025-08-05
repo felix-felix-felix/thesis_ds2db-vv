@@ -1,0 +1,159 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{DoubleStream}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{DoubleStream}}\\[0.5ex]
+{\normalsize \texttt{java.util.stream}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{average} & java.util.OptionalDouble &  \\
+\hline
+\hyperlink{fctlink}{summaryStatistics} & java.util.DoubleSummaryStatistics &  \\
+\hline
+\hyperlink{fctlink}{min} & java.util.OptionalDouble &  \\
+\hline
+\hyperlink{fctlink}{max} & java.util.OptionalDouble &  \\
+\hline
+\hyperlink{fctlink}{toArray} & double[] &  \\
+\hline
+\hyperlink{fctlink}{iterator} & java.util.PrimitiveIterator\textbackslash{}$OfDouble &  \\
+\hline
+\hyperlink{fctlink}{map} & java.util.stream.DoubleStream & DoubleUnaryOperator arg0 \\
+\hline
+\hyperlink{fctlink}{collect} & R & Supplier arg0, ObjDoubleConsumer arg1, BiConsumer arg2 \\
+\hline
+\hyperlink{fctlink}{of} & java.util.stream.DoubleStream & double arg0 \\
+\hline
+\hyperlink{fctlink}{of} & java.util.stream.DoubleStream & double[] arg0 \\
+\hline
+\hyperlink{fctlink}{count} & long &  \\
+\hline
+\hyperlink{fctlink}{builder} & java.util.stream.DoubleStream\textbackslash{}$Builder &  \\
+\hline
+\hyperlink{fctlink}{concat} & java.util.stream.DoubleStream & DoubleStream arg0, DoubleStream arg1 \\
+\hline
+\hyperlink{fctlink}{limit} & java.util.stream.DoubleStream & long arg0 \\
+\hline
+\hyperlink{fctlink}{spliterator} & java.util.Spliterator\textbackslash{}$OfDouble &  \\
+\hline
+\hyperlink{fctlink}{filter} & java.util.stream.DoubleStream & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{empty} & java.util.stream.DoubleStream &  \\
+\hline
+\hyperlink{fctlink}{anyMatch} & boolean & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{flatMap} & java.util.stream.DoubleStream & DoubleFunction arg0 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & DoubleConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{findAny} & java.util.OptionalDouble &  \\
+\hline
+\hyperlink{fctlink}{skip} & java.util.stream.DoubleStream & long arg0 \\
+\hline
+\hyperlink{fctlink}{peek} & java.util.stream.DoubleStream & DoubleConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{sum} & double &  \\
+\hline
+\hyperlink{fctlink}{reduce} & java.util.OptionalDouble & DoubleBinaryOperator arg0 \\
+\hline
+\hyperlink{fctlink}{reduce} & double & double arg0, DoubleBinaryOperator arg1 \\
+\hline
+\hyperlink{fctlink}{parallel} & java.util.stream.DoubleStream &  \\
+\hline
+\hyperlink{fctlink}{iterate} & java.util.stream.DoubleStream & double arg0, DoubleUnaryOperator arg1 \\
+\hline
+\hyperlink{fctlink}{iterate} & java.util.stream.DoubleStream & double arg0, DoublePredicate arg1, DoubleUnaryOperator arg2 \\
+\hline
+\hyperlink{fctlink}{distinct} & java.util.stream.DoubleStream &  \\
+\hline
+\hyperlink{fctlink}{findFirst} & java.util.OptionalDouble &  \\
+\hline
+\hyperlink{fctlink}{allMatch} & boolean & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{noneMatch} & boolean & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{sorted} & java.util.stream.DoubleStream &  \\
+\hline
+\hyperlink{fctlink}{generate} & java.util.stream.DoubleStream & DoubleSupplier arg0 \\
+\hline
+\hyperlink{fctlink}{mapToObj} & java.util.stream.Stream<U> & DoubleFunction arg0 \\
+\hline
+\hyperlink{fctlink}{sequential} & java.util.stream.DoubleStream &  \\
+\hline
+\hyperlink{fctlink}{forEachOrdered} & void & DoubleConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{mapToInt} & java.util.stream.IntStream & DoubleToIntFunction arg0 \\
+\hline
+\hyperlink{fctlink}{mapToLong} & java.util.stream.LongStream & DoubleToLongFunction arg0 \\
+\hline
+\hyperlink{fctlink}{mapMulti} & java.util.stream.DoubleStream & DoubleMapMultiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{takeWhile} & java.util.stream.DoubleStream & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{dropWhile} & java.util.stream.DoubleStream & DoublePredicate arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$mapMulti\textbackslash{}$0} & java.util.stream.DoubleStream & DoubleMapMultiConsumer arg0, double arg1 \\
+\hline
+\hyperlink{fctlink}{boxed} & java.util.stream.Stream<java.lang.Double> &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{ObjDoubleConsumer} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{DoubleMapMultiConsumer} & & \\
+\hline
+\hyperlink{class}{OfDouble} & & \\
+\hline
+\hyperlink{class}{DoubleUnaryOperator} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Builder} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{OfDouble} & & \\
+\hline
+\hyperlink{class}{DoubleToLongFunction} & & \\
+\hline
+\hyperlink{class}{DoubleFunction} & & \\
+\hline
+\hyperlink{class}{DoublePredicate} & & \\
+\hline
+\hyperlink{class}{DoubleSummaryStatistics} & & \\
+\hline
+\hyperlink{class}{DoubleToIntFunction} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

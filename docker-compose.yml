@@ -18,6 +18,8 @@ services:
     volumes:
       - ./psql/scripts:/scripts/psql
       - ./data:/data 
+    environment:
+      - SCHEMA_REGISTRY_URL=http://schema-registry:8081
     depends_on:
       - postgres
 
@@ -54,6 +56,7 @@ services:
       KAFKA_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
       KAFKA_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
       KAFKA_STATUS_STORAGE_REPLICATION_FACTOR: "1"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     healthcheck:
       test: ["CMD", "nc", "-z", "localhost", "29092"]
       interval: 10s
@@ -155,6 +158,11 @@ services:
       SCHEMA_REGISTRY_HOST_NAME: schema-registry
     depends_on:
       - kafka
+    networks:
+      ds2db-network:
+        aliases:
+          - schema-registry
+
 
 
   postgres:

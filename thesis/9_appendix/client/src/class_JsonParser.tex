@@ -1,0 +1,309 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{JsonParser}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{JsonParser}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.core}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.core.JsonParser & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{getTypeId} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getLongValue} & long &  \\
+\hline
+\hyperlink{fctlink}{getDoubleValue} & double &  \\
+\hline
+\hyperlink{fctlink}{version} & com.fasterxml.jackson.core.Version &  \\
+\hline
+\hyperlink{fctlink}{nextToken} & com.fasterxml.jackson.core.JsonToken &  \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & StreamReadFeature arg0 \\
+\hline
+\hyperlink{fctlink}{close} & void &  \\
+\hline
+\hyperlink{fctlink}{isNaN} & boolean &  \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.core.JsonParser & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{getText} & int & Writer arg0 \\
+\hline
+\hyperlink{fctlink}{getText} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getTextLength} & int &  \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.core.JsonParser & Feature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{isClosed} & boolean &  \\
+\hline
+\hyperlink{fctlink}{nextValue} & com.fasterxml.jackson.core.JsonToken &  \\
+\hline
+\hyperlink{fctlink}{getCurrentToken} & com.fasterxml.jackson.core.JsonToken &  \\
+\hline
+\hyperlink{fctlink}{currentToken} & com.fasterxml.jackson.core.JsonToken &  \\
+\hline
+\hyperlink{fctlink}{setSchema} & void & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{getSchema} & com.fasterxml.jackson.core.FormatSchema &  \\
+\hline
+\hyperlink{fctlink}{canParseAsync} & boolean &  \\
+\hline
+\hyperlink{fctlink}{requiresCustomCodec} & boolean &  \\
+\hline
+\hyperlink{fctlink}{streamReadConstraints} & com.fasterxml.jackson.core.StreamReadConstraints &  \\
+\hline
+\hyperlink{fctlink}{setCodec} & void & ObjectCodec arg0 \\
+\hline
+\hyperlink{fctlink}{getCodec} & com.fasterxml.jackson.core.ObjectCodec &  \\
+\hline
+\hyperlink{fctlink}{clearCurrentToken} & void &  \\
+\hline
+\hyperlink{fctlink}{canUseSchema} & boolean & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{currentName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getReadCapabilities} & com.fasterxml.jackson.core.util.JacksonFeatureSet<com.fasterxml.jackson.core.StreamReadCapability> &  \\
+\hline
+\hyperlink{fctlink}{skipChildren} & com.fasterxml.jackson.core.JsonParser &  \\
+\hline
+\hyperlink{fctlink}{currentTokenLocation} & com.fasterxml.jackson.core.JsonLocation &  \\
+\hline
+\hyperlink{fctlink}{getInputSource} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{setRequestPayloadOnError} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{setRequestPayloadOnError} & void & RequestPayload arg0 \\
+\hline
+\hyperlink{fctlink}{setRequestPayloadOnError} & void & byte[] arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getNonBlockingInputFeeder} & com.fasterxml.jackson.core.async.NonBlockingInputFeeder &  \\
+\hline
+\hyperlink{fctlink}{getParsingContext} & com.fasterxml.jackson.core.JsonStreamContext &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportUnsupportedOperation} & void &  \\
+\hline
+\hyperlink{fctlink}{currentLocation} & com.fasterxml.jackson.core.JsonLocation &  \\
+\hline
+\hyperlink{fctlink}{getCurrentLocation} & com.fasterxml.jackson.core.JsonLocation &  \\
+\hline
+\hyperlink{fctlink}{getTokenLocation} & com.fasterxml.jackson.core.JsonLocation &  \\
+\hline
+\hyperlink{fctlink}{currentValue} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getCurrentValue} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{assignCurrentValue} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{setCurrentValue} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{releaseBuffered} & int & Writer arg0 \\
+\hline
+\hyperlink{fctlink}{releaseBuffered} & int & OutputStream arg0 \\
+\hline
+\hyperlink{fctlink}{getFeatureMask} & int &  \\
+\hline
+\hyperlink{fctlink}{setFeatureMask} & com.fasterxml.jackson.core.JsonParser & int arg0 \\
+\hline
+\hyperlink{fctlink}{overrideStdFeatures} & com.fasterxml.jackson.core.JsonParser & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getFormatFeatures} & int &  \\
+\hline
+\hyperlink{fctlink}{overrideFormatFeatures} & com.fasterxml.jackson.core.JsonParser & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{nextFieldName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{nextFieldName} & boolean & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{nextTextValue} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{nextIntValue} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{nextLongValue} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{nextBooleanValue} & java.lang.Boolean &  \\
+\hline
+\hyperlink{fctlink}{finishToken} & void &  \\
+\hline
+\hyperlink{fctlink}{currentTokenId} & int &  \\
+\hline
+\hyperlink{fctlink}{getCurrentTokenId} & int &  \\
+\hline
+\hyperlink{fctlink}{hasCurrentToken} & boolean &  \\
+\hline
+\hyperlink{fctlink}{hasTokenId} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{hasToken} & boolean & JsonToken arg0 \\
+\hline
+\hyperlink{fctlink}{isExpectedStartArrayToken} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isExpectedStartObjectToken} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isExpectedNumberIntToken} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getLastClearedToken} & com.fasterxml.jackson.core.JsonToken &  \\
+\hline
+\hyperlink{fctlink}{overrideCurrentName} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{getCurrentName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getTextCharacters} & char[] &  \\
+\hline
+\hyperlink{fctlink}{getTextOffset} & int &  \\
+\hline
+\hyperlink{fctlink}{hasTextCharacters} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getNumberValue} & java.lang.Number &  \\
+\hline
+\hyperlink{fctlink}{getNumberValueExact} & java.lang.Number &  \\
+\hline
+\hyperlink{fctlink}{getNumberValueDeferred} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getNumberType} & com.fasterxml.jackson.core.JsonParser\textbackslash{}$NumberType &  \\
+\hline
+\hyperlink{fctlink}{getNumberTypeFP} & com.fasterxml.jackson.core.JsonParser\textbackslash{}$NumberTypeFP &  \\
+\hline
+\hyperlink{fctlink}{getByteValue} & byte &  \\
+\hline
+\hyperlink{fctlink}{getShortValue} & short &  \\
+\hline
+\hyperlink{fctlink}{getIntValue} & int &  \\
+\hline
+\hyperlink{fctlink}{getBigIntegerValue} & java.math.BigInteger &  \\
+\hline
+\hyperlink{fctlink}{getFloatValue} & float &  \\
+\hline
+\hyperlink{fctlink}{getDecimalValue} & java.math.BigDecimal &  \\
+\hline
+\hyperlink{fctlink}{getBooleanValue} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getEmbeddedObject} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getBinaryValue} & byte[] & Base64Variant arg0 \\
+\hline
+\hyperlink{fctlink}{getBinaryValue} & byte[] &  \\
+\hline
+\hyperlink{fctlink}{readBinaryValue} & int & Base64Variant arg0, OutputStream arg1 \\
+\hline
+\hyperlink{fctlink}{readBinaryValue} & int & OutputStream arg0 \\
+\hline
+\hyperlink{fctlink}{getValueAsInt} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{getValueAsInt} & int &  \\
+\hline
+\hyperlink{fctlink}{getValueAsLong} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{getValueAsLong} & long &  \\
+\hline
+\hyperlink{fctlink}{getValueAsDouble} & double & double arg0 \\
+\hline
+\hyperlink{fctlink}{getValueAsDouble} & double &  \\
+\hline
+\hyperlink{fctlink}{getValueAsBoolean} & boolean & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{getValueAsBoolean} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getValueAsString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getValueAsString} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{canReadObjectId} & boolean &  \\
+\hline
+\hyperlink{fctlink}{canReadTypeId} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getObjectId} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{readValueAs} & T & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{readValueAs} & T & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readValuesAs} & java.util.Iterator<T> & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{readValuesAs} & java.util.Iterator<T> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{readValueAsTree} & T &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_codec} & com.fasterxml.jackson.core.ObjectCodec &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructError} & com.fasterxml.jackson.core.JsonParseException & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0, JsonLocation arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0, Throwable arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0, Object arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructReadException} & com.fasterxml.jackson.core.JsonParseException & String arg0, Object arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{StreamReadFeature} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{RequestPayload} & & \\
+\hline
+\hyperlink{class}{Base64Variant} & & \\
+\hline
+\hyperlink{class}{byte} & & \\
+\hline
+\hyperlink{class}{StreamReadConstraints} & & \\
+\hline
+\hyperlink{class}{JsonStreamContext} & & \\
+\hline
+\hyperlink{class}{JacksonFeatureSet} & & \\
+\hline
+\hyperlink{class}{NonBlockingInputFeeder} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{TreeNode} & & \\
+\hline
+\hyperlink{class}{NumberTypeFP} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\hyperlink{class}{JsonParseException} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

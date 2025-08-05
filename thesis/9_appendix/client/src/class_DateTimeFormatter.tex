@@ -1,0 +1,135 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{DateTimeFormatter}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{DateTimeFormatter}}\\[0.5ex]
+{\normalsize \texttt{java.time.format}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{format} & java.lang.String & TemporalAccessor arg0 \\
+\hline
+\hyperlink{fctlink}{parse} & java.time.temporal.TemporalAccessor & CharSequence arg0, ParsePosition arg1 \\
+\hline
+\hyperlink{fctlink}{parse} & T & CharSequence arg0, TemporalQuery arg1 \\
+\hline
+\hyperlink{fctlink}{parse} & java.time.temporal.TemporalAccessor & CharSequence arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$static\textbackslash{}$0} & java.time.Period & TemporalAccessor arg0 \\
+\hline
+\hyperlink{fctlink}{getLocale} & java.util.Locale &  \\
+\hline
+\hyperlink{fctlink}{getZone} & java.time.ZoneId &  \\
+\hline
+\hyperlink{fctlink}{withZone} & java.time.format.DateTimeFormatter & ZoneId arg0 \\
+\hline
+\hyperlink{fctlink}{getChronology} & java.time.chrono.Chronology &  \\
+\hline
+\hyperlink{fctlink}{formatTo} & void & TemporalAccessor arg0, Appendable arg1 \\
+\hline
+\hyperlink{fctlink}{parseResolved0} & java.time.temporal.TemporalAccessor & CharSequence arg0, ParsePosition arg1 \\
+\hline
+\hyperlink{fctlink}{createError} & java.time.format.DateTimeParseException & CharSequence arg0, RuntimeException arg1 \\
+\hline
+\hyperlink{fctlink}{parseUnresolved0} & java.time.format.DateTimeParseContext & CharSequence arg0, ParsePosition arg1 \\
+\hline
+\hyperlink{fctlink}{ofPattern} & java.time.format.DateTimeFormatter & String arg0 \\
+\hline
+\hyperlink{fctlink}{ofPattern} & java.time.format.DateTimeFormatter & String arg0, Locale arg1 \\
+\hline
+\hyperlink{fctlink}{ofLocalizedDate} & java.time.format.DateTimeFormatter & FormatStyle arg0 \\
+\hline
+\hyperlink{fctlink}{ofLocalizedTime} & java.time.format.DateTimeFormatter & FormatStyle arg0 \\
+\hline
+\hyperlink{fctlink}{ofLocalizedDateTime} & java.time.format.DateTimeFormatter & FormatStyle arg0, FormatStyle arg1 \\
+\hline
+\hyperlink{fctlink}{ofLocalizedDateTime} & java.time.format.DateTimeFormatter & FormatStyle arg0 \\
+\hline
+\hyperlink{fctlink}{ofLocalizedPattern} & java.time.format.DateTimeFormatter & String arg0 \\
+\hline
+\hyperlink{fctlink}{parsedExcessDays} & java.time.temporal.TemporalQuery<java.time.Period> &  \\
+\hline
+\hyperlink{fctlink}{parsedLeapSecond} & java.time.temporal.TemporalQuery<java.lang.Boolean> &  \\
+\hline
+\hyperlink{fctlink}{withLocale} & java.time.format.DateTimeFormatter & Locale arg0 \\
+\hline
+\hyperlink{fctlink}{localizedBy} & java.time.format.DateTimeFormatter & Locale arg0 \\
+\hline
+\hyperlink{fctlink}{getDecimalStyle} & java.time.format.DecimalStyle &  \\
+\hline
+\hyperlink{fctlink}{withDecimalStyle} & java.time.format.DateTimeFormatter & DecimalStyle arg0 \\
+\hline
+\hyperlink{fctlink}{withChronology} & java.time.format.DateTimeFormatter & Chronology arg0 \\
+\hline
+\hyperlink{fctlink}{getResolverStyle} & java.time.format.ResolverStyle &  \\
+\hline
+\hyperlink{fctlink}{withResolverStyle} & java.time.format.DateTimeFormatter & ResolverStyle arg0 \\
+\hline
+\hyperlink{fctlink}{getResolverFields} & java.util.Set<java.time.temporal.TemporalField> &  \\
+\hline
+\hyperlink{fctlink}{withResolverFields} & java.time.format.DateTimeFormatter & TemporalField[] arg0 \\
+\hline
+\hyperlink{fctlink}{withResolverFields} & java.time.format.DateTimeFormatter & Set arg0 \\
+\hline
+\hyperlink{fctlink}{parseBest} & java.time.temporal.TemporalAccessor & CharSequence arg0, TemporalQuery[] arg1 \\
+\hline
+\hyperlink{fctlink}{parseUnresolved} & java.time.temporal.TemporalAccessor & CharSequence arg0, ParsePosition arg1 \\
+\hline
+\hyperlink{fctlink}{toPrinterParser} & java.time.format.DateTimeFormatterBuilder\textbackslash{}$CompositePrinterParser & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{toFormat} & java.text.Format & TemporalQuery arg0 \\
+\hline
+\hyperlink{fctlink}{toFormat} & java.text.Format &  \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$static\textbackslash{}$1} & java.lang.Boolean & TemporalAccessor arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{TemporalQuery[]} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{FormatStyle} & & \\
+\hline
+\hyperlink{class}{Period} & & \\
+\hline
+\hyperlink{class}{CompositePrinterParser} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{Format} & & \\
+\hline
+\hyperlink{class}{DateTimeParseException} & & \\
+\hline
+\hyperlink{class}{TemporalField[]} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

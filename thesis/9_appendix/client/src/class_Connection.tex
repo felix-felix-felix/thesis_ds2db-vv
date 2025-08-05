@@ -1,0 +1,175 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Connection}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Connection}}\\[0.5ex]
+{\normalsize \texttt{java.sql}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{commit} & void &  \\
+\hline
+\hyperlink{fctlink}{setReadOnly} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{close} & void &  \\
+\hline
+\hyperlink{fctlink}{isReadOnly} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isValid} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{abort} & void & Executor arg0 \\
+\hline
+\hyperlink{fctlink}{isClosed} & boolean &  \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0, int arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0, String[] arg1 \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0 \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{prepareStatement} & java.sql.PreparedStatement & String arg0, int[] arg1 \\
+\hline
+\hyperlink{fctlink}{createStatement} & java.sql.Statement &  \\
+\hline
+\hyperlink{fctlink}{createStatement} & java.sql.Statement & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{createStatement} & java.sql.Statement & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getMetaData} & java.sql.DatabaseMetaData &  \\
+\hline
+\hyperlink{fctlink}{getWarnings} & java.sql.SQLWarning &  \\
+\hline
+\hyperlink{fctlink}{clearWarnings} & void &  \\
+\hline
+\hyperlink{fctlink}{getHoldability} & int &  \\
+\hline
+\hyperlink{fctlink}{prepareCall} & java.sql.CallableStatement & String arg0 \\
+\hline
+\hyperlink{fctlink}{prepareCall} & java.sql.CallableStatement & String arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{prepareCall} & java.sql.CallableStatement & String arg0, int arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{nativeSQL} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{setAutoCommit} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{getAutoCommit} & boolean &  \\
+\hline
+\hyperlink{fctlink}{rollback} & void &  \\
+\hline
+\hyperlink{fctlink}{rollback} & void & Savepoint arg0 \\
+\hline
+\hyperlink{fctlink}{setCatalog} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{getCatalog} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{setTransactionIsolation} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{getTransactionIsolation} & int &  \\
+\hline
+\hyperlink{fctlink}{getTypeMap} & java.util.Map<java.lang.String, java.lang.Class<?>> &  \\
+\hline
+\hyperlink{fctlink}{setTypeMap} & void & Map arg0 \\
+\hline
+\hyperlink{fctlink}{setHoldability} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{setSavepoint} & java.sql.Savepoint &  \\
+\hline
+\hyperlink{fctlink}{setSavepoint} & java.sql.Savepoint & String arg0 \\
+\hline
+\hyperlink{fctlink}{releaseSavepoint} & void & Savepoint arg0 \\
+\hline
+\hyperlink{fctlink}{createClob} & java.sql.Clob &  \\
+\hline
+\hyperlink{fctlink}{createBlob} & java.sql.Blob &  \\
+\hline
+\hyperlink{fctlink}{createNClob} & java.sql.NClob &  \\
+\hline
+\hyperlink{fctlink}{createSQLXML} & java.sql.SQLXML &  \\
+\hline
+\hyperlink{fctlink}{setClientInfo} & void & Properties arg0 \\
+\hline
+\hyperlink{fctlink}{setClientInfo} & void & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getClientInfo} & java.util.Properties &  \\
+\hline
+\hyperlink{fctlink}{getClientInfo} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{createArrayOf} & java.sql.Array & String arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{createStruct} & java.sql.Struct & String arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{setSchema} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{getSchema} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{setNetworkTimeout} & void & Executor arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getNetworkTimeout} & int &  \\
+\hline
+\hyperlink{fctlink}{beginRequest} & void &  \\
+\hline
+\hyperlink{fctlink}{endRequest} & void &  \\
+\hline
+\hyperlink{fctlink}{setShardingKeyIfValid} & boolean & ShardingKey arg0, ShardingKey arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{setShardingKeyIfValid} & boolean & ShardingKey arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{setShardingKey} & void & ShardingKey arg0 \\
+\hline
+\hyperlink{fctlink}{setShardingKey} & void & ShardingKey arg0, ShardingKey arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{Clob} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{CallableStatement} & & \\
+\hline
+\hyperlink{class}{PreparedStatement} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{ShardingKey} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Struct} & & \\
+\hline
+\hyperlink{class}{DatabaseMetaData} & & \\
+\hline
+\hyperlink{class}{Savepoint} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

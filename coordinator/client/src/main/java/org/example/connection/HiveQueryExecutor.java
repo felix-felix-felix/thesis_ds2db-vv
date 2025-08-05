@@ -1,5 +1,7 @@
 package org.example.connection;
 
+import org.example.util.Pair;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -46,7 +48,7 @@ public class HiveQueryExecutor implements QueryExecutor {
     }
 
     @Override
-    public List<String> getDatatypes(String table, List<String> variables) {
+    public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         return List.of();
     }
 

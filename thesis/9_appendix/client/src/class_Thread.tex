@@ -1,0 +1,269 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Thread}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Thread}}\\[0.5ex]
+{\normalsize \texttt{java.lang}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{getName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getStackTrace} & java.lang.StackTraceElement[] &  \\
+\hline
+\hyperlink{fctlink}{priority} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{daemon} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{run} & void &  \\
+\hline
+\hyperlink{fctlink}{runWith} & void & Object arg0, Runnable arg1 \\
+\hline
+\hyperlink{fctlink}{interrupt} & void &  \\
+\hline
+\hyperlink{fctlink}{exit} & void &  \\
+\hline
+\hyperlink{fctlink}{dispatchUncaughtException} & void & Throwable arg0 \\
+\hline
+\hyperlink{fctlink}{contextClassLoader} & java.lang.ClassLoader & Thread arg0 \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{clone} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{currentCarrierThread} & java.lang.Thread &  \\
+\hline
+\hyperlink{fctlink}{currentThread} & java.lang.Thread &  \\
+\hline
+\hyperlink{fctlink}{scopedValueCache} & java.lang.Object[] &  \\
+\hline
+\hyperlink{fctlink}{setScopedValueCache} & void & Object[] arg0 \\
+\hline
+\hyperlink{fctlink}{findScopedValueBindings} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{setCurrentThread} & void & Thread arg0 \\
+\hline
+\hyperlink{fctlink}{onSpinWait} & void &  \\
+\hline
+\hyperlink{fctlink}{ensureMaterializedForStackWalk} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{dumpThreads} & java.lang.StackTraceElement[][] & Thread[] arg0 \\
+\hline
+\hyperlink{fctlink}{isVirtual} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getAndClearInterrupt} & boolean &  \\
+\hline
+\hyperlink{fctlink}{join} & void & long arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{join} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{join} & void &  \\
+\hline
+\hyperlink{fctlink}{join} & boolean & Duration arg0 \\
+\hline
+\hyperlink{fctlink}{registerNatives} & void &  \\
+\hline
+\hyperlink{fctlink}{checkName} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{setContextClassLoader} & void & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{getThreadGroup} & java.lang.ThreadGroup &  \\
+\hline
+\hyperlink{fctlink}{checkAccess} & void &  \\
+\hline
+\hyperlink{fctlink}{dumpStack} & void &  \\
+\hline
+\hyperlink{fctlink}{setPriority} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{setDaemon} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{start} & void &  \\
+\hline
+\hyperlink{fctlink}{start} & void & ThreadContainer arg0 \\
+\hline
+\hyperlink{fctlink}{scopedValueBindings} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{nioBlocker} & sun.nio.ch.Interruptible &  \\
+\hline
+\hyperlink{fctlink}{yield0} & void &  \\
+\hline
+\hyperlink{fctlink}{beforeSleep} & jdk.internal.event.ThreadSleepEvent & long arg0 \\
+\hline
+\hyperlink{fctlink}{sleepNanos} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{sleepNanos0} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{afterSleep} & void & ThreadSleepEvent arg0 \\
+\hline
+\hyperlink{fctlink}{isCCLOverridden} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getContextClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{getPriority} & int &  \\
+\hline
+\hyperlink{fctlink}{isDaemon} & boolean &  \\
+\hline
+\hyperlink{fctlink}{genThreadName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{start0} & void &  \\
+\hline
+\hyperlink{fctlink}{setThreadContainer} & void & ThreadContainer arg0 \\
+\hline
+\hyperlink{fctlink}{inheritScopedValueBindings} & void & ThreadContainer arg0 \\
+\hline
+\hyperlink{fctlink}{uncaughtExceptionHandler} & void & UncaughtExceptionHandler arg0 \\
+\hline
+\hyperlink{fctlink}{headStackableScopes} & jdk.internal.vm.StackableScope &  \\
+\hline
+\hyperlink{fctlink}{threadContainer} & jdk.internal.vm.ThreadContainer &  \\
+\hline
+\hyperlink{fctlink}{clearReferences} & void &  \\
+\hline
+\hyperlink{fctlink}{interrupted} & boolean &  \\
+\hline
+\hyperlink{fctlink}{interrupt0} & void &  \\
+\hline
+\hyperlink{fctlink}{clearInterruptEvent} & void &  \\
+\hline
+\hyperlink{fctlink}{alive} & boolean &  \\
+\hline
+\hyperlink{fctlink}{setPriority0} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{setNativeName} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{isTerminated} & boolean &  \\
+\hline
+\hyperlink{fctlink}{virtualThreadGroup} & java.lang.ThreadGroup &  \\
+\hline
+\hyperlink{fctlink}{activeCount} & int &  \\
+\hline
+\hyperlink{fctlink}{enumerate} & int & Thread[] arg0 \\
+\hline
+\hyperlink{fctlink}{isAlive} & boolean &  \\
+\hline
+\hyperlink{fctlink}{threadState} & java.lang.Thread\textbackslash{}$State &  \\
+\hline
+\hyperlink{fctlink}{threadId} & long &  \\
+\hline
+\hyperlink{fctlink}{asyncGetStackTrace} & java.lang.StackTraceElement[] &  \\
+\hline
+\hyperlink{fctlink}{getStackTrace0} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getThreads} & java.lang.Thread[] &  \\
+\hline
+\hyperlink{fctlink}{setDefaultUncaughtExceptionHandler} & void & UncaughtExceptionHandler arg0 \\
+\hline
+\hyperlink{fctlink}{getUncaughtExceptionHandler} & java.lang.Thread\textbackslash{}$UncaughtExceptionHandler &  \\
+\hline
+\hyperlink{fctlink}{setScopedValueBindings} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{blockedOn} & void & Interruptible arg0 \\
+\hline
+\hyperlink{fctlink}{getContinuation} & jdk.internal.vm.Continuation &  \\
+\hline
+\hyperlink{fctlink}{setContinuation} & void & Continuation arg0 \\
+\hline
+\hyperlink{fctlink}{yield} & void &  \\
+\hline
+\hyperlink{fctlink}{sleep} & void & Duration arg0 \\
+\hline
+\hyperlink{fctlink}{sleep} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{sleep} & void & long arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{ofPlatform} & java.lang.Thread\textbackslash{}$Builder\textbackslash{}$OfPlatform &  \\
+\hline
+\hyperlink{fctlink}{ofVirtual} & java.lang.Thread\textbackslash{}$Builder\textbackslash{}$OfVirtual &  \\
+\hline
+\hyperlink{fctlink}{startVirtualThread} & java.lang.Thread & Runnable arg0 \\
+\hline
+\hyperlink{fctlink}{stop} & void &  \\
+\hline
+\hyperlink{fctlink}{isInterrupted} & boolean &  \\
+\hline
+\hyperlink{fctlink}{setInterrupt} & void &  \\
+\hline
+\hyperlink{fctlink}{clearInterrupt} & void &  \\
+\hline
+\hyperlink{fctlink}{setName} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{holdsLock} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getAllStackTraces} & java.util.Map<java.lang.Thread, java.lang.StackTraceElement[]> &  \\
+\hline
+\hyperlink{fctlink}{auditSubclass} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getAllThreads} & java.lang.Thread[] &  \\
+\hline
+\hyperlink{fctlink}{getId} & long &  \\
+\hline
+\hyperlink{fctlink}{getState} & java.lang.Thread\textbackslash{}$State &  \\
+\hline
+\hyperlink{fctlink}{getDefaultUncaughtExceptionHandler} & java.lang.Thread\textbackslash{}$UncaughtExceptionHandler &  \\
+\hline
+\hyperlink{fctlink}{setUncaughtExceptionHandler} & void & UncaughtExceptionHandler arg0 \\
+\hline
+\hyperlink{fctlink}{setHeadStackableScope} & void & StackableScope arg0 \\
+\hline
+\hyperlink{fctlink}{getNextThreadIdOffset} & long &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{UncaughtExceptionHandler} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{StackableScope} & & \\
+\hline
+\hyperlink{class}{Continuation} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{StackTraceElement[][]} & & \\
+\hline
+\hyperlink{class}{OfVirtual} & & \\
+\hline
+\hyperlink{class}{OfPlatform} & & \\
+\hline
+\hyperlink{class}{Interruptible} & & \\
+\hline
+\hyperlink{class}{ThreadContainer} & & \\
+\hline
+\hyperlink{class}{ThreadSleepEvent} & & \\
+\hline
+\hyperlink{class}{FieldHolder} & & \\
+\hline
+\hyperlink{class}{ThreadLocalMap} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

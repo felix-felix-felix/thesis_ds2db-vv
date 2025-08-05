@@ -1,0 +1,165 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Stream}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Stream}}\\[0.5ex]
+{\normalsize \texttt{java.util.stream}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{min} & java.util.Optional<T> & Comparator arg0 \\
+\hline
+\hyperlink{fctlink}{max} & java.util.Optional<T> & Comparator arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & java.lang.Object[] &  \\
+\hline
+\hyperlink{fctlink}{toArray} & A[] & IntFunction arg0 \\
+\hline
+\hyperlink{fctlink}{map} & java.util.stream.Stream<R> & Function arg0 \\
+\hline
+\hyperlink{fctlink}{collect} & R & Supplier arg0, BiConsumer arg1, BiConsumer arg2 \\
+\hline
+\hyperlink{fctlink}{collect} & R & Collector arg0 \\
+\hline
+\hyperlink{fctlink}{toList} & java.util.List<T> &  \\
+\hline
+\hyperlink{fctlink}{of} & java.util.stream.Stream<T> & Object[] arg0 \\
+\hline
+\hyperlink{fctlink}{of} & java.util.stream.Stream<T> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{count} & long &  \\
+\hline
+\hyperlink{fctlink}{builder} & java.util.stream.Stream\textbackslash{}$Builder<T> &  \\
+\hline
+\hyperlink{fctlink}{concat} & java.util.stream.Stream<T> & Stream arg0, Stream arg1 \\
+\hline
+\hyperlink{fctlink}{limit} & java.util.stream.Stream<T> & long arg0 \\
+\hline
+\hyperlink{fctlink}{filter} & java.util.stream.Stream<T> & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{empty} & java.util.stream.Stream<T> &  \\
+\hline
+\hyperlink{fctlink}{anyMatch} & boolean & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{flatMap} & java.util.stream.Stream<R> & Function arg0 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & Consumer arg0 \\
+\hline
+\hyperlink{fctlink}{findAny} & java.util.Optional<T> &  \\
+\hline
+\hyperlink{fctlink}{skip} & java.util.stream.Stream<T> & long arg0 \\
+\hline
+\hyperlink{fctlink}{peek} & java.util.stream.Stream<T> & Consumer arg0 \\
+\hline
+\hyperlink{fctlink}{reduce} & U & Object arg0, BiFunction arg1, BinaryOperator arg2 \\
+\hline
+\hyperlink{fctlink}{reduce} & T & Object arg0, BinaryOperator arg1 \\
+\hline
+\hyperlink{fctlink}{reduce} & java.util.Optional<T> & BinaryOperator arg0 \\
+\hline
+\hyperlink{fctlink}{iterate} & java.util.stream.Stream<T> & Object arg0, Predicate arg1, UnaryOperator arg2 \\
+\hline
+\hyperlink{fctlink}{iterate} & java.util.stream.Stream<T> & Object arg0, UnaryOperator arg1 \\
+\hline
+\hyperlink{fctlink}{distinct} & java.util.stream.Stream<T> &  \\
+\hline
+\hyperlink{fctlink}{ofNullable} & java.util.stream.Stream<T> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{findFirst} & java.util.Optional<T> &  \\
+\hline
+\hyperlink{fctlink}{allMatch} & boolean & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{noneMatch} & boolean & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{sorted} & java.util.stream.Stream<T> &  \\
+\hline
+\hyperlink{fctlink}{sorted} & java.util.stream.Stream<T> & Comparator arg0 \\
+\hline
+\hyperlink{fctlink}{generate} & java.util.stream.Stream<T> & Supplier arg0 \\
+\hline
+\hyperlink{fctlink}{forEachOrdered} & void & Consumer arg0 \\
+\hline
+\hyperlink{fctlink}{mapToInt} & java.util.stream.IntStream & ToIntFunction arg0 \\
+\hline
+\hyperlink{fctlink}{mapToLong} & java.util.stream.LongStream & ToLongFunction arg0 \\
+\hline
+\hyperlink{fctlink}{mapToDouble} & java.util.stream.DoubleStream & ToDoubleFunction arg0 \\
+\hline
+\hyperlink{fctlink}{flatMapToInt} & java.util.stream.IntStream & Function arg0 \\
+\hline
+\hyperlink{fctlink}{flatMapToDouble} & java.util.stream.DoubleStream & Function arg0 \\
+\hline
+\hyperlink{fctlink}{flatMapToLong} & java.util.stream.LongStream & Function arg0 \\
+\hline
+\hyperlink{fctlink}{mapMulti} & java.util.stream.Stream<R> & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{mapMultiToInt} & java.util.stream.IntStream & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{mapMultiToLong} & java.util.stream.LongStream & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{mapMultiToDouble} & java.util.stream.DoubleStream & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{takeWhile} & java.util.stream.Stream<T> & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{dropWhile} & java.util.stream.Stream<T> & Predicate arg0 \\
+\hline
+\hyperlink{fctlink}{gather} & java.util.stream.Stream<R> & Gatherer arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$mapMultiToDouble\textbackslash{}$3} & java.util.stream.DoubleStream & BiConsumer arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$mapMultiToLong\textbackslash{}$2} & java.util.stream.LongStream & BiConsumer arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$mapMultiToInt\textbackslash{}$1} & java.util.stream.IntStream & BiConsumer arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$mapMulti\textbackslash{}$0} & java.util.stream.Stream & BiConsumer arg0, Object arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{IntFunction} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{BinaryOperator} & & \\
+\hline
+\hyperlink{class}{BiFunction} & & \\
+\hline
+\hyperlink{class}{Gatherer} & & \\
+\hline
+\hyperlink{class}{Builder} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{LongStream} & & \\
+\hline
+\hyperlink{class}{Collector} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

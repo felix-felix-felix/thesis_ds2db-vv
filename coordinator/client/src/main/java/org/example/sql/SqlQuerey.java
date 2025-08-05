@@ -1,14 +1,12 @@
 package org.example.sql;
 
 import org.example.connection.QueryExecutor;
-import org.example.delegationEngine.DelegationEngine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -16,30 +14,23 @@ import java.util.stream.Collectors;
 
 /**
  * SqlQuerey parses SQL queries involving multiple sources.
- *
  * Supported SQL structure:
- *
  *   SELECT <source>.<column> [AS alias], ...
  *     - Variables must be fully qualified using the source or its alias.
  *     - Example: SELECT kafka1.orders.id, kafka1.orders.amount AS amt
- *
  *   FROM <system>.<db|topic>.<table|stream> [AS alias], ...
  *     - Source format must be: system.db.table OR system.topic.stream
  *     - Example: FROM kafka1.sales.transactions AS t
- *
  *   JOIN <system>.<db|topic>.<table|stream> [AS alias]
  *     ON <source1>.<field1> = <source2>.<field2>
- *
  *   WHERE <condition> [AND|OR <condition>] ...
  *     - Only basic comparisons supported
  *      e.g., col1 :=: col2 or col1 :=: literal,
  *      with literal being string or numeric,
  *      literal can only be on the right side
  *      and :=: in [=, !=, <, <=, >, >=])
- *
  *   GROUP BY <source>.<column>, ...
  *   ORDER BY <source>.<column>, ...
- *
  * Notes:
  * - SELECT and FROM are mandatory
  * - JOIN, WHERE, GROUP BY, ORDER BY are optional
@@ -50,13 +41,14 @@ import java.util.stream.Collectors;
 public class SqlQuerey implements Sql{
     private static final Logger log = LoggerFactory.getLogger(SqlQuerey.class);
     private final String sqlQuery;
-    private List<Variable> select  = new ArrayList<>();
+    private final List<Variable> select  = new ArrayList<>();
     private final List<Table> from = new ArrayList<>();
     private Join join;
     private Conditions where;
-    private List<Variable> groupBy = new ArrayList<>();
-    private List<Variable> orderBy = new ArrayList<>();
-    private List<Subquery> subquery = new ArrayList<>();
+    private final List<Variable> groupBy = new ArrayList<>();
+    private final List<Variable> orderBy = new ArrayList<>();
+    private Integer limit;
+    private final List<Subquery> subquery = new ArrayList<>();
 
 
     public String getSqlQuery() {
@@ -68,8 +60,8 @@ public class SqlQuerey implements Sql{
     }
 
     @Override
-    public List<String> getSelectNames() {
-        return select.stream().map(Variable::getName).collect(Collectors.toList());
+    public List<String> getSelectNames(boolean withPrefix) {
+        return select.stream().map(withPrefix ? Variable::getName : Variable::getNameWithoutPrefix).collect(Collectors.toList());
     }
 
     @Override
@@ -81,8 +73,34 @@ public class SqlQuerey implements Sql{
     public List<Table> getFrom() {
         return from;
     }
+    public List<String> getFromNames() {
+        return from.stream().map(Table::getName).collect(Collectors.toList());
+    }
+    public List<String> getFromAlias() {
+        return from.stream().map(Table::getAlias).collect(Collectors.toList());
+    }
+    public String getFromAlias(String tableName) {
+        return from.stream().filter(s-> s.getName().equals(tableName)).map(Table::getAlias).toList().getFirst();
+    }
     public Join getJoin() {
         return join;
+    }
+    public String getWhere(boolean withPrefix) {
+        if (withPrefix) {
+            StringBuilder where = new StringBuilder();
+            List<Condition> conditions = getWhere().getConditions();
+            List<String> andOrs = getWhere().getAndOrs();
+            for (int i = 0; i < conditions.size(); i++) {
+                Condition condition = conditions.get(i);
+                String leftVar = condition.getLeftVar().getName();
+                String rightVar = condition.getRightVar().getName();
+                String operator = condition.getOperator();
+                String andOr = i < conditions.size() - 1 ? " " + andOrs.get(i) + " "  : "";
+                where.append(leftVar).append(" ").append(operator).append(" ").append(rightVar).append(andOr);
+            }
+            return where.toString();
+        }
+        return where.toString();
     }
     @Override
     public Conditions getWhere() {
@@ -97,6 +115,10 @@ public class SqlQuerey implements Sql{
     public List<Subquery> getSubquery() {
         return subquery;
     }
+    public Integer getLimit() {
+        return limit;
+    }
+
 
 
     public SqlQuerey(String sqlQuery){
@@ -163,7 +185,7 @@ public class SqlQuerey implements Sql{
 
             // Assume first table in FROM is left source
             if (from.isEmpty()) throw new RuntimeException("No FROM table to join on");
-            Table leftTable = from.get(0);
+            Table leftTable = from.getFirst();
 
             join = new Join(leftTable, leftVar, rightTable, rightVar);
         }
@@ -241,6 +263,8 @@ public class SqlQuerey implements Sql{
                     String left = parts.get(0);
                     String right = parts.get(1);
                     String op = opMatcher.group();
+                    System.out.println(left);
+                    System.out.println(right);
 
                     Variable leftVar = new Variable(left);
 
@@ -285,6 +309,14 @@ public class SqlQuerey implements Sql{
             }
         }
     }
+    private void extractLimit() {
+        String pattern = "(?i)\\blimit\\s+(\\d+)";
+        Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
+        if (matcher.find()) {
+            limit = Integer.parseInt(matcher.group(1));
+        }
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -311,6 +343,9 @@ public class SqlQuerey implements Sql{
             sb.append("ORDER BY\n");
             for (Variable v : orderBy) sb.append("  ").append(v).append("\n");
         }
+        if (limit != null) {
+            sb.append("LIMIT ").append(limit).append("\n");
+        }
 
         return sb.toString();
     }
@@ -324,6 +359,47 @@ public class SqlQuerey implements Sql{
         return var.getName().startsWith(table.getAlias() != null ? table.getAlias() : table.getName())
                 || var.getPrefix().startsWith(table.getAlias() != null ? table.getAlias() : table.getName());
     }
+    private void parseWhereJoin() {
+        if (from.size() < 2 || where == null || where.getConditions().isEmpty()) return;
+
+        List<Condition> conditions = where.getConditions();
+        for (Condition cond : conditions) {
+            Variable left = cond.getLeftVar();
+            Variable right = cond.getRightVar();
+
+            if (left.isLiteral() || right.isLiteral()) continue;
+
+            String prefixLeft = left.getPrefix().split("\\.")[0];
+            String prefixRight = right.getPrefix().split("\\.")[0];
+
+            if (!prefixLeft.equals(prefixRight)) {
+                if (this.join != null) {
+                    log.warn("Multiple implicit joins found. Only one JOIN is supported. Skipping additional.");
+                    return;
+                }
+
+                Table leftTable = from.stream()
+                        .filter(t -> prefixLeft.equals(t.getAlias()) || prefixLeft.equals(t.getName()))
+                        .findFirst()
+                        .orElseThrow(() -> new RuntimeException("Left table not found for prefix: " + prefixLeft));
+
+                Table rightTable = from.stream()
+                        .filter(t -> prefixRight.equals(t.getAlias()) || prefixRight.equals(t.getName()))
+                        .findFirst()
+                        .orElse(null);
+
+                if (rightTable == null) {
+                    log.warn("Right table not found in FROM clause for prefix: " + prefixRight);
+                    continue;
+                }
+
+                this.join = new Join(leftTable, left, rightTable, right);
+                log.info("Implicit join converted to explicit JOIN: " + this.join);
+                return;
+            }
+        }
+    }
+
     private void extractSubqueries() {
         for (Table table : from) {
             List<Variable> vars = new ArrayList<>();
@@ -374,33 +450,67 @@ public class SqlQuerey implements Sql{
         try {
             log.info("SQL query: " + sqlQuery);
             extractSelect();
-            log.info("Select statement: " + select.toString());
+            log.info("Select statement: " + select);
             extractFrom();
-            log.info("From statement: " + from.toString());
+            log.info("From statement: " + from);
             extractJoin();
-            log.info(join != null ? "Join statement: " + join.toString() : "No Join statement");
+            log.info(join != null ? "Join statement: " + join : "No Join statement");
             extractWhere();
-            log.info(where != null ? "Where statement: " + where.toString() : "No Where statement");
+            log.info(where != null ? "Where statement: " + where : "No Where statement");
+            parseWhereJoin();
+            log.info("Disambiguated Join and Where statement: " + where + " and " + join);
             extractGroupBy();
-            log.info(!groupBy.isEmpty()? "Group by statement: " + groupBy.toString(): "No Group by statement");
+            log.info(!groupBy.isEmpty()? "Group by statement: " + groupBy: "No Group by statement");
             extractOrderBy();
-            log.info(!orderBy.isEmpty() ? "OrderBy statement: " + orderBy.toString() : "No OrderBy statement");
+            log.info(!orderBy.isEmpty() ? "OrderBy statement: " + orderBy : "No OrderBy statement");
+            extractLimit();
+            log.info(limit != null ? "Limit clause: " + limit : "No Limit clause");
             extractSubqueries();
-            log.info("Subqueries:\n" + subquery.toString());
+            log.info("Subqueries:\n" + subquery);
         } catch (Exception e) {
             System.err.println("Failed to parse SQL: " + e.getMessage());
             System.exit(1);
         }
     }
 
+    public String debug(boolean loging) {
+        StringBuilder debugOutput = new StringBuilder();
+
+        debugOutput.append("SqlQuery:\n").append(sqlQuery).append("\n");
+        debugOutput.append("Select statement:\n").append(select).append("\n");
+        debugOutput.append("Get select statement:\n").append(getSelect()).append("\n");
+        debugOutput.append("Get select name with prefix:\n").append(getSelectNames(true)).append("\n");
+        debugOutput.append("Get select name without prefix:\n").append(getSelectNames(false)).append("\n");
+        debugOutput.append("Get select alias :\n").append(getSelectAlias()).append("\n");
+        debugOutput.append("From statement:\n").append(from).append("\n");
+        debugOutput.append("Get From statement:\n").append(getFrom()).append("\n");
+        debugOutput.append("Get FRom names:\n").append(getFromNames()).append("\n");
+        debugOutput.append("Get From Alias:\n").append(getFromAlias()).append("\n");
+        debugOutput.append("Join statement:\n").append(join).append("\n");
+        debugOutput.append("Get Join statement:\n").append(getJoin()).append("\n");
+        debugOutput.append("Where statement:\n").append(where).append("\n");
+        debugOutput.append("Get Where statement:\n").append(getWhere()).append("\n");
+        debugOutput.append("Group by statement:\n").append(groupBy).append("\n");
+        debugOutput.append("Get Group by statement:\n").append(getGroupBy()).append("\n");
+        debugOutput.append("OrderBy statement:\n").append(orderBy).append("\n");
+        debugOutput.append("Get OrderBy statement:\n").append(getOrderBy()).append("\n");
+        debugOutput.append("Subqueries:\n").append(subquery).append("\n");
+        debugOutput.append("Get Subquery statement:\n").append(getSubquery()).append("\n");
+
+        if (loging) {
+           log.debug(debugOutput.toString()); // or use a logger
+        }
+
+        return debugOutput.toString();
+    }
 
 
     public static void main(String[] args) {
         String sql = "SELECT a.id AS aid, b.name as bname FROM kafka.sales.orders AS a, postgres.pgdb.products AS b WHERE a.product_id = b.id AND a.volume > 30 AND b.name != 'name1'";
         SqlQuerey sqlQuerey = new SqlQuerey(sql);
         System.out.println(sql);
-        System.out.println(sqlQuerey.toString());
-        System.out.println(sqlQuerey.getFrom().get(0).getName());
+        System.out.println(sqlQuerey);
+        System.out.println(sqlQuerey.getFrom().getFirst().getName());
         System.out.println(sqlQuerey.getFrom().get(0).getDb());
         System.out.println(sqlQuerey.getFrom().get(0).getSystem());
         System.out.println(sqlQuerey.getFrom().get(1));

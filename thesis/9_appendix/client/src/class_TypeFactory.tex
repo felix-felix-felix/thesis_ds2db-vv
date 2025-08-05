@@ -1,0 +1,213 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{TypeFactory}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{TypeFactory}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind.type}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{classForName} & java.lang.Class<?> & String arg0, boolean arg1, ClassLoader arg2 \\
+\hline
+\hyperlink{fctlink}{classForName} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{getClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{findClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{clearCache} & void &  \\
+\hline
+\hyperlink{fctlink}{constructSpecializedType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{constructSpecializedType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{unknownType} & com.fasterxml.jackson.databind.JavaType &  \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Type arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Type arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Type arg0 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & Type arg0, TypeBindings arg1 \\
+\hline
+\hyperlink{fctlink}{constructType} & com.fasterxml.jackson.databind.JavaType & TypeReference arg0 \\
+\hline
+\hyperlink{fctlink}{defaultInstance} & com.fasterxml.jackson.databind.type.TypeFactory &  \\
+\hline
+\hyperlink{fctlink}{withCache} & com.fasterxml.jackson.databind.type.TypeFactory & LRUMap arg0 \\
+\hline
+\hyperlink{fctlink}{withCache} & com.fasterxml.jackson.databind.type.TypeFactory & LookupCache arg0 \\
+\hline
+\hyperlink{fctlink}{constructArrayType} & com.fasterxml.jackson.databind.type.ArrayType & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{constructArrayType} & com.fasterxml.jackson.databind.type.ArrayType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{constructCollectionType} & com.fasterxml.jackson.databind.type.CollectionType & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{constructCollectionType} & com.fasterxml.jackson.databind.type.CollectionType & Class arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{constructMapType} & com.fasterxml.jackson.databind.type.MapType & Class arg0, Class arg1, Class arg2 \\
+\hline
+\hyperlink{fctlink}{constructMapType} & com.fasterxml.jackson.databind.type.MapType & Class arg0, JavaType arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{rawClass} & java.lang.Class<?> & Type arg0 \\
+\hline
+\hyperlink{fctlink}{constructParametricType} & com.fasterxml.jackson.databind.JavaType & Class arg0, JavaType[] arg1 \\
+\hline
+\hyperlink{fctlink}{constructParametricType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1 \\
+\hline
+\hyperlink{fctlink}{constructParametricType} & com.fasterxml.jackson.databind.JavaType & Class arg0, Class[] arg1 \\
+\hline
+\hyperlink{fctlink}{findTypeParameters} & com.fasterxml.jackson.databind.JavaType[] & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{findTypeParameters} & com.fasterxml.jackson.databind.JavaType[] & Class arg0, Class arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{findTypeParameters} & com.fasterxml.jackson.databind.JavaType[] & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{constructFromCanonical} & com.fasterxml.jackson.databind.JavaType & String arg0 \\
+\hline
+\hyperlink{fctlink}{constructGeneralizedType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifyAndResolvePlaceholders} & boolean & JavaType arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{constructCollectionLikeType} & com.fasterxml.jackson.databind.type.CollectionLikeType & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{constructCollectionLikeType} & com.fasterxml.jackson.databind.type.CollectionLikeType & Class arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{withModifier} & com.fasterxml.jackson.databind.type.TypeFactory & TypeModifier arg0 \\
+\hline
+\hyperlink{fctlink}{withClassLoader} & com.fasterxml.jackson.databind.type.TypeFactory & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findPrimitive} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_bindingsForSubtype} & com.fasterxml.jackson.databind.type.TypeBindings & JavaType arg0, int arg1, Class arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_resolveTypePlaceholders} & java.lang.String & JavaType arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{findFirstTypeParameter} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{moreSpecificType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{resolveMemberType} & com.fasterxml.jackson.databind.JavaType & Type arg0, TypeBindings arg1 \\
+\hline
+\hyperlink{fctlink}{constructMapLikeType} & com.fasterxml.jackson.databind.type.MapLikeType & Class arg0, Class arg1, Class arg2 \\
+\hline
+\hyperlink{fctlink}{constructMapLikeType} & com.fasterxml.jackson.databind.type.MapLikeType & Class arg0, JavaType arg1, JavaType arg2 \\
+\hline
+\hyperlink{fctlink}{constructSimpleType} & com.fasterxml.jackson.databind.JavaType & Class arg0, JavaType[] arg1 \\
+\hline
+\hyperlink{fctlink}{constructSimpleType} & com.fasterxml.jackson.databind.JavaType & Class arg0, Class arg1, JavaType[] arg2 \\
+\hline
+\hyperlink{fctlink}{constructReferenceType} & com.fasterxml.jackson.databind.JavaType & Class arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{uncheckedSimpleType} & com.fasterxml.jackson.databind.JavaType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{constructParametrizedType} & com.fasterxml.jackson.databind.JavaType & Class arg0, Class arg1, JavaType[] arg2 \\
+\hline
+\hyperlink{fctlink}{constructParametrizedType} & com.fasterxml.jackson.databind.JavaType & Class arg0, Class arg1, Class[] arg2 \\
+\hline
+\hyperlink{fctlink}{constructRawCollectionType} & com.fasterxml.jackson.databind.type.CollectionType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{constructRawCollectionLikeType} & com.fasterxml.jackson.databind.type.CollectionLikeType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{constructRawMapType} & com.fasterxml.jackson.databind.type.MapType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{constructRawMapLikeType} & com.fasterxml.jackson.databind.type.MapLikeType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_mapType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_collectionType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_referenceType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_iterationType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_iterationType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3, JavaType arg4 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructSimple} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_newSimpleType} & com.fasterxml.jackson.databind.JavaType & Class arg0, TypeBindings arg1, JavaType arg2, JavaType[] arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_unknownType} & com.fasterxml.jackson.databind.JavaType &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findWellKnownSimple} & com.fasterxml.jackson.databind.JavaType & Class arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromAny} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, Type arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_applyModifiers} & com.fasterxml.jackson.databind.JavaType & Type arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromClass} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, Class arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_resolveSuperClass} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, Class arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_resolveSuperInterfaces} & com.fasterxml.jackson.databind.JavaType[] & ClassStack arg0, Class arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromWellKnownClass} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, Class arg1, TypeBindings arg2, JavaType arg3, JavaType[] arg4 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromWellKnownInterface} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, Class arg1, TypeBindings arg2, JavaType arg3, JavaType[] arg4 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromParamType} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, ParameterizedType arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromArrayType} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, GenericArrayType arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromVariable} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, TypeVariable arg1, TypeBindings arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_fromWildcard} & com.fasterxml.jackson.databind.JavaType & ClassStack arg0, WildcardType arg1, TypeBindings arg2 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{TypeParser} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{LookupCache} & & \\
+\hline
+\hyperlink{class}{TypeModifier[]} & & \\
+\hline
+\hyperlink{class}{GenericArrayType} & & \\
+\hline
+\hyperlink{class}{TypeModifier} & & \\
+\hline
+\hyperlink{class}{LRUMap} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{ClassStack} & & \\
+\hline
+\hyperlink{class}{TypeReference} & & \\
+\hline
+\hyperlink{class}{SimpleType} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

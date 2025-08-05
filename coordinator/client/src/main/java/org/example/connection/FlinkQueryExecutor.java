@@ -7,10 +7,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.hc.client5.http.classic.methods.*;
 import org.apache.hc.client5.http.impl.classic.*;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.example.util.Pair;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.util.List;
@@ -203,7 +202,7 @@ public class FlinkQueryExecutor implements QueryExecutor {
     }
 
     @Override
-    public List<String> getDatatypes(String table, List<String> variables) {
+    public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         return List.of();
     }
 

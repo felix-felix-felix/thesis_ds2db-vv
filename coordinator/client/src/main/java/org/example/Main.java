@@ -1,18 +1,33 @@
 package org.example;
 
-import org.example.connection.*;
-import org.example.delegationEngine.DelegationEngine;
-import org.example.sql.*;
-import org.example.stat.*;
 
+import io.confluent.ksql.api.client.*;
+import org.reactivestreams.Subscriber;
+import org.reactivestreams.Subscription;
+import org.example.connection.KafkaConsumer;
+import org.example.connection.KsqlDBQueryExecutor;
+import org.example.connection.PostgresQueryExecutor;
+import org.example.connection.QueryExecutor;
+import org.example.delegationEngine.DelegationEngine;
+import org.example.sql.SqlQuerey;
+import org.example.stat.KafkaStat;
+import org.example.stat.PostgresStat;
+import org.example.stat.UniversalStat;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Stream;
+
 
 
 /*
@@ -66,30 +81,98 @@ public class Main {
             i++;
         }
     }
+    public static void printResult(Object resultObj) {
+
+        if (resultObj instanceof ResultSet result) {
+            try {
+                ResultSetMetaData metaData = result.getMetaData();
+                int columnCount = metaData.getColumnCount();
+
+                System.out.println("Result Columns:");
+                for (int i = 1; i <= columnCount; i++) {
+                    String columnName = metaData.getColumnName(i);
+                    String columnType = metaData.getColumnTypeName(i);
+                    System.out.printf("  %s (%s)%n", columnName, columnType);
+                }
+
+                System.out.println("\nResult Data:");
+                int rowCount = 0;
+                while (result.next()) {
+                    for (int i = 1; i <= columnCount; i++) {
+                        String val = result.getString(i);
+                        System.out.print(val != null ? val : "NULL");
+                        if (i < columnCount) System.out.print(" | ");
+                    }
+                    System.out.println();
+                    rowCount++;
+                }
+
+                System.out.println("\nTotal Rows: " + rowCount);
+
+            } catch (Exception e) {
+                System.err.println("Failed to read ResultSet: " + e.getMessage());
+                e.printStackTrace();
+            } finally {
+                try {
+                    result.close();
+                } catch (Exception ignore) {
+                }
+            }
+
+        } else if (resultObj instanceof BatchedQueryResult) {
+            System.out.println("Result BatchedQueryResult:");
+            BatchedQueryResult batchedQueryResult = (BatchedQueryResult) resultObj;
+            try {
+                List<Row> rows = batchedQueryResult.get();
+                for (Row row : rows) {
+                    System.out.println(row);
+                }
+
+            } catch (ExecutionException e) {
+                throw new RuntimeException(e);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
+        } else {
+            System.out.println("Unknown result type: " + resultObj.getClass().getName());
+            System.out.println(resultObj);
+        }
+
+    }
     public static void execKafka(KsqlDBQueryExecutor executor) {
-        String createSql = "CREATE STREAM book_stream (" +
-                "  tuple_id INTEGER," +
-                "  book_id INTEGER," +
-                "  author VARCHAR," +
-                "  title VARCHAR," +
-                "  linenumber INTEGER," +
-                "  line VARCHAR  " +
-                ") WITH (" +
-                "  KAFKA_TOPIC='book-stream-output-topic'," +
-                "  VALUE_FORMAT='JSON'" +
-                ");";
+        String dropSql = "DROP STREAM IF EXISTS book_stream DELETE TOPIC;";
+        try {
+            //executor.execute(dropSql);
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
+        String createSql = """
+                CREATE STREAM book_stream (
+                  tuple_id INTEGER,
+                  book_id INTEGER,
+                  author VARCHAR,
+                  title VARCHAR,
+                  linenumber INTEGER,
+                  line VARCHAR,
+                  timestamp VARCHAR
+                ) WITH (
+                  KAFKA_TOPIC='book-stream-output-topic',
+                  VALUE_FORMAT='DELIMITED'
+                );""";
         try {
             executor.execute(createSql);
         } catch (ExecutionException e) {
             throw new RuntimeException(e);
         }
-        //String selectSql = "SELECT * FROM book_stream EMIT CHANGES LIMIT 10;";
-        //try {
-            //Object out = executor.execute(selectSql);
-            //System.out.println(out);
-        //} catch (ExecutionException e) {
-            //throw new RuntimeException(e);
-        //}
+
+        String selectSql = "SELECT TUPLE_ID, BOOK_ID, LINE FROM book_stream EMIT CHANGES LIMIT 1;";
+        try {
+            Object out = executor.execute(selectSql);
+            printResult(out);
+        } catch (ExecutionException e) {
+            throw new RuntimeException(e);
+        }
     }
     public static void initPostgresql(PostgresQueryExecutor executor) {
         try {
@@ -128,8 +211,7 @@ public class Main {
                 "  bm.published_year\n" +
                 "FROM kafka.book-stream-output-topic.book_stream AS bs,\n" +
                 "postgresql.pgdb.books_meta AS bm\n" +
-                "WHERE bs.book_id = bm.book_id\n " +
-                "AND bs.linenumber > 2 AND bs.linenumber < 976";
+                "WHERE bs.book_id = bm.book_id";
 
         SqlQuerey sqlQuerey = new SqlQuerey(createSql);
         System.out.println("SELECT :" + sqlQuerey.getSelect());
@@ -137,18 +219,19 @@ public class Main {
         System.out.println("WHERE  :" + sqlQuerey.getWhere());
         System.out.println("JOIN   :" +sqlQuerey.getJoin());
 
-        Map<String, Object> result =  delegationEngine.execute(createSql );
+        Object resultObj = delegationEngine.execute(createSql);
+        printResult(resultObj);
     }
+
     public static void main(String[] args) throws Exception {
-        UniversalStat universalStat = new UniversalStat();
-        //psql(universalStat);
-        kafka(universalStat);
+        //kafka(universalStat);
         KsqlDBQueryExecutor kafka_executor = new KsqlDBQueryExecutor("localhost", 8088);
-        //kafka_executor.connect();
+        kafka_executor.connect();
         //execKafka(kafka_executor);
-        //PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
-        //initPostgresql(postgres_executor);
-        //joinKafkaPsql(kafka_executor, postgres_executor);
+        PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
+        initPostgresql(postgres_executor);
+        joinKafkaPsql(kafka_executor, postgres_executor);
+
 
         /*
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");

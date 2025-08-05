@@ -1,5 +1,6 @@
 package org.example.sql;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,14 +29,17 @@ public class Variable {
             throw new IllegalArgumentException("Variable name must be qualified (e.g., alias.column): " + name);
         }
         name = name.trim();
-        List<String> split = List.of(name.split("\\."));
+        List<String> split = Arrays.asList(name.split("\\."));
         if (split.size() >= 2) {
 
-            this.prefix = split.get(0);
+            StringBuilder prefixBuilder = new StringBuilder();
+            prefixBuilder.append(split.getFirst());
             for (int i = 1; i < split.size()-1; i++) {
-                this.prefix = this.prefix + "." + split.get(i);
+                prefixBuilder.append(".");
+                prefixBuilder.append(split.get(i));
             }
-            this.name = split.get(split.size() - 1);
+            this.prefix = prefixBuilder.toString();
+            this.name = split.getLast();
         } else {
             this.name = name;
         }
@@ -76,6 +80,9 @@ public class Variable {
     }
     public String getType() {
         return type;
+    }
+    public boolean isLiteral() {
+        return isLiteral;
     }
     @Override
     public String toString() {

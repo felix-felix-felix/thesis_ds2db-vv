@@ -93,6 +93,10 @@ enrich_kafka:
 	docker exec -it kafka kafka-topics --bootstrap-server kafka:29092 --list
 	make join_ksql
 
+.PHONY: kafka_topics_list 
+kafka_topics_list: 
+	docker exec -it kafka  ../../bin/kafka-topics --bootstrap-server localhost:29092 --list
+
 .PHONY: psql_side_join 
 psql_side_join:
 	 make psql script=postgresql/scripts/setup-kafka.sql

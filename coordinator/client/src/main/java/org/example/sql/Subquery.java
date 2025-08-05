@@ -10,11 +10,16 @@ import java.util.stream.Collectors;
 public class Subquery implements Sql {
     private Table source = null;
     private List<Variable> variables = new ArrayList<>();
+    private Integer limit ;
     private Conditions conditions = null;
     public Subquery(Table source, List<Variable> variables, Conditions conditions) {
         this.source = source;
         this.variables = variables;
         this.conditions = conditions;
+    }
+    public Subquery(Table source, List<Variable> variables, Conditions conditions, int limit) {
+        this(source, variables, conditions);
+        this.limit = limit;
     }
     @Override
     public List<Variable> getSelect() {
@@ -23,8 +28,8 @@ public class Subquery implements Sql {
 
 
     @Override
-    public List<String> getSelectNames() {
-        return variables.stream().map(Variable::getName).collect(Collectors.toList());
+    public List<String> getSelectNames(boolean withPrefix) {
+        return variables.stream().map(withPrefix ? Variable::getName : Variable::getNameWithoutPrefix).collect(Collectors.toList());
     }
 
     @Override
@@ -52,6 +57,9 @@ public class Subquery implements Sql {
     public Conditions getWhere() {
         return conditions;
     }
+    public int getLimit() {
+        return limit;
+    }
 
     @Override
     public String toString() {
@@ -64,6 +72,7 @@ public class Subquery implements Sql {
         if (conditions != null) {
             sb.append("WHERE ").append(conditions).append("\n");
         }
+        if (limit != null) sb.append("LIMIT ").append(limit).append("\n");
         return sb.toString();
     }
 }

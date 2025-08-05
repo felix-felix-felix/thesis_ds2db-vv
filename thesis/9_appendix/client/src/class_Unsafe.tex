@@ -1,0 +1,839 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{Unsafe}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{Unsafe}}\\[0.5ex]
+{\normalsize \texttt{jdk.internal.misc}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{writeback0} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{writebackPreSync0} & void &  \\
+\hline
+\hyperlink{fctlink}{writebackPostSync0} & void &  \\
+\hline
+\hyperlink{fctlink}{allocateInstance} & java.lang.Object & Class arg0 \\
+\hline
+\hyperlink{fctlink}{allocateUninitializedArray0} & java.lang.Object & Class arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{copyMemory0} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4 \\
+\hline
+\hyperlink{fctlink}{setMemory0} & void & Object arg0, long arg1, long arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{loadFence} & void &  \\
+\hline
+\hyperlink{fctlink}{storeFence} & void &  \\
+\hline
+\hyperlink{fctlink}{storeStoreFence} & void &  \\
+\hline
+\hyperlink{fctlink}{fullFence} & void &  \\
+\hline
+\hyperlink{fctlink}{getReference} & java.lang.Object & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putReference} & void & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getBoolean} & boolean & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putBoolean} & void & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getByte} & byte & long arg0 \\
+\hline
+\hyperlink{fctlink}{getByte} & byte & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putByte} & void & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{putByte} & void & long arg0, byte arg1 \\
+\hline
+\hyperlink{fctlink}{getShort} & short & long arg0 \\
+\hline
+\hyperlink{fctlink}{getShort} & short & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putShort} & void & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{putShort} & void & long arg0, short arg1 \\
+\hline
+\hyperlink{fctlink}{getChar} & char & long arg0 \\
+\hline
+\hyperlink{fctlink}{getChar} & char & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putChar} & void & long arg0, char arg1 \\
+\hline
+\hyperlink{fctlink}{putChar} & void & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getInt} & int & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getInt} & int & long arg0 \\
+\hline
+\hyperlink{fctlink}{putInt} & void & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{putInt} & void & long arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getLong} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getLong} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{putLong} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{putLong} & void & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getFloat} & float & long arg0 \\
+\hline
+\hyperlink{fctlink}{getFloat} & float & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putFloat} & void & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{putFloat} & void & long arg0, float arg1 \\
+\hline
+\hyperlink{fctlink}{getDouble} & double & long arg0 \\
+\hline
+\hyperlink{fctlink}{getDouble} & double & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putDouble} & void & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{putDouble} & void & long arg0, double arg1 \\
+\hline
+\hyperlink{fctlink}{getReferenceVolatile} & java.lang.Object & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putReferenceVolatile} & void & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getBooleanVolatile} & boolean & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putBooleanVolatile} & void & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getByteVolatile} & byte & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putByteVolatile} & void & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getShortVolatile} & short & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putShortVolatile} & void & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getCharVolatile} & char & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putCharVolatile} & void & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getIntVolatile} & int & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putIntVolatile} & void & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getLongVolatile} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putLongVolatile} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getFloatVolatile} & float & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putFloatVolatile} & void & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getDoubleVolatile} & double & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putDoubleVolatile} & void & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getReferenceOpaque} & java.lang.Object & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putReferenceOpaque} & void & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getBooleanOpaque} & boolean & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putBooleanOpaque} & void & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getByteOpaque} & byte & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putByteOpaque} & void & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getShortOpaque} & short & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putShortOpaque} & void & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getCharOpaque} & char & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putCharOpaque} & void & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getIntOpaque} & int & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putIntOpaque} & void & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getLongOpaque} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putLongOpaque} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getFloatOpaque} & float & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putFloatOpaque} & void & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getDoubleOpaque} & double & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putDoubleOpaque} & void & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getReferenceAcquire} & java.lang.Object & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putReferenceRelease} & void & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getBooleanAcquire} & boolean & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putBooleanRelease} & void & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getByteAcquire} & byte & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putByteRelease} & void & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getShortAcquire} & short & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putShortRelease} & void & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getCharAcquire} & char & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putCharRelease} & void & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getIntAcquire} & int & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putIntRelease} & void & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getLongAcquire} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putLongRelease} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getFloatAcquire} & float & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putFloatRelease} & void & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getDoubleAcquire} & double & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putDoubleRelease} & void & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getShortUnaligned} & short & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getShortUnaligned} & short & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putShortUnaligned} & void & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{putShortUnaligned} & void & Object arg0, long arg1, short arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{getCharUnaligned} & char & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getCharUnaligned} & char & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{putCharUnaligned} & void & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{putCharUnaligned} & void & Object arg0, long arg1, char arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{getIntUnaligned} & int & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getIntUnaligned} & int & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{putIntUnaligned} & void & Object arg0, long arg1, int arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{putIntUnaligned} & void & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getLongUnaligned} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getLongUnaligned} & long & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{putLongUnaligned} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{putLongUnaligned} & void & Object arg0, long arg1, long arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetReference} & boolean & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeReference} & java.lang.Object & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeReferenceAcquire} & java.lang.Object & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeReferenceRelease} & java.lang.Object & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetLong} & boolean & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeLong} & long & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeLongAcquire} & long & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeLongRelease} & long & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetInt} & boolean & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeInt} & int & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeIntAcquire} & int & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeIntRelease} & int & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetByte} & boolean & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeByte} & byte & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeByteAcquire} & byte & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeByteRelease} & byte & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetShort} & boolean & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeShort} & short & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeShortAcquire} & short & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeShortRelease} & short & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetReferencePlain} & boolean & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetReferenceAcquire} & boolean & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetReferenceRelease} & boolean & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetReference} & boolean & Object arg0, long arg1, Object arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetLongPlain} & boolean & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetLongAcquire} & boolean & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetLongRelease} & boolean & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetLong} & boolean & Object arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetIntPlain} & boolean & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetIntAcquire} & boolean & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetIntRelease} & boolean & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetInt} & boolean & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetBytePlain} & boolean & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetByteAcquire} & boolean & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetByteRelease} & boolean & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetByte} & boolean & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetShortPlain} & boolean & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetShortAcquire} & boolean & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetShortRelease} & boolean & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetShort} & boolean & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{getAndAddInt} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddLong} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddByte} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddShort} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetInt} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetLong} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetByte} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetShort} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetReference} & java.lang.Object & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{park} & void & boolean arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{unpark} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{throwException} & void & Throwable arg0 \\
+\hline
+\hyperlink{fctlink}{checkOffset} & void & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getUnsafe} & jdk.internal.misc.Unsafe &  \\
+\hline
+\hyperlink{fctlink}{registerNatives} & void &  \\
+\hline
+\hyperlink{fctlink}{defineClass} & java.lang.Class<?> & String arg0, byte[] arg1, int arg2, int arg3, ClassLoader arg4, ProtectionDomain arg5 \\
+\hline
+\hyperlink{fctlink}{objectFieldOffset} & long & Field arg0 \\
+\hline
+\hyperlink{fctlink}{objectFieldOffset} & long & Class arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{defineClass0} & java.lang.Class<?> & String arg0, byte[] arg1, int arg2, int arg3, ClassLoader arg4, ProtectionDomain arg5 \\
+\hline
+\hyperlink{fctlink}{ensureClassInitialized} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getAndSetBoolean} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{compareAndSetBoolean} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{staticFieldOffset} & long & Field arg0 \\
+\hline
+\hyperlink{fctlink}{staticFieldBase} & java.lang.Object & Field arg0 \\
+\hline
+\hyperlink{fctlink}{shouldBeInitialized} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{loadLoadFence} & void &  \\
+\hline
+\hyperlink{fctlink}{toUnsignedLong} & long & byte arg0 \\
+\hline
+\hyperlink{fctlink}{toUnsignedLong} & long & short arg0 \\
+\hline
+\hyperlink{fctlink}{toUnsignedLong} & long & int arg0 \\
+\hline
+\hyperlink{fctlink}{getAddress} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{getAddress} & long & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putAddress} & void & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{putAddress} & void & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{is32BitClean} & boolean & long arg0 \\
+\hline
+\hyperlink{fctlink}{invalidInput} & java.lang.RuntimeException &  \\
+\hline
+\hyperlink{fctlink}{checkNativeAddress} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{checkPointer} & void & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{checkPrimitiveArray} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{alignToHeapWordSize} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{allocateMemoryChecks} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{allocateMemory0} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{checkSize} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{reallocateMemoryChecks} & void & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{freeMemory} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{reallocateMemory0} & long & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{setMemoryChecks} & void & Object arg0, long arg1, long arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{setMemory} & void & Object arg0, long arg1, long arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{setMemory} & void & long arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{checkPrimitivePointer} & void & Object arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{copyMemoryChecks} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4 \\
+\hline
+\hyperlink{fctlink}{copyMemory} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4 \\
+\hline
+\hyperlink{fctlink}{copyMemory} & void & long arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{copySwapMemoryChecks} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4, long arg5 \\
+\hline
+\hyperlink{fctlink}{copySwapMemory0} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4, long arg5 \\
+\hline
+\hyperlink{fctlink}{copySwapMemory} & void & long arg0, long arg1, long arg2, long arg3 \\
+\hline
+\hyperlink{fctlink}{copySwapMemory} & void & Object arg0, long arg1, Object arg2, long arg3, long arg4, long arg5 \\
+\hline
+\hyperlink{fctlink}{freeMemoryChecks} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{freeMemory0} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{checkWritebackEnabled} & void &  \\
+\hline
+\hyperlink{fctlink}{checkWritebackMemory} & void & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{dataCacheLineAlignDown} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{dataCacheLineFlushSize} & int &  \\
+\hline
+\hyperlink{fctlink}{isWritebackEnabled} & boolean &  \\
+\hline
+\hyperlink{fctlink}{objectFieldOffset0} & long & Field arg0 \\
+\hline
+\hyperlink{fctlink}{objectFieldOffset1} & long & Class arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{staticFieldOffset0} & long & Field arg0 \\
+\hline
+\hyperlink{fctlink}{staticFieldBase0} & java.lang.Object & Field arg0 \\
+\hline
+\hyperlink{fctlink}{shouldBeInitialized0} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{ensureClassInitialized0} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{arrayBaseOffset0} & int & Class arg0 \\
+\hline
+\hyperlink{fctlink}{arrayIndexScale0} & int & Class arg0 \\
+\hline
+\hyperlink{fctlink}{c2s} & short & char arg0 \\
+\hline
+\hyperlink{fctlink}{s2c} & char & short arg0 \\
+\hline
+\hyperlink{fctlink}{bool2byte} & byte & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{byte2bool} & boolean & byte arg0 \\
+\hline
+\hyperlink{fctlink}{getLoadAverage0} & int & double[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getAndAddShortRelease} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddShortAcquire} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetByteRelease} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetByteAcquire} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetShortRelease} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetShortAcquire} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetIntRelease} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetIntAcquire} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetLongRelease} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetLongAcquire} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrByte} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrByteRelease} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrByteAcquire} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndByte} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndByteRelease} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndByteAcquire} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorByte} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorByteRelease} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorByteAcquire} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrShort} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrShortRelease} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrShortAcquire} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndShort} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndShortRelease} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndShortAcquire} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorShort} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorShortRelease} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorShortAcquire} & short & Object arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{makeLong} & long & short arg0, short arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{makeLong} & long & byte arg0, byte arg1, byte arg2, byte arg3, byte arg4, byte arg5, byte arg6, byte arg7 \\
+\hline
+\hyperlink{fctlink}{makeLong} & long & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{convEndian} & short & boolean arg0, short arg1 \\
+\hline
+\hyperlink{fctlink}{convEndian} & char & boolean arg0, char arg1 \\
+\hline
+\hyperlink{fctlink}{convEndian} & int & boolean arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{convEndian} & long & boolean arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{makeInt} & int & short arg0, short arg1 \\
+\hline
+\hyperlink{fctlink}{makeInt} & int & byte arg0, byte arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{makeShort} & short & byte arg0, byte arg1 \\
+\hline
+\hyperlink{fctlink}{putLongParts} & void & Object arg0, long arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{putLongParts} & void & Object arg0, long arg1, byte arg2, byte arg3, byte arg4, byte arg5, byte arg6, byte arg7, byte arg8, byte arg9 \\
+\hline
+\hyperlink{fctlink}{putLongParts} & void & Object arg0, long arg1, short arg2, short arg3, short arg4, short arg5 \\
+\hline
+\hyperlink{fctlink}{putIntParts} & void & Object arg0, long arg1, byte arg2, byte arg3, byte arg4, byte arg5 \\
+\hline
+\hyperlink{fctlink}{putIntParts} & void & Object arg0, long arg1, short arg2, short arg3 \\
+\hline
+\hyperlink{fctlink}{putShortParts} & void & Object arg0, long arg1, byte arg2, byte arg3 \\
+\hline
+\hyperlink{fctlink}{pickPos} & int & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{toUnsignedInt} & int & byte arg0 \\
+\hline
+\hyperlink{fctlink}{toUnsignedInt} & int & short arg0 \\
+\hline
+\hyperlink{fctlink}{pick} & int & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{pick} & short & short arg0, short arg1 \\
+\hline
+\hyperlink{fctlink}{pick} & byte & byte arg0, byte arg1 \\
+\hline
+\hyperlink{fctlink}{arrayBaseOffset} & int & Class arg0 \\
+\hline
+\hyperlink{fctlink}{arrayIndexScale} & int & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getUncompressedObject} & java.lang.Object & long arg0 \\
+\hline
+\hyperlink{fctlink}{allocateMemory} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{reallocateMemory} & long & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{writebackMemory} & void & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{addressSize} & int &  \\
+\hline
+\hyperlink{fctlink}{pageSize} & int &  \\
+\hline
+\hyperlink{fctlink}{allocateUninitializedArray} & java.lang.Object & Class arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{compareAndSetChar} & boolean & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeChar} & char & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeCharAcquire} & char & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeCharRelease} & char & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetChar} & boolean & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetCharAcquire} & boolean & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetCharRelease} & boolean & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetCharPlain} & boolean & Object arg0, long arg1, char arg2, char arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeBoolean} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetBoolean} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetBooleanPlain} & boolean & Object arg0, long arg1, boolean arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetFloat} & boolean & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeFloat} & float & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeFloatAcquire} & float & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeFloatRelease} & float & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetFloatPlain} & boolean & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetFloatAcquire} & boolean & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetFloatRelease} & boolean & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetFloat} & boolean & Object arg0, long arg1, float arg2, float arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndSetDouble} & boolean & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeDouble} & double & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeDoubleAcquire} & double & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeDoubleRelease} & double & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetDoublePlain} & boolean & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetDoubleAcquire} & boolean & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetDoubleRelease} & boolean & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{weakCompareAndSetDouble} & boolean & Object arg0, long arg1, double arg2, double arg3 \\
+\hline
+\hyperlink{fctlink}{getLoadAverage} & int & double[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getAndAddIntRelease} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddIntAcquire} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddLongRelease} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddLongAcquire} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddByteRelease} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddByteAcquire} & byte & Object arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddChar} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddCharRelease} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddCharAcquire} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddFloat} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddFloatRelease} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddFloatAcquire} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddDouble} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddDoubleRelease} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddDoubleAcquire} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetReferenceRelease} & java.lang.Object & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetReferenceAcquire} & java.lang.Object & Object arg0, long arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetChar} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetCharRelease} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetCharAcquire} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetFloat} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetFloatRelease} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetFloatAcquire} & float & Object arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetDouble} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetDoubleRelease} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndSetDoubleAcquire} & double & Object arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrBoolean} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndBoolean} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorBoolean} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorBooleanRelease} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorBooleanAcquire} & boolean & Object arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrChar} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrCharRelease} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrCharAcquire} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndChar} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndCharRelease} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndCharAcquire} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorChar} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorCharRelease} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorCharAcquire} & char & Object arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrInt} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrIntRelease} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrIntAcquire} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndInt} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndIntRelease} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndIntAcquire} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorInt} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorIntRelease} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorIntAcquire} & int & Object arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrLong} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrLongRelease} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrLongAcquire} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndLong} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndLongRelease} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseAndLongAcquire} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorLong} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorLongRelease} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseXorLongAcquire} & long & Object arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{throwIllegalAccessError} & void &  \\
+\hline
+\hyperlink{fctlink}{throwNoSuchMethodError} & void &  \\
+\hline
+\hyperlink{fctlink}{isBigEndian} & boolean &  \\
+\hline
+\hyperlink{fctlink}{unalignedAccess} & boolean &  \\
+\hline
+\hyperlink{fctlink}{invokeCleaner} & void & ByteBuffer arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{char} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\hyperlink{class}{byte} & & \\
+\hline
+\hyperlink{class}{Field} & & \\
+\hline
+\hyperlink{class}{ProtectionDomain} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

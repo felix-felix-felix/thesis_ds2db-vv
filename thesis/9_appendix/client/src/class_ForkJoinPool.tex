@@ -1,0 +1,251 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ForkJoinPool}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ForkJoinPool}}\\[0.5ex]
+{\normalsize \texttt{java.util.concurrent}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{invoke} & T & ForkJoinTask arg0 \\
+\hline
+\hyperlink{fctlink}{shutdown} & void &  \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{checkPermission} & void &  \\
+\hline
+\hyperlink{fctlink}{getFactory} & java.util.concurrent.ForkJoinPool\textbackslash{}$ForkJoinWorkerThreadFactory &  \\
+\hline
+\hyperlink{fctlink}{execute} & void & ForkJoinTask arg0 \\
+\hline
+\hyperlink{fctlink}{execute} & void & Runnable arg0 \\
+\hline
+\hyperlink{fctlink}{isTerminated} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getUncaughtExceptionHandler} & java.lang.Thread\textbackslash{}$UncaughtExceptionHandler &  \\
+\hline
+\hyperlink{fctlink}{lazySubmit} & java.util.concurrent.ForkJoinTask<T> & ForkJoinTask arg0 \\
+\hline
+\hyperlink{fctlink}{externalSubmit} & java.util.concurrent.ForkJoinTask<T> & ForkJoinTask arg0 \\
+\hline
+\hyperlink{fctlink}{getQueuedTaskCount} & long &  \\
+\hline
+\hyperlink{fctlink}{close} & void &  \\
+\hline
+\hyperlink{fctlink}{getCommonPoolParallelism} & int &  \\
+\hline
+\hyperlink{fctlink}{isShutdown} & boolean &  \\
+\hline
+\hyperlink{fctlink}{managedBlock} & void & ManagedBlocker arg0 \\
+\hline
+\hyperlink{fctlink}{newTaskFor} & java.util.concurrent.RunnableFuture<T> & Callable arg0 \\
+\hline
+\hyperlink{fctlink}{newTaskFor} & java.util.concurrent.RunnableFuture<T> & Runnable arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{submit} & java.util.concurrent.Future & Runnable arg0 \\
+\hline
+\hyperlink{fctlink}{submit} & java.util.concurrent.ForkJoinTask<T> & ForkJoinTask arg0 \\
+\hline
+\hyperlink{fctlink}{submit} & java.util.concurrent.ForkJoinTask<T> & Runnable arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{submit} & java.util.concurrent.ForkJoinTask<T> & Callable arg0 \\
+\hline
+\hyperlink{fctlink}{invokeAny} & T & Collection arg0 \\
+\hline
+\hyperlink{fctlink}{invokeAny} & T & Collection arg0, long arg1, TimeUnit arg2 \\
+\hline
+\hyperlink{fctlink}{invokeAll} & java.util.List<java.util.concurrent.Future<T>> & Collection arg0, long arg1, TimeUnit arg2 \\
+\hline
+\hyperlink{fctlink}{invokeAll} & java.util.List<java.util.concurrent.Future<T>> & Collection arg0 \\
+\hline
+\hyperlink{fctlink}{invokeAll} & java.util.List<java.util.concurrent.Future<T>> & Collection arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{awaitTermination} & boolean & long arg0, TimeUnit arg1 \\
+\hline
+\hyperlink{fctlink}{shutdownNow} & java.util.List<java.lang.Runnable> &  \\
+\hline
+\hyperlink{fctlink}{commonQueue} & java.util.concurrent.ForkJoinPool\textbackslash{}$WorkQueue &  \\
+\hline
+\hyperlink{fctlink}{helpComplete} & int & ForkJoinTask arg0, WorkQueue arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{poolIsStopping} & boolean & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{uncompensate} & void &  \\
+\hline
+\hyperlink{fctlink}{externalQueue} & java.util.concurrent.ForkJoinPool\textbackslash{}$WorkQueue & ForkJoinPool arg0 \\
+\hline
+\hyperlink{fctlink}{helpJoin} & int & ForkJoinTask arg0, WorkQueue arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{externalSubmissionQueue} & java.util.concurrent.ForkJoinPool\textbackslash{}$WorkQueue &  \\
+\hline
+\hyperlink{fctlink}{helpQuiescePool} & int & ForkJoinPool arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{getSurplusQueuedTaskCount} & int &  \\
+\hline
+\hyperlink{fctlink}{nextTaskFor} & java.util.concurrent.ForkJoinTask<?> & WorkQueue arg0 \\
+\hline
+\hyperlink{fctlink}{pollSubmission} & java.util.concurrent.ForkJoinTask<?> &  \\
+\hline
+\hyperlink{fctlink}{helpQuiesce} & int & WorkQueue arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{casRunState} & boolean & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{spinLockRunState} & long &  \\
+\hline
+\hyperlink{fctlink}{deregisterWorker} & void & ForkJoinWorkerThread arg0, Throwable arg1 \\
+\hline
+\hyperlink{fctlink}{incrementThreadIds} & long &  \\
+\hline
+\hyperlink{fctlink}{lockRunState} & long &  \\
+\hline
+\hyperlink{fctlink}{unlockRunState} & void &  \\
+\hline
+\hyperlink{fctlink}{releaseAll} & long &  \\
+\hline
+\hyperlink{fctlink}{compareAndExchangeCtl} & long & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{tryTerminate} & long & boolean arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{signalWork} & void &  \\
+\hline
+\hyperlink{fctlink}{createWorker} & boolean &  \\
+\hline
+\hyperlink{fctlink}{compareAndSetCtl} & boolean & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{slotOffset} & long & int arg0 \\
+\hline
+\hyperlink{fctlink}{deactivate} & int & WorkQueue arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{quiescent} & int &  \\
+\hline
+\hyperlink{fctlink}{awaitWork} & int & WorkQueue arg0, int arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{tryTrim} & int & WorkQueue arg0, int arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{getAndAddCtl} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{tryCompensate} & int & long arg0 \\
+\hline
+\hyperlink{fctlink}{pollScan} & java.util.concurrent.ForkJoinTask<?> & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{externalHelpQuiesce} & int & long arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{submissionQueue} & java.util.concurrent.ForkJoinPool\textbackslash{}$WorkQueue & int arg0 \\
+\hline
+\hyperlink{fctlink}{helpAsyncBlocker} & void & Executor arg0, ManagedBlocker arg1 \\
+\hline
+\hyperlink{fctlink}{getAndBitwiseOrRunState} & long & long arg0 \\
+\hline
+\hyperlink{fctlink}{interruptAll} & void &  \\
+\hline
+\hyperlink{fctlink}{cmpExTerminationSignal} & java.util.concurrent.CountDownLatch & CountDownLatch arg0 \\
+\hline
+\hyperlink{fctlink}{getAndAddPoolIds} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{poolSubmit} & void & boolean arg0, ForkJoinTask arg1 \\
+\hline
+\hyperlink{fctlink}{getAndSetParallelism} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{getParallelismOpaque} & int &  \\
+\hline
+\hyperlink{fctlink}{getParallelism} & int &  \\
+\hline
+\hyperlink{fctlink}{terminationSignal} & java.util.concurrent.CountDownLatch &  \\
+\hline
+\hyperlink{fctlink}{compensatedBlock} & void & ManagedBlocker arg0 \\
+\hline
+\hyperlink{fctlink}{unmanagedBlock} & void & ManagedBlocker arg0 \\
+\hline
+\hyperlink{fctlink}{nextWorkerThreadName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{registerWorker} & void & WorkQueue arg0 \\
+\hline
+\hyperlink{fctlink}{runWorker} & void & WorkQueue arg0 \\
+\hline
+\hyperlink{fctlink}{commonPool} & java.util.concurrent.ForkJoinPool &  \\
+\hline
+\hyperlink{fctlink}{setParallelism} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{invokeAllUninterruptibly} & java.util.List<java.util.concurrent.Future<T>> & Collection arg0 \\
+\hline
+\hyperlink{fctlink}{getPoolSize} & int &  \\
+\hline
+\hyperlink{fctlink}{getAsyncMode} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getRunningThreadCount} & int &  \\
+\hline
+\hyperlink{fctlink}{getActiveThreadCount} & int &  \\
+\hline
+\hyperlink{fctlink}{isQuiescent} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getStealCount} & long &  \\
+\hline
+\hyperlink{fctlink}{getQueuedSubmissionCount} & int &  \\
+\hline
+\hyperlink{fctlink}{hasQueuedSubmissions} & boolean &  \\
+\hline
+\hyperlink{fctlink}{drainTasksTo} & int & Collection arg0 \\
+\hline
+\hyperlink{fctlink}{isTerminating} & boolean &  \\
+\hline
+\hyperlink{fctlink}{awaitQuiescence} & boolean & long arg0, TimeUnit arg1 \\
+\hline
+\hyperlink{fctlink}{beginCompensatedBlock} & long &  \\
+\hline
+\hyperlink{fctlink}{endCompensatedBlock} & void & long arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{SharedThreadContainer} & & \\
+\hline
+\hyperlink{class}{Executor} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{Callable} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{ForkJoinWorkerThreadFactory} & & \\
+\hline
+\hyperlink{class}{RuntimePermission} & & \\
+\hline
+\hyperlink{class}{WorkQueue[]} & & \\
+\hline
+\hyperlink{class}{CountDownLatch} & & \\
+\hline
+\hyperlink{class}{RunnableFuture} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

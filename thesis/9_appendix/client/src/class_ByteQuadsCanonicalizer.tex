@@ -1,0 +1,143 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ByteQuadsCanonicalizer}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ByteQuadsCanonicalizer}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.core.sym}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{size} & int &  \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{rehash} & void &  \\
+\hline
+\hyperlink{fctlink}{release} & void &  \\
+\hline
+\hyperlink{fctlink}{addName} & java.lang.String & String arg0, int[] arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{addName} & java.lang.String & String arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{addName} & java.lang.String & String arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{addName} & java.lang.String & String arg0, int arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{makeChild} & com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer & int arg0 \\
+\hline
+\hyperlink{fctlink}{createRoot} & com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer & int arg0 \\
+\hline
+\hyperlink{fctlink}{createRoot} & com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer &  \\
+\hline
+\hyperlink{fctlink}{makeChildOrPlaceholder} & com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer & int arg0 \\
+\hline
+\hyperlink{fctlink}{findName} & java.lang.String & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{findName} & java.lang.String & int arg0 \\
+\hline
+\hyperlink{fctlink}{findName} & java.lang.String & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{findName} & java.lang.String & int[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{hashSeed} & int &  \\
+\hline
+\hyperlink{fctlink}{isCanonicalizing} & boolean &  \\
+\hline
+\hyperlink{fctlink}{mergeChild} & void & TableInfo arg0 \\
+\hline
+\hyperlink{fctlink}{bucketCount} & int &  \\
+\hline
+\hyperlink{fctlink}{maybeDirty} & boolean &  \\
+\hline
+\hyperlink{fctlink}{calcHash} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{calcHash} & int & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{calcHash} & int & int[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{calcHash} & int & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportTooManyCollisions} & void &  \\
+\hline
+\hyperlink{fctlink}{primaryCount} & int &  \\
+\hline
+\hyperlink{fctlink}{secondaryCount} & int &  \\
+\hline
+\hyperlink{fctlink}{tertiaryCount} & int &  \\
+\hline
+\hyperlink{fctlink}{spilloverCount} & int &  \\
+\hline
+\hyperlink{fctlink}{totalCount} & int &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_calcOffset} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findSecondary} & java.lang.String & int arg0, int arg1, int[] arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findSecondary} & java.lang.String & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findSecondary} & java.lang.String & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findSecondary} & java.lang.String & int arg0, int arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifyLongName} & boolean & int[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifyLongName2} & boolean & int[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifySharing} & void &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findOffsetForAdd} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_resizeAndFindOffsetForAdd} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{multiplyByFourFifths} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_checkNeedForRehash} & boolean &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_appendLongName} & int & int[] arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{nukeSymbols} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_spilloverStart} & int &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_calcTertiaryShift} & int & int arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{TableInfo} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{InternCache} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

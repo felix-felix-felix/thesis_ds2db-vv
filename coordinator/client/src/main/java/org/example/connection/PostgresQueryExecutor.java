@@ -1,6 +1,7 @@
 package org.example.connection;
 
 import org.example.util.Logger;
+import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
 import java.sql.*;
@@ -79,7 +80,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
     }
 
     @Override
-    public List<String> getDatatypes(String table, List<String> variables) {
+    public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         if (variables == null || variables.isEmpty()) return List.of();
 
         String placeholders = variables.stream()
@@ -93,7 +94,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
         AND column_name IN (%s)
         """.formatted(placeholders);
 
-        List<String> datatypes = new ArrayList<>();
+        List<Pair<String, String>> datatypes = new ArrayList<>();
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, table);
             for (int i = 0; i < variables.size(); i++) {
@@ -103,7 +104,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
                 while (rs.next()) {
                     String column = rs.getString("column_name");
                     String type = rs.getString("data_type");
-                    datatypes.add(column + ":" + type);
+                    datatypes.add(new Pair<>(column, type));
                 }
             }
         } catch (SQLException e) {
@@ -118,18 +119,19 @@ public class PostgresQueryExecutor implements QueryExecutor {
     public ResultSet query(String sql, boolean print) throws SQLException {
         Statement stmt = connection.createStatement();
         ResultSet rs = null;
-        if (sql.startsWith("SELECT")) {
+        sql = sql.trim();
+        if (sql.toUpperCase().startsWith("SELECT")) {
             rs = stmt.executeQuery(sql);
-        if (print) {
-            ResultSetMetaData meta = rs.getMetaData();
-            int columnCount = meta.getColumnCount();
-            while (rs.next()) {
-                for (int i = 1; i <= columnCount; i++) {
-                    System.out.print(meta.getColumnLabel(i) + ": " + rs.getString(i) + "\t");
+            if (print) {
+                ResultSetMetaData meta = rs.getMetaData();
+                int columnCount = meta.getColumnCount();
+                while (rs.next()) {
+                    for (int i = 1; i <= columnCount; i++) {
+                        System.out.print(meta.getColumnLabel(i) + ": " + rs.getString(i) + "\t");
+                    }
+                    System.out.println();
                 }
-                System.out.println();
             }
-        }
         } else {
             executeUpdate(sql);
         }

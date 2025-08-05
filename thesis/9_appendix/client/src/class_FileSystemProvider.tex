@@ -1,0 +1,133 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{FileSystemProvider}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{FileSystemProvider}}\\[0.5ex]
+{\normalsize \texttt{java.nio.file.spi}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{isHidden} & boolean & Path arg0 \\
+\hline
+\hyperlink{fctlink}{copy} & void & Path arg0, Path arg1, CopyOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{checkPermission} & java.lang.Void &  \\
+\hline
+\hyperlink{fctlink}{delete} & void & Path arg0 \\
+\hline
+\hyperlink{fctlink}{checkAccess} & void & Path arg0, AccessMode[] arg1 \\
+\hline
+\hyperlink{fctlink}{getScheme} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getPath} & java.nio.file.Path & URI arg0 \\
+\hline
+\hyperlink{fctlink}{exists} & boolean & Path arg0, LinkOption[] arg1 \\
+\hline
+\hyperlink{fctlink}{createDirectory} & void & Path arg0, FileAttribute[] arg1 \\
+\hline
+\hyperlink{fctlink}{getFileSystem} & java.nio.file.FileSystem & URI arg0 \\
+\hline
+\hyperlink{fctlink}{installedProviders} & java.util.List<java.nio.file.spi.FileSystemProvider> &  \\
+\hline
+\hyperlink{fctlink}{newFileSystem} & java.nio.file.FileSystem & URI arg0, Map arg1 \\
+\hline
+\hyperlink{fctlink}{newFileSystem} & java.nio.file.FileSystem & Path arg0, Map arg1 \\
+\hline
+\hyperlink{fctlink}{newInputStream} & java.io.InputStream & Path arg0, OpenOption[] arg1 \\
+\hline
+\hyperlink{fctlink}{newOutputStream} & java.io.OutputStream & Path arg0, OpenOption[] arg1 \\
+\hline
+\hyperlink{fctlink}{newByteChannel} & java.nio.channels.SeekableByteChannel & Path arg0, Set arg1, FileAttribute[] arg2 \\
+\hline
+\hyperlink{fctlink}{newDirectoryStream} & java.nio.file.DirectoryStream<java.nio.file.Path> & Path arg0, Filter arg1 \\
+\hline
+\hyperlink{fctlink}{createSymbolicLink} & void & Path arg0, Path arg1, FileAttribute[] arg2 \\
+\hline
+\hyperlink{fctlink}{createLink} & void & Path arg0, Path arg1 \\
+\hline
+\hyperlink{fctlink}{deleteIfExists} & boolean & Path arg0 \\
+\hline
+\hyperlink{fctlink}{move} & void & Path arg0, Path arg1, CopyOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{readSymbolicLink} & java.nio.file.Path & Path arg0 \\
+\hline
+\hyperlink{fctlink}{getFileStore} & java.nio.file.FileStore & Path arg0 \\
+\hline
+\hyperlink{fctlink}{isSameFile} & boolean & Path arg0, Path arg1 \\
+\hline
+\hyperlink{fctlink}{getFileAttributeView} & V & Path arg0, Class arg1, LinkOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{readAttributes} & A & Path arg0, Class arg1, LinkOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{readAttributes} & java.util.Map<java.lang.String, java.lang.Object> & Path arg0, String arg1, LinkOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{setAttribute} & void & Path arg0, String arg1, Object arg2, LinkOption[] arg3 \\
+\hline
+\hyperlink{fctlink}{readAttributesIfExists} & A & Path arg0, Class arg1, LinkOption[] arg2 \\
+\hline
+\hyperlink{fctlink}{followLinks} & boolean & LinkOption[] arg0 \\
+\hline
+\hyperlink{fctlink}{loadInstalledProviders} & java.util.List<java.nio.file.spi.FileSystemProvider> &  \\
+\hline
+\hyperlink{fctlink}{newFileChannel} & java.nio.channels.FileChannel & Path arg0, Set arg1, FileAttribute[] arg2 \\
+\hline
+\hyperlink{fctlink}{newAsynchronousFileChannel} & java.nio.channels.AsynchronousFileChannel & Path arg0, Set arg1, ExecutorService arg2, FileAttribute[] arg3 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{BasicFileAttributes} & & \\
+\hline
+\hyperlink{class}{FileAttribute[]} & & \\
+\hline
+\hyperlink{class}{Filter} & & \\
+\hline
+\hyperlink{class}{DirectoryStream} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{AccessMode[]} & & \\
+\hline
+\hyperlink{class}{ExecutorService} & & \\
+\hline
+\hyperlink{class}{SeekableByteChannel} & & \\
+\hline
+\hyperlink{class}{FileChannel} & & \\
+\hline
+\hyperlink{class}{FileAttributeView} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{FileStore} & & \\
+\hline
+\hyperlink{class}{CopyOption[]} & & \\
+\hline
+\hyperlink{class}{AsynchronousFileChannel} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

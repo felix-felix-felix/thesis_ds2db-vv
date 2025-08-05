@@ -1,0 +1,185 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{SymbolTable}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{SymbolTable}}\\[0.5ex]
+{\normalsize \texttt{jdk.internal.org.objectweb.asm}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{get} & jdk.internal.org.objectweb.asm.SymbolTable\textbackslash{}$Entry & int arg0 \\
+\hline
+\hyperlink{fctlink}{put} & jdk.internal.org.objectweb.asm.SymbolTable\textbackslash{}$Entry & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1, String arg2, String arg3, int arg4 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1, String arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{hash} & int & int arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{add} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{getType} & jdk.internal.org.objectweb.asm.Symbol & int arg0 \\
+\hline
+\hyperlink{fctlink}{getClassName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getMajorVersion} & int &  \\
+\hline
+\hyperlink{fctlink}{addConstantUtf8} & int & String arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantUtf8} & void & int arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{addConstantInteger} & jdk.internal.org.objectweb.asm.Symbol & int arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantLong} & jdk.internal.org.objectweb.asm.Symbol & long arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantFloat} & jdk.internal.org.objectweb.asm.Symbol & float arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantDouble} & jdk.internal.org.objectweb.asm.Symbol & double arg0 \\
+\hline
+\hyperlink{fctlink}{addConstant} & jdk.internal.org.objectweb.asm.Symbol & Object arg0 \\
+\hline
+\hyperlink{fctlink}{setMajorVersionAndClassName} & int & int arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{addConstantClass} & jdk.internal.org.objectweb.asm.Symbol & String arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantModule} & jdk.internal.org.objectweb.asm.Symbol & String arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantNameAndType} & void & int arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{addConstantNameAndType} & int & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{computeBootstrapMethodsSize} & int &  \\
+\hline
+\hyperlink{fctlink}{getConstantPoolLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getConstantPoolCount} & int &  \\
+\hline
+\hyperlink{fctlink}{putConstantPool} & void & ByteVector arg0 \\
+\hline
+\hyperlink{fctlink}{putBootstrapMethods} & void & ByteVector arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantMethodType} & jdk.internal.org.objectweb.asm.Symbol & String arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantPackage} & jdk.internal.org.objectweb.asm.Symbol & String arg0 \\
+\hline
+\hyperlink{fctlink}{addConstantMethodHandle} & void & int arg0, int arg1, String arg2, String arg3, String arg4 \\
+\hline
+\hyperlink{fctlink}{addConstantMethodHandle} & jdk.internal.org.objectweb.asm.Symbol & int arg0, String arg1, String arg2, String arg3, boolean arg4 \\
+\hline
+\hyperlink{fctlink}{addConstantDynamic} & jdk.internal.org.objectweb.asm.Symbol & String arg0, String arg1, Handle arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{addConstantInvokeDynamic} & jdk.internal.org.objectweb.asm.Symbol & String arg0, String arg1, Handle arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{addConstantFieldref} & jdk.internal.org.objectweb.asm.Symbol & String arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{addConstantMethodref} & jdk.internal.org.objectweb.asm.Symbol & String arg0, String arg1, String arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{addUninitializedType} & int & String arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{addForwardUninitializedType} & int & String arg0, Label arg1 \\
+\hline
+\hyperlink{fctlink}{addType} & int & String arg0 \\
+\hline
+\hyperlink{fctlink}{addMergedType} & int & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getForwardUninitializedLabel} & jdk.internal.org.objectweb.asm.Label & int arg0 \\
+\hline
+\hyperlink{fctlink}{getSource} & jdk.internal.org.objectweb.asm.ClassReader &  \\
+\hline
+\hyperlink{fctlink}{addConstantMemberReference} & void & int arg0, int arg1, String arg2, String arg3, String arg4 \\
+\hline
+\hyperlink{fctlink}{addConstantMemberReference} & jdk.internal.org.objectweb.asm.SymbolTable\textbackslash{}$Entry & int arg0, String arg1, String arg2, String arg3 \\
+\hline
+\hyperlink{fctlink}{addConstantIntegerOrFloat} & void & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{addConstantIntegerOrFloat} & jdk.internal.org.objectweb.asm.Symbol & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{addConstantLongOrDouble} & jdk.internal.org.objectweb.asm.Symbol & int arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{addConstantLongOrDouble} & void & int arg0, int arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{addConstantDynamicOrInvokeDynamicReference} & jdk.internal.org.objectweb.asm.Symbol & int arg0, String arg1, String arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{addConstantDynamicOrInvokeDynamicReference} & void & int arg0, int arg1, String arg2, String arg3, int arg4 \\
+\hline
+\hyperlink{fctlink}{addConstantUtf8Reference} & void & int arg0, int arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{addConstantUtf8Reference} & jdk.internal.org.objectweb.asm.Symbol & int arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{copyBootstrapMethods} & void & ClassReader arg0, char[] arg1 \\
+\hline
+\hyperlink{fctlink}{addConstantString} & jdk.internal.org.objectweb.asm.Symbol & String arg0 \\
+\hline
+\hyperlink{fctlink}{addBootstrapMethod} & jdk.internal.org.objectweb.asm.Symbol & Handle arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{addBootstrapMethod} & jdk.internal.org.objectweb.asm.Symbol & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{addTypeInternal} & int & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{getOrAddLabelEntry} & jdk.internal.org.objectweb.asm.SymbolTable\textbackslash{}$LabelEntry & Label arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{Entry} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{Symbol} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{ClassWriter} & & \\
+\hline
+\hyperlink{class}{LabelEntry[]} & & \\
+\hline
+\hyperlink{class}{Entry[]} & & \\
+\hline
+\hyperlink{class}{LabelEntry} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

@@ -1,0 +1,233 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ClassLoader}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ClassLoader}}\\[0.5ex]
+{\normalsize \texttt{java.lang}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{getName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{name} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{loadClass} & java.lang.Class<?> & String arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{loadClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{loadClass} & java.lang.Class<?> & Module arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{findNative} & long & ClassLoader arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getPlatformClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{getSystemClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{checkPackageAccess} & void & Class arg0, ProtectionDomain arg1 \\
+\hline
+\hyperlink{fctlink}{getClassLoader} & java.lang.ClassLoader & Class arg0 \\
+\hline
+\hyperlink{fctlink}{checkClassLoaderPermission} & void & ClassLoader arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{definePackage} & java.lang.Package & Class arg0 \\
+\hline
+\hyperlink{fctlink}{definePackage} & java.lang.Package & String arg0, Module arg1 \\
+\hline
+\hyperlink{fctlink}{definePackage} & java.lang.Package & String arg0, String arg1, String arg2, String arg3, String arg4, String arg5, String arg6, URL arg7 \\
+\hline
+\hyperlink{fctlink}{findResource} & java.net.URL & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{findResource} & java.net.URL & String arg0 \\
+\hline
+\hyperlink{fctlink}{getSystemResourceAsStream} & java.io.InputStream & String arg0 \\
+\hline
+\hyperlink{fctlink}{getResourceAsStream} & java.io.InputStream & String arg0 \\
+\hline
+\hyperlink{fctlink}{getSystemResource} & java.net.URL & String arg0 \\
+\hline
+\hyperlink{fctlink}{getResource} & java.net.URL & String arg0 \\
+\hline
+\hyperlink{fctlink}{packages} & java.util.stream.Stream<java.lang.Package> &  \\
+\hline
+\hyperlink{fctlink}{desiredAssertionStatus} & boolean & String arg0 \\
+\hline
+\hyperlink{fctlink}{registerNatives} & void &  \\
+\hline
+\hyperlink{fctlink}{getPackage} & java.lang.Package & String arg0 \\
+\hline
+\hyperlink{fctlink}{setSigners} & void & Class arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{checkCreateClassLoader} & java.lang.Void &  \\
+\hline
+\hyperlink{fctlink}{checkCreateClassLoader} & java.lang.Void & String arg0 \\
+\hline
+\hyperlink{fctlink}{nameAndId} & java.lang.String & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{nameAndId} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getClassLoadingLock} & java.lang.Object & String arg0 \\
+\hline
+\hyperlink{fctlink}{findLoadedClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{findBootstrapClassOrNull} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{findClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{findClass} & java.lang.Class<?> & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{resolveClass} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{defineClass} & java.lang.Class<?> & String arg0, byte[] arg1, int arg2, int arg3, ProtectionDomain arg4 \\
+\hline
+\hyperlink{fctlink}{defineClass} & java.lang.Class<?> & String arg0, byte[] arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{defineClass} & java.lang.Class<?> & String arg0, ByteBuffer arg1, ProtectionDomain arg2 \\
+\hline
+\hyperlink{fctlink}{defineClass} & java.lang.Class<?> & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{checkName} & boolean & String arg0 \\
+\hline
+\hyperlink{fctlink}{getBuiltinPlatformClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{checkCerts} & void & String arg0, CodeSource arg1 \\
+\hline
+\hyperlink{fctlink}{getNamedPackage} & java.lang.NamedPackage & String arg0, Module arg1 \\
+\hline
+\hyperlink{fctlink}{preDefineClass} & java.security.ProtectionDomain & String arg0, ProtectionDomain arg1 \\
+\hline
+\hyperlink{fctlink}{defineClassSourceLocation} & java.lang.String & ProtectionDomain arg0 \\
+\hline
+\hyperlink{fctlink}{defineClass1} & java.lang.Class<?> & ClassLoader arg0, String arg1, byte[] arg2, int arg3, int arg4, ProtectionDomain arg5, String arg6 \\
+\hline
+\hyperlink{fctlink}{postDefineClass} & void & Class arg0, ProtectionDomain arg1 \\
+\hline
+\hyperlink{fctlink}{defineClass2} & java.lang.Class<?> & ClassLoader arg0, String arg1, ByteBuffer arg2, int arg3, int arg4, ProtectionDomain arg5, String arg6 \\
+\hline
+\hyperlink{fctlink}{compareCerts} & boolean & Certificate[] arg0, Certificate[] arg1 \\
+\hline
+\hyperlink{fctlink}{findBootstrapClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{findLoadedClass0} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{getResources} & java.util.Enumeration<java.net.URL> & String arg0 \\
+\hline
+\hyperlink{fctlink}{findResources} & java.util.Enumeration<java.net.URL> & String arg0 \\
+\hline
+\hyperlink{fctlink}{registerAsParallelCapable} & boolean &  \\
+\hline
+\hyperlink{fctlink}{registerAsParallelCapable} & boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getBuiltinAppClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{isAncestor} & boolean & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{needsClassLoaderPermissionCheck} & boolean & ClassLoader arg0, ClassLoader arg1 \\
+\hline
+\hyperlink{fctlink}{toPackage} & java.lang.Package & String arg0, NamedPackage arg1, Module arg2 \\
+\hline
+\hyperlink{fctlink}{getDefinedPackage} & java.lang.Package & String arg0 \\
+\hline
+\hyperlink{fctlink}{loadLibrary} & jdk.internal.loader.NativeLibrary & Class arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{loadLibrary} & jdk.internal.loader.NativeLibrary & Class arg0, File arg1 \\
+\hline
+\hyperlink{fctlink}{findLibrary} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{initializeJavaAssertionMaps} & void &  \\
+\hline
+\hyperlink{fctlink}{retrieveDirectives} & java.lang.AssertionStatusDirectives &  \\
+\hline
+\hyperlink{fctlink}{trySetObjectField} & boolean & String arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{addClass} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{defineClass0} & java.lang.Class<?> & ClassLoader arg0, Class arg1, String arg2, byte[] arg3, int arg4, int arg5, ProtectionDomain arg6, boolean arg7, int arg8, Object arg9 \\
+\hline
+\hyperlink{fctlink}{findSystemClass} & java.lang.Class<?> & String arg0 \\
+\hline
+\hyperlink{fctlink}{resources} & java.util.stream.Stream<java.net.URL> & String arg0 \\
+\hline
+\hyperlink{fctlink}{isRegisteredAsParallelCapable} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getSystemResources} & java.util.Enumeration<java.net.URL> & String arg0 \\
+\hline
+\hyperlink{fctlink}{getParent} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{getUnnamedModule} & java.lang.Module &  \\
+\hline
+\hyperlink{fctlink}{initSystemClassLoader} & java.lang.ClassLoader &  \\
+\hline
+\hyperlink{fctlink}{getDefinedPackages} & java.lang.Package[] &  \\
+\hline
+\hyperlink{fctlink}{getPackages} & java.lang.Package[] &  \\
+\hline
+\hyperlink{fctlink}{setDefaultAssertionStatus} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{setPackageAssertionStatus} & void & String arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{setClassAssertionStatus} & void & String arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{clearAssertionStatus} & void &  \\
+\hline
+\hyperlink{fctlink}{createOrGetClassLoaderValueMap} & java.util.concurrent.ConcurrentHashMap<?, ?> &  \\
+\hline
+\hyperlink{fctlink}{resetArchivedStates} & void &  \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$packages\textbackslash{}$4} & java.lang.Package & NamedPackage arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$getPackages\textbackslash{}$3} & java.lang.Package[] & int arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$getDefinedPackages\textbackslash{}$2} & java.lang.Package[] & int arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$definePackage\textbackslash{}$1} & java.lang.NamedPackage & Module arg0, String arg1, NamedPackage arg2 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$resources\textbackslash{}$0} & java.util.Spliterator & String arg0, int arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{AssertionStatusDirectives} & & \\
+\hline
+\hyperlink{class}{URL} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{File} & & \\
+\hline
+\hyperlink{class}{NamedPackage} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{NativeLibrary} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

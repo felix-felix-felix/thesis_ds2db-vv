@@ -1,0 +1,329 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{JsonGenerator}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{JsonGenerator}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.core}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{disable} & com.fasterxml.jackson.core.JsonGenerator & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{writeNull} & void &  \\
+\hline
+\hyperlink{fctlink}{writeArray} & void & long[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeArray} & void & double[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeArray} & void & int[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeArray} & void & String[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{version} & com.fasterxml.jackson.core.Version &  \\
+\hline
+\hyperlink{fctlink}{flush} & void &  \\
+\hline
+\hyperlink{fctlink}{writeObject} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & StreamWriteFeature arg0 \\
+\hline
+\hyperlink{fctlink}{close} & void &  \\
+\hline
+\hyperlink{fctlink}{enable} & com.fasterxml.jackson.core.JsonGenerator & Feature arg0 \\
+\hline
+\hyperlink{fctlink}{writeBoolean} & void & boolean arg0 \\
+\hline
+\hyperlink{fctlink}{writeString} & void & char[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeString} & void & Reader arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{writeString} & void & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{writeString} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{configure} & com.fasterxml.jackson.core.JsonGenerator & Feature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{isClosed} & boolean &  \\
+\hline
+\hyperlink{fctlink}{setSchema} & void & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{getSchema} & com.fasterxml.jackson.core.FormatSchema &  \\
+\hline
+\hyperlink{fctlink}{writeStartObject} & void & Object arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{writeStartObject} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeStartObject} & void &  \\
+\hline
+\hyperlink{fctlink}{writeFieldName} & void & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{writeFieldName} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeEndObject} & void &  \\
+\hline
+\hyperlink{fctlink}{streamWriteConstraints} & com.fasterxml.jackson.core.StreamWriteConstraints &  \\
+\hline
+\hyperlink{fctlink}{getCharacterEscapes} & com.fasterxml.jackson.core.io.CharacterEscapes &  \\
+\hline
+\hyperlink{fctlink}{setCharacterEscapes} & com.fasterxml.jackson.core.JsonGenerator & CharacterEscapes arg0 \\
+\hline
+\hyperlink{fctlink}{setRootValueSeparator} & com.fasterxml.jackson.core.JsonGenerator & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{setHighestNonEscapedChar} & com.fasterxml.jackson.core.JsonGenerator & int arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & short arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & float arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & BigDecimal arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & char[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & BigInteger arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & double arg0 \\
+\hline
+\hyperlink{fctlink}{writeNumber} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{writeTree} & void & TreeNode arg0 \\
+\hline
+\hyperlink{fctlink}{setCodec} & com.fasterxml.jackson.core.JsonGenerator & ObjectCodec arg0 \\
+\hline
+\hyperlink{fctlink}{getCodec} & com.fasterxml.jackson.core.ObjectCodec &  \\
+\hline
+\hyperlink{fctlink}{getPrettyPrinter} & com.fasterxml.jackson.core.PrettyPrinter &  \\
+\hline
+\hyperlink{fctlink}{setPrettyPrinter} & com.fasterxml.jackson.core.JsonGenerator & PrettyPrinter arg0 \\
+\hline
+\hyperlink{fctlink}{canUseSchema} & boolean & FormatSchema arg0 \\
+\hline
+\hyperlink{fctlink}{writeTypePrefix} & com.fasterxml.jackson.core.type.WritableTypeId & WritableTypeId arg0 \\
+\hline
+\hyperlink{fctlink}{writeTypeSuffix} & com.fasterxml.jackson.core.type.WritableTypeId & WritableTypeId arg0 \\
+\hline
+\hyperlink{fctlink}{copyCurrentStructure} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportUnsupportedOperation} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportUnsupportedOperation} & void &  \\
+\hline
+\hyperlink{fctlink}{currentValue} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{getCurrentValue} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{assignCurrentValue} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{setCurrentValue} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getFeatureMask} & int &  \\
+\hline
+\hyperlink{fctlink}{setFeatureMask} & com.fasterxml.jackson.core.JsonGenerator & int arg0 \\
+\hline
+\hyperlink{fctlink}{overrideStdFeatures} & com.fasterxml.jackson.core.JsonGenerator & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getFormatFeatures} & int &  \\
+\hline
+\hyperlink{fctlink}{overrideFormatFeatures} & com.fasterxml.jackson.core.JsonGenerator & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{getOutputContext} & com.fasterxml.jackson.core.JsonStreamContext &  \\
+\hline
+\hyperlink{fctlink}{getOutputTarget} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{useDefaultPrettyPrinter} & com.fasterxml.jackson.core.JsonGenerator &  \\
+\hline
+\hyperlink{fctlink}{getHighestEscapedChar} & int &  \\
+\hline
+\hyperlink{fctlink}{getOutputBuffered} & int &  \\
+\hline
+\hyperlink{fctlink}{canWriteObjectId} & boolean &  \\
+\hline
+\hyperlink{fctlink}{canWriteTypeId} & boolean &  \\
+\hline
+\hyperlink{fctlink}{canWriteBinaryNatively} & boolean &  \\
+\hline
+\hyperlink{fctlink}{canOmitFields} & boolean &  \\
+\hline
+\hyperlink{fctlink}{canWriteFormattedNumbers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getWriteCapabilities} & com.fasterxml.jackson.core.util.JacksonFeatureSet<com.fasterxml.jackson.core.StreamWriteCapability> &  \\
+\hline
+\hyperlink{fctlink}{writeStartArray} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{writeStartArray} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeStartArray} & void &  \\
+\hline
+\hyperlink{fctlink}{writeStartArray} & void & Object arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{writeEndArray} & void &  \\
+\hline
+\hyperlink{fctlink}{writeFieldId} & void & long arg0 \\
+\hline
+\hyperlink{fctlink}{writeRawUTF8String} & void & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeUTF8String} & void & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeRaw} & void & char[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeRaw} & void & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{writeRaw} & void & char arg0 \\
+\hline
+\hyperlink{fctlink}{writeRaw} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeRaw} & void & String arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeRawValue} & void & SerializableString arg0 \\
+\hline
+\hyperlink{fctlink}{writeRawValue} & void & char[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeRawValue} & void & String arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeRawValue} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeBinary} & int & InputStream arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{writeBinary} & void & byte[] arg0 \\
+\hline
+\hyperlink{fctlink}{writeBinary} & void & byte[] arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeBinary} & int & Base64Variant arg0, InputStream arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{writeBinary} & void & Base64Variant arg0, byte[] arg1, int arg2, int arg3 \\
+\hline
+\hyperlink{fctlink}{writeEmbeddedObject} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeObjectId} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeObjectRef} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeTypeId} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writePOJO} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{writeBinaryField} & void & String arg0, byte[] arg1 \\
+\hline
+\hyperlink{fctlink}{writeBooleanField} & void & String arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{writeNullField} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeStringField} & void & String arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, short arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, float arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, BigInteger arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, BigDecimal arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{writeNumberField} & void & String arg0, double arg1 \\
+\hline
+\hyperlink{fctlink}{writeArrayFieldStart} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writeObjectFieldStart} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{writePOJOField} & void & String arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeObjectField} & void & String arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{writeOmittedField} & void & String arg0 \\
+\hline
+\hyperlink{fctlink}{copyCurrentEvent} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{copyCurrentEventExact} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_copyCurrentContents} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_copyCurrentFloatValue} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_copyCurrentFloatValueExact} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_copyCurrentIntValue} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_copyCurrentStringValue} & void & JsonParser arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructWriteException} & com.fasterxml.jackson.core.exc.StreamWriteException & String arg0, Throwable arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructWriteException} & com.fasterxml.jackson.core.exc.StreamWriteException & String arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructWriteException} & com.fasterxml.jackson.core.exc.StreamWriteException & String arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_constructWriteException} & com.fasterxml.jackson.core.exc.StreamWriteException & String arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_verifyOffsets} & void & int arg0, int arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_writeSimpleObject} & void & Object arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_throwInternal} & void &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportError} & void & String arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{StreamWriteException} & & \\
+\hline
+\hyperlink{class}{PrettyPrinter} & & \\
+\hline
+\hyperlink{class}{WritableTypeId} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{CharacterEscapes} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{char} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\hyperlink{class}{FormatSchema} & & \\
+\hline
+\hyperlink{class}{Version} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

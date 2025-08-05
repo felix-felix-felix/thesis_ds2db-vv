@@ -1,0 +1,173 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{MapperConfigBase}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{MapperConfigBase}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind.cfg}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{copy} & com.fasterxml.jackson.databind.introspect.ClassIntrospector\textbackslash{}$MixInResolver &  \\
+\hline
+\hyperlink{fctlink}{with} & T & TypeResolverBuilder arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & PropertyNamingStrategy arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & HandlerInstantiator arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & Provider arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & TypeFactory arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & ContextAttributes arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & ClassIntrospector arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & TimeZone arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & Base64Variant arg0 \\
+\hline
+\hyperlink{fctlink}{with} & com.fasterxml.jackson.databind.cfg.MapperConfig & MapperFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{with} & com.fasterxml.jackson.databind.cfg.MapperConfig & MapperFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & Locale arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & DateFormat arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & CacheProvider arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & AnnotationIntrospector arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & DatatypeFeature arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{with} & T & DatatypeFeature arg0 \\
+\hline
+\hyperlink{fctlink}{with} & T & SubtypeResolver arg0 \\
+\hline
+\hyperlink{fctlink}{getAttributes} & com.fasterxml.jackson.databind.cfg.ContextAttributes &  \\
+\hline
+\hyperlink{fctlink}{withAttribute} & T & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{without} & T & MapperFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{without} & T & DatatypeFeature arg0 \\
+\hline
+\hyperlink{fctlink}{findMixInClassFor} & java.lang.Class<?> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{mixInCount} & int &  \\
+\hline
+\hyperlink{fctlink}{getSubtypeResolver} & com.fasterxml.jackson.databind.jsontype.SubtypeResolver &  \\
+\hline
+\hyperlink{fctlink}{getFullRootName} & com.fasterxml.jackson.databind.PropertyName &  \\
+\hline
+\hyperlink{fctlink}{findRootName} & com.fasterxml.jackson.databind.PropertyName & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{findRootName} & com.fasterxml.jackson.databind.PropertyName & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getActiveView} & java.lang.Class<?> &  \\
+\hline
+\hyperlink{fctlink}{getDatatypeFeatures} & com.fasterxml.jackson.databind.cfg.DatatypeFeatures &  \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyFormat} & com.fasterxml.jackson.annotation.JsonFormat\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyInclusion} & com.fasterxml.jackson.annotation.JsonInclude\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyInclusion} & com.fasterxml.jackson.annotation.JsonInclude\textbackslash{}$Value &  \\
+\hline
+\hyperlink{fctlink}{getDefaultVisibilityChecker} & com.fasterxml.jackson.databind.introspect.VisibilityChecker<?> & Class arg0, AnnotatedClass arg1 \\
+\hline
+\hyperlink{fctlink}{getDefaultVisibilityChecker} & com.fasterxml.jackson.databind.introspect.VisibilityChecker<?> &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_withBase} & T & BaseSettings arg0 \\
+\hline
+\hyperlink{fctlink}{withView} & T & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyIgnorals} & com.fasterxml.jackson.annotation.JsonIgnoreProperties\textbackslash{}$Value & Class arg0, AnnotatedClass arg1 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyIgnorals} & com.fasterxml.jackson.annotation.JsonIgnoreProperties\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyInclusions} & com.fasterxml.jackson.annotation.JsonIncludeProperties\textbackslash{}$Value & Class arg0, AnnotatedClass arg1 \\
+\hline
+\hyperlink{fctlink}{getConfigOverride} & com.fasterxml.jackson.databind.cfg.ConfigOverride & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultSetterInfo} & com.fasterxml.jackson.annotation.JsonSetter\textbackslash{}$Value &  \\
+\hline
+\hyperlink{fctlink}{withFeatures} & T & DatatypeFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{withoutFeatures} & T & DatatypeFeature[] arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_with} & T & DatatypeFeatures arg0 \\
+\hline
+\hyperlink{fctlink}{withRootName} & T & PropertyName arg0 \\
+\hline
+\hyperlink{fctlink}{withRootName} & T & String arg0 \\
+\hline
+\hyperlink{fctlink}{withAttributes} & T & Map arg0 \\
+\hline
+\hyperlink{fctlink}{withoutAttribute} & T & Object arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_withMapperFeatures} & T & long arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_datatypeFeatures} & com.fasterxml.jackson.databind.cfg.DatatypeFeatures &  \\
+\hline
+\hyperlink{fctlink}{withAppendedAnnotationIntrospector} & T & AnnotationIntrospector arg0 \\
+\hline
+\hyperlink{fctlink}{withInsertedAnnotationIntrospector} & T & AnnotationIntrospector arg0 \\
+\hline
+\hyperlink{fctlink}{getRootName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{findConfigOverride} & com.fasterxml.jackson.databind.cfg.ConfigOverride & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultInclusion} & com.fasterxml.jackson.annotation.JsonInclude\textbackslash{}$Value & Class arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{getDefaultMergeable} & java.lang.Boolean & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultMergeable} & java.lang.Boolean &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{Value} & & \\
+\hline
+\hyperlink{class}{PropertyName} & & \\
+\hline
+\hyperlink{class}{SimpleMixInResolver} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{ConfigOverrides} & & \\
+\hline
+\hyperlink{class}{RootNameLookup} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

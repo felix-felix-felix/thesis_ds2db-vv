@@ -1,0 +1,207 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{SerializerProvider}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{SerializerProvider}}\\[0.5ex]
+{\normalsize \texttt{com.fasterxml.jackson.databind}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & DatatypeFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & SerializationFeature arg0 \\
+\hline
+\hyperlink{fctlink}{isEnabled} & boolean & MapperFeature arg0 \\
+\hline
+\hyperlink{fctlink}{setAttribute} & com.fasterxml.jackson.databind.SerializerProvider & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{getAttribute} & java.lang.Object & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getTimeZone} & java.util.TimeZone &  \\
+\hline
+\hyperlink{fctlink}{getLocale} & java.util.Locale &  \\
+\hline
+\hyperlink{fctlink}{serializerInstance} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Annotated arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{includeFilterInstance} & java.lang.Object & BeanPropertyDefinition arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{includeFilterSuppressNulls} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{findObjectId} & com.fasterxml.jackson.databind.ser.impl.WritableObjectId & Object arg0, ObjectIdGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{getGenerator} & com.fasterxml.jackson.core.JsonGenerator &  \\
+\hline
+\hyperlink{fctlink}{canOverrideAccessModifiers} & boolean &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_handleResolvable} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JsonSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_findExplicitUntypedSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{findTypedValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0, boolean arg1, BeanProperty arg2 \\
+\hline
+\hyperlink{fctlink}{findTypedValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, boolean arg1, BeanProperty arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_reportIncompatibleRootType} & void & Object arg0, JavaType arg1 \\
+\hline
+\hyperlink{fctlink}{findValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{findValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultNullValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> &  \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_dateFormat} & java.text.DateFormat &  \\
+\hline
+\hyperlink{fctlink}{setDefaultKeySerializer} & void & JsonSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{setNullValueSerializer} & void & JsonSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{setNullKeySerializer} & void & JsonSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{getConfig} & com.fasterxml.jackson.databind.SerializationConfig &  \\
+\hline
+\hyperlink{fctlink}{constructSpecializedType} & com.fasterxml.jackson.databind.JavaType & JavaType arg0, Class arg1 \\
+\hline
+\hyperlink{fctlink}{getActiveView} & java.lang.Class<?> &  \\
+\hline
+\hyperlink{fctlink}{getDatatypeFeatures} & com.fasterxml.jackson.databind.cfg.DatatypeFeatures &  \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyFormat} & com.fasterxml.jackson.annotation.JsonFormat\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getDefaultPropertyInclusion} & com.fasterxml.jackson.annotation.JsonInclude\textbackslash{}$Value & Class arg0 \\
+\hline
+\hyperlink{fctlink}{hasSerializationFeatures} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{getFilterProvider} & com.fasterxml.jackson.databind.ser.FilterProvider &  \\
+\hline
+\hyperlink{fctlink}{getAnnotationIntrospector} & com.fasterxml.jackson.databind.AnnotationIntrospector &  \\
+\hline
+\hyperlink{fctlink}{findPrimaryPropertySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findPrimaryPropertySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findContentValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findContentValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findTypeSerializer} & com.fasterxml.jackson.databind.jsontype.TypeSerializer & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{findKeySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findKeySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{getDefaultNullKeySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> &  \\
+\hline
+\hyperlink{fctlink}{findNullKeySerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{findNullValueSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & BeanProperty arg0 \\
+\hline
+\hyperlink{fctlink}{getUnknownTypeSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{isUnknownTypeSerializer} & boolean & JsonSerializer arg0 \\
+\hline
+\hyperlink{fctlink}{handlePrimaryContextualization} & com.fasterxml.jackson.databind.JsonSerializer<?> & JsonSerializer arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{handleSecondaryContextualization} & com.fasterxml.jackson.databind.JsonSerializer<?> & JsonSerializer arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeValue} & void & Object arg0, JsonGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeField} & void & String arg0, Object arg1, JsonGenerator arg2 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeDateValue} & void & Date arg0, JsonGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeDateValue} & void & long arg0, JsonGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeDateKey} & void & long arg0, JsonGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeDateKey} & void & Date arg0, JsonGenerator arg1 \\
+\hline
+\hyperlink{fctlink}{defaultSerializeNull} & void & JsonGenerator arg0 \\
+\hline
+\hyperlink{fctlink}{reportMappingProblem} & void & Throwable arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportMappingProblem} & void & String arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{reportBadTypeDefinition} & T & BeanDescription arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadPropertyDefinition} & T & BeanDescription arg0, BeanPropertyDefinition arg1, String arg2, Object[] arg3 \\
+\hline
+\hyperlink{fctlink}{invalidTypeIdException} & com.fasterxml.jackson.databind.JsonMappingException & JavaType arg0, String arg1, String arg2 \\
+\hline
+\hyperlink{fctlink}{mappingException} & com.fasterxml.jackson.databind.JsonMappingException & String arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{mappingException} & com.fasterxml.jackson.databind.JsonMappingException & Throwable arg0, String arg1, Object[] arg2 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_createAndCacheUntypedSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_createAndCacheUntypedSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & Class arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_createUntypedSerializer} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JavaType arg0 \\
+\hline
+\hyperlink{fctlink}{\textbackslash{}_handleContextualResolvable} & com.fasterxml.jackson.databind.JsonSerializer<java.lang.Object> & JsonSerializer arg0, BeanProperty arg1 \\
+\hline
+\hyperlink{fctlink}{getTypeFactory} & com.fasterxml.jackson.databind.type.TypeFactory &  \\
+\hline
+\hyperlink{fctlink}{bufferForValueConversion} & com.fasterxml.jackson.databind.util.TokenBuffer & ObjectCodec arg0 \\
+\hline
+\hyperlink{fctlink}{bufferForValueConversion} & com.fasterxml.jackson.databind.util.TokenBuffer &  \\
+\hline
+\hyperlink{fctlink}{reportBadDefinition} & T & JavaType arg0, String arg1, Throwable arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadDefinition} & T & Class arg0, String arg1, Throwable arg2 \\
+\hline
+\hyperlink{fctlink}{reportBadDefinition} & T & JavaType arg0, String arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{TypeFactory} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{DatatypeFeatures} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Annotated} & & \\
+\hline
+\hyperlink{class}{SerializationConfig} & & \\
+\hline
+\hyperlink{class}{WritableObjectId} & & \\
+\hline
+\hyperlink{class}{SerializerCache} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

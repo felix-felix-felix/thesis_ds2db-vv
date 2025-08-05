@@ -1,0 +1,131 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{AbstractQueuedSynchronizer}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{AbstractQueuedSynchronizer}}\\[0.5ex]
+{\normalsize \texttt{java.util.concurrent.locks}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{enqueue} & void & ConditionNode arg0 \\
+\hline
+\hyperlink{fctlink}{isEnqueued} & boolean & Node arg0 \\
+\hline
+\hyperlink{fctlink}{getState} & int &  \\
+\hline
+\hyperlink{fctlink}{compareAndSetState} & boolean & int arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{setState} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{release} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{isHeldExclusively} & boolean &  \\
+\hline
+\hyperlink{fctlink}{hasQueuedThreads} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isQueued} & boolean & Thread arg0 \\
+\hline
+\hyperlink{fctlink}{getQueueLength} & int &  \\
+\hline
+\hyperlink{fctlink}{getQueuedThreads} & java.util.Collection<java.lang.Thread> &  \\
+\hline
+\hyperlink{fctlink}{hasWaiters} & boolean & ConditionObject arg0 \\
+\hline
+\hyperlink{fctlink}{getWaitQueueLength} & int & ConditionObject arg0 \\
+\hline
+\hyperlink{fctlink}{getWaitingThreads} & java.util.Collection<java.lang.Thread> & ConditionObject arg0 \\
+\hline
+\hyperlink{fctlink}{tryAcquire} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{acquire} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{acquire} & int & Node arg0, int arg1, boolean arg2, boolean arg3, boolean arg4, long arg5 \\
+\hline
+\hyperlink{fctlink}{acquireInterruptibly} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{tryAcquireNanos} & boolean & int arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{tryRelease} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{tryInitializeHead} & java.util.concurrent.locks.AbstractQueuedSynchronizer\textbackslash{}$Node &  \\
+\hline
+\hyperlink{fctlink}{casTail} & boolean & Node arg0, Node arg1 \\
+\hline
+\hyperlink{fctlink}{cleanQueue} & void &  \\
+\hline
+\hyperlink{fctlink}{tryAcquireShared} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{cancelAcquire} & int & Node arg0, boolean arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{signalNextIfShared} & void & Node arg0 \\
+\hline
+\hyperlink{fctlink}{acquireOnOOME} & int & boolean arg0, int arg1 \\
+\hline
+\hyperlink{fctlink}{signalNext} & void & Node arg0 \\
+\hline
+\hyperlink{fctlink}{tryReleaseShared} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{getFirstQueuedThread} & java.lang.Thread &  \\
+\hline
+\hyperlink{fctlink}{owns} & boolean & ConditionObject arg0 \\
+\hline
+\hyperlink{fctlink}{acquireShared} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{acquireSharedInterruptibly} & void & int arg0 \\
+\hline
+\hyperlink{fctlink}{tryAcquireSharedNanos} & boolean & int arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{releaseShared} & boolean & int arg0 \\
+\hline
+\hyperlink{fctlink}{hasContended} & boolean &  \\
+\hline
+\hyperlink{fctlink}{apparentlyFirstQueuedIsExclusive} & boolean &  \\
+\hline
+\hyperlink{fctlink}{hasQueuedPredecessors} & boolean &  \\
+\hline
+\hyperlink{fctlink}{getExclusiveQueuedThreads} & java.util.Collection<java.lang.Thread> &  \\
+\hline
+\hyperlink{fctlink}{getSharedQueuedThreads} & java.util.Collection<java.lang.Thread> &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{Node} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

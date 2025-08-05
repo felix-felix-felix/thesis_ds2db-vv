@@ -1,0 +1,35 @@
+\newpage
+\begin{tcolorbox}[title=Function: \texttt{myFunctionName}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+% Top Navigation Table
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+
+
+% Function Description
+\textbf{Description:} DESCRIPTION \\ 
+\vspace{1em}
+
+% Java Code Block
+\begin{lstlisting}[caption={Java Implementation of myFunctionName}]
+public int myFunctionName(int a, int b) {
+    // Return the sum of a and b
+    return a + b;
+}
+\end{lstlisting}
+
+\begin{tabular}{lc}
+    \textbf{Used by :} &\\
+    & \hyperlink{fct}{NAME} \\
+    &\\
+    \textbf{Uses : } & \\
+    & \hyperlink{fct}{NAME} \\
+\end{tabular}
+
+\end{tcolorbox}

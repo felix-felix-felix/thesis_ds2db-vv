@@ -3,7 +3,7 @@ package org.example.connection;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.example.delegationEngine.DelegationEngine;
+import org.example.util.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,7 +54,7 @@ public class KafkaConsumer implements QueryExecutor {
     }
 
     @Override
-    public List<String> getDatatypes(String table, List<String> variables) {
+    public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         return List.of();
     }
 

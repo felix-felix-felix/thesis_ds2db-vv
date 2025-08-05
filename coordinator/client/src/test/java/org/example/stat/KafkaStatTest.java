@@ -23,9 +23,7 @@ public class KafkaStatTest {
 
         KafkaConsumer testConsumer = new SimulateKafkaConsumer(testData);
         UniversalStat universalStat = new UniversalStat();
-        KafkaStat statCollector = new KafkaStat(universalStat, testConsumer, Duration.ofMillis(100), 10);
 
-       statCollector.collectStats("", List.of(0, 1, 2));
         // ToDo rewrite test for new unistat
          //assertTrue(stats.stream().anyMatch(s -> s.getName().contains("key[0]_avg")));
          //assertTrue(stats.stream().anyMatch(s -> s.getName().contains("key[1]_freq_A")));

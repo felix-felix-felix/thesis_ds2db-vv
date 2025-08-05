@@ -1,0 +1,173 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ConstantPoolBuilder}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ConstantPoolBuilder}}\\[0.5ex]
+{\normalsize \texttt{java.lang.classfile.constantpool}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{of} & java.lang.classfile.constantpool.ConstantPoolBuilder & ClassModel arg0 \\
+\hline
+\hyperlink{fctlink}{of} & java.lang.classfile.constantpool.ConstantPoolBuilder &  \\
+\hline
+\hyperlink{fctlink}{canWriteDirect} & boolean & ConstantPool arg0 \\
+\hline
+\hyperlink{fctlink}{classEntry} & java.lang.classfile.constantpool.ClassEntry & Utf8Entry arg0 \\
+\hline
+\hyperlink{fctlink}{classEntry} & java.lang.classfile.constantpool.ClassEntry & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{utf8Entry} & java.lang.classfile.constantpool.Utf8Entry & MethodTypeDesc arg0 \\
+\hline
+\hyperlink{fctlink}{utf8Entry} & java.lang.classfile.constantpool.Utf8Entry & ClassDesc arg0 \\
+\hline
+\hyperlink{fctlink}{utf8Entry} & java.lang.classfile.constantpool.Utf8Entry & String arg0 \\
+\hline
+\hyperlink{fctlink}{fieldRefEntry} & java.lang.classfile.constantpool.FieldRefEntry & ClassEntry arg0, NameAndTypeEntry arg1 \\
+\hline
+\hyperlink{fctlink}{fieldRefEntry} & java.lang.classfile.constantpool.FieldRefEntry & ClassDesc arg0, String arg1, ClassDesc arg2 \\
+\hline
+\hyperlink{fctlink}{interfaceMethodRefEntry} & java.lang.classfile.constantpool.InterfaceMethodRefEntry & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{interfaceMethodRefEntry} & java.lang.classfile.constantpool.InterfaceMethodRefEntry & ClassEntry arg0, NameAndTypeEntry arg1 \\
+\hline
+\hyperlink{fctlink}{methodRefEntry} & java.lang.classfile.constantpool.MethodRefEntry & ClassDesc arg0, String arg1, MethodTypeDesc arg2 \\
+\hline
+\hyperlink{fctlink}{methodRefEntry} & java.lang.classfile.constantpool.MethodRefEntry & ClassEntry arg0, NameAndTypeEntry arg1 \\
+\hline
+\hyperlink{fctlink}{intEntry} & java.lang.classfile.constantpool.IntegerEntry & int arg0 \\
+\hline
+\hyperlink{fctlink}{longEntry} & java.lang.classfile.constantpool.LongEntry & long arg0 \\
+\hline
+\hyperlink{fctlink}{floatEntry} & java.lang.classfile.constantpool.FloatEntry & float arg0 \\
+\hline
+\hyperlink{fctlink}{doubleEntry} & java.lang.classfile.constantpool.DoubleEntry & double arg0 \\
+\hline
+\hyperlink{fctlink}{bsmEntry} & java.lang.classfile.BootstrapMethodEntry & MethodHandleEntry arg0, List arg1 \\
+\hline
+\hyperlink{fctlink}{bsmEntry} & java.lang.classfile.BootstrapMethodEntry & DirectMethodHandleDesc arg0, List arg1 \\
+\hline
+\hyperlink{fctlink}{nameAndTypeEntry} & java.lang.classfile.constantpool.NameAndTypeEntry & Utf8Entry arg0, Utf8Entry arg1 \\
+\hline
+\hyperlink{fctlink}{nameAndTypeEntry} & java.lang.classfile.constantpool.NameAndTypeEntry & String arg0, ClassDesc arg1 \\
+\hline
+\hyperlink{fctlink}{nameAndTypeEntry} & java.lang.classfile.constantpool.NameAndTypeEntry & String arg0, MethodTypeDesc arg1 \\
+\hline
+\hyperlink{fctlink}{invokeDynamicEntry} & java.lang.classfile.constantpool.InvokeDynamicEntry & BootstrapMethodEntry arg0, NameAndTypeEntry arg1 \\
+\hline
+\hyperlink{fctlink}{invokeDynamicEntry} & java.lang.classfile.constantpool.InvokeDynamicEntry & DynamicCallSiteDesc arg0 \\
+\hline
+\hyperlink{fctlink}{packageEntry} & java.lang.classfile.constantpool.PackageEntry & Utf8Entry arg0 \\
+\hline
+\hyperlink{fctlink}{packageEntry} & java.lang.classfile.constantpool.PackageEntry & PackageDesc arg0 \\
+\hline
+\hyperlink{fctlink}{moduleEntry} & java.lang.classfile.constantpool.ModuleEntry & Utf8Entry arg0 \\
+\hline
+\hyperlink{fctlink}{moduleEntry} & java.lang.classfile.constantpool.ModuleEntry & ModuleDesc arg0 \\
+\hline
+\hyperlink{fctlink}{methodHandleEntry} & java.lang.classfile.constantpool.MethodHandleEntry & int arg0, MemberRefEntry arg1 \\
+\hline
+\hyperlink{fctlink}{methodHandleEntry} & java.lang.classfile.constantpool.MethodHandleEntry & DirectMethodHandleDesc arg0 \\
+\hline
+\hyperlink{fctlink}{constantDynamicEntry} & java.lang.classfile.constantpool.ConstantDynamicEntry & DynamicConstantDesc arg0 \\
+\hline
+\hyperlink{fctlink}{constantDynamicEntry} & java.lang.classfile.constantpool.ConstantDynamicEntry & BootstrapMethodEntry arg0, NameAndTypeEntry arg1 \\
+\hline
+\hyperlink{fctlink}{stringEntry} & java.lang.classfile.constantpool.StringEntry & String arg0 \\
+\hline
+\hyperlink{fctlink}{stringEntry} & java.lang.classfile.constantpool.StringEntry & Utf8Entry arg0 \\
+\hline
+\hyperlink{fctlink}{methodTypeEntry} & java.lang.classfile.constantpool.MethodTypeEntry & Utf8Entry arg0 \\
+\hline
+\hyperlink{fctlink}{methodTypeEntry} & java.lang.classfile.constantpool.MethodTypeEntry & MethodTypeDesc arg0 \\
+\hline
+\hyperlink{fctlink}{writeBootstrapMethods} & boolean & BufWriter arg0 \\
+\hline
+\hyperlink{fctlink}{constantValueEntry} & java.lang.classfile.constantpool.ConstantValueEntry & ConstantDesc arg0 \\
+\hline
+\hyperlink{fctlink}{loadableConstantEntry} & java.lang.classfile.constantpool.LoadableConstantEntry & ConstantDesc arg0 \\
+\hline
+\hyperlink{fctlink}{annotationConstantValueEntry} & java.lang.classfile.constantpool.AnnotationConstantValueEntry & ConstantDesc arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{DynamicConstantDesc} & & \\
+\hline
+\hyperlink{class}{StringEntry} & & \\
+\hline
+\hyperlink{class}{IntegerEntry} & & \\
+\hline
+\hyperlink{class}{ModuleDesc} & & \\
+\hline
+\hyperlink{class}{AnnotationConstantValueEntry} & & \\
+\hline
+\hyperlink{class}{MethodRefEntry} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{ClassModel} & & \\
+\hline
+\hyperlink{class}{LongEntry} & & \\
+\hline
+\hyperlink{class}{InvokeDynamicEntry} & & \\
+\hline
+\hyperlink{class}{FloatEntry} & & \\
+\hline
+\hyperlink{class}{InterfaceMethodRefEntry} & & \\
+\hline
+\hyperlink{class}{PackageDesc} & & \\
+\hline
+\hyperlink{class}{BufWriter} & & \\
+\hline
+\hyperlink{class}{DoubleEntry} & & \\
+\hline
+\hyperlink{class}{ConstantValueEntry} & & \\
+\hline
+\hyperlink{class}{FieldRefEntry} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{PackageEntry} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{ModuleEntry} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{ConstantDynamicEntry} & & \\
+\hline
+\hyperlink{class}{MethodTypeEntry} & & \\
+\hline
+\hyperlink{class}{LoadableConstantEntry} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

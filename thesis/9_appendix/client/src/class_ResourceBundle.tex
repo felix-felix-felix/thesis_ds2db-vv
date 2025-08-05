@@ -1,0 +1,147 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{ResourceBundle}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{ResourceBundle}}\\[0.5ex]
+{\normalsize \texttt{java.util}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{trace} & void & String arg0, Object[] arg1 \\
+\hline
+\hyperlink{fctlink}{containsKey} & boolean & String arg0 \\
+\hline
+\hyperlink{fctlink}{keySet} & java.util.Set<java.lang.String> &  \\
+\hline
+\hyperlink{fctlink}{getCallerModule} & java.lang.Module & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getLoader} & java.lang.ClassLoader & Module arg0 \\
+\hline
+\hyperlink{fctlink}{getStringArray} & java.lang.String[] & String arg0 \\
+\hline
+\hyperlink{fctlink}{getString} & java.lang.String & String arg0 \\
+\hline
+\hyperlink{fctlink}{getLocale} & java.util.Locale &  \\
+\hline
+\hyperlink{fctlink}{getObject} & java.lang.Object & String arg0 \\
+\hline
+\hyperlink{fctlink}{getKeys} & java.util.Enumeration<java.lang.String> &  \\
+\hline
+\hyperlink{fctlink}{handleGetObject} & java.lang.Object & String arg0 \\
+\hline
+\hyperlink{fctlink}{handleKeySet} & java.util.Set<java.lang.String> &  \\
+\hline
+\hyperlink{fctlink}{getDefaultControl} & java.util.ResourceBundle\textbackslash{}$Control & Class arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getDefaultControl} & java.util.ResourceBundle\textbackslash{}$Control & Module arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{getBundleImpl} & java.util.ResourceBundle & String arg0, Locale arg1, Class arg2, Control arg3 \\
+\hline
+\hyperlink{fctlink}{getBundleImpl} & java.util.ResourceBundle & Module arg0, Module arg1, String arg2, Locale arg3, Control arg4 \\
+\hline
+\hyperlink{fctlink}{getBundleImpl} & java.util.ResourceBundle & String arg0, Locale arg1, Class arg2, ClassLoader arg3, Control arg4 \\
+\hline
+\hyperlink{fctlink}{checkNamedModule} & void & Class arg0 \\
+\hline
+\hyperlink{fctlink}{getBundleFromModule} & java.util.ResourceBundle & Class arg0, Module arg1, String arg2, Locale arg3, Control arg4 \\
+\hline
+\hyperlink{fctlink}{isValidBundle} & boolean & ResourceBundle arg0 \\
+\hline
+\hyperlink{fctlink}{hasValidParentChain} & boolean & ResourceBundle arg0 \\
+\hline
+\hyperlink{fctlink}{checkList} & boolean & List arg0 \\
+\hline
+\hyperlink{fctlink}{findBundle} & java.util.ResourceBundle & Module arg0, Module arg1, CacheKey arg2, List arg3, List arg4, int arg5, Control arg6, ResourceBundle arg7 \\
+\hline
+\hyperlink{fctlink}{throwMissingResourceException} & void & String arg0, Locale arg1, Throwable arg2 \\
+\hline
+\hyperlink{fctlink}{findBundleInCache} & java.util.ResourceBundle & CacheKey arg0, Control arg1 \\
+\hline
+\hyperlink{fctlink}{loadBundle} & java.util.ResourceBundle & CacheKey arg0, List arg1, Control arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{loadBundle} & java.util.ResourceBundle & CacheKey arg0, List arg1, Control arg2, Module arg3, Module arg4 \\
+\hline
+\hyperlink{fctlink}{setParent} & void & ResourceBundle arg0 \\
+\hline
+\hyperlink{fctlink}{putBundleInCache} & java.util.ResourceBundle & CacheKey arg0, ResourceBundle arg1, Control arg2 \\
+\hline
+\hyperlink{fctlink}{loadBundleFromProviders} & java.util.ResourceBundle & String arg0, Locale arg1, ServiceLoader arg2, CacheKey arg3 \\
+\hline
+\hyperlink{fctlink}{getResourceBundleProviderType} & java.lang.Class<java.util.spi.ResourceBundleProvider> & String arg0, ClassLoader arg1 \\
+\hline
+\hyperlink{fctlink}{getLoaderForControl} & java.lang.ClassLoader & Module arg0 \\
+\hline
+\hyperlink{fctlink}{setExpirationTime} & void & CacheKey arg0, Control arg1 \\
+\hline
+\hyperlink{fctlink}{getBaseBundleName} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Locale arg1 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Control arg1 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Locale arg1, ClassLoader arg2 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Locale arg1, ClassLoader arg2, Control arg3 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Locale arg1, Control arg2 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Locale arg1, Module arg2 \\
+\hline
+\hyperlink{fctlink}{getBundle} & java.util.ResourceBundle & String arg0, Module arg1 \\
+\hline
+\hyperlink{fctlink}{getServiceLoader} & java.util.ServiceLoader<java.util.spi.ResourceBundleProvider> & Module arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{clearCache} & void &  \\
+\hline
+\hyperlink{fctlink}{clearCache} & void & ClassLoader arg0 \\
+\hline
+\hyperlink{fctlink}{uncheckedThrow} & void & Throwable arg0 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$clearCache\textbackslash{}$1} & boolean & ClassLoader arg0, CacheKey arg1 \\
+\hline
+\hyperlink{fctlink}{lambda\textbackslash{}$clearCache\textbackslash{}$0} & boolean & Module arg0, CacheKey arg1 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{Control} & & \\
+\hline
+\hyperlink{class}{CacheKey} & & \\
+\hline
+\hyperlink{class}{ConcurrentMap} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

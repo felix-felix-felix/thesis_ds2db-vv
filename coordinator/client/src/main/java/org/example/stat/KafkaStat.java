@@ -1,7 +1,5 @@
 package org.example.stat;
 
-import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.checkerframework.framework.qual.DefaultQualifier;
 import org.example.connection.KafkaConsumer;
 import org.example.util.Logger;
 import org.example.util.Pair;
@@ -9,7 +7,6 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class KafkaStat {
@@ -42,6 +39,9 @@ public class KafkaStat {
         this.positions.addAll(keyPositions);
         startMonitoring();
     }
+
+
+
     public void monitorCol(String topic, int pos) {
         if (!topic.equals(this.topic)) {
             log.error("Topic {} does not match topic {}", topic, this.topic);

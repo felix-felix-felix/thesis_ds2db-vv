@@ -1,0 +1,243 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{MemorySegment}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{MemorySegment}}\\[0.5ex]
+{\normalsize \texttt{java.lang.foreign}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{ofBuffer} & java.lang.foreign.MemorySegment & Buffer arg0 \\
+\hline
+\hyperlink{fctlink}{ofAddress} & java.lang.foreign.MemorySegment & long arg0 \\
+\hline
+\hyperlink{fctlink}{heapBase} & java.util.Optional<java.lang.Object> &  \\
+\hline
+\hyperlink{fctlink}{isAccessibleBy} & boolean & Thread arg0 \\
+\hline
+\hyperlink{fctlink}{byteSize} & long &  \\
+\hline
+\hyperlink{fctlink}{maxByteAlignment} & long &  \\
+\hline
+\hyperlink{fctlink}{asSlice} & java.lang.foreign.MemorySegment & long arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{asSlice} & java.lang.foreign.MemorySegment & long arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{asSlice} & java.lang.foreign.MemorySegment & long arg0 \\
+\hline
+\hyperlink{fctlink}{asSlice} & java.lang.foreign.MemorySegment & long arg0, MemoryLayout arg1 \\
+\hline
+\hyperlink{fctlink}{reinterpret} & java.lang.foreign.MemorySegment & long arg0 \\
+\hline
+\hyperlink{fctlink}{reinterpret} & java.lang.foreign.MemorySegment & long arg0, Arena arg1, Consumer arg2 \\
+\hline
+\hyperlink{fctlink}{reinterpret} & java.lang.foreign.MemorySegment & Arena arg0, Consumer arg1 \\
+\hline
+\hyperlink{fctlink}{asReadOnly} & java.lang.foreign.MemorySegment &  \\
+\hline
+\hyperlink{fctlink}{isMapped} & boolean &  \\
+\hline
+\hyperlink{fctlink}{asOverlappingSlice} & java.util.Optional<java.lang.foreign.MemorySegment> & MemorySegment arg0 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & int & OfInt arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & long & OfLong arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & java.lang.foreign.MemorySegment & AddressLayout arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & float & OfFloat arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & double & OfDouble arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & boolean & OfBoolean arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & short & OfShort arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & char & OfChar arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{getAtIndex} & byte & OfByte arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfLong arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfByte arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfDouble arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfFloat arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfInt arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfShort arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfBoolean arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & OfChar arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{setAtIndex} & void & AddressLayout arg0, long arg1, MemorySegment arg2 \\
+\hline
+\hyperlink{fctlink}{scope} & java.lang.foreign.MemorySegment\textbackslash{}$Scope &  \\
+\hline
+\hyperlink{fctlink}{get} & int & OfInt arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & byte & OfByte arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & char & OfChar arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & short & OfShort arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & boolean & OfBoolean arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & double & OfDouble arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & float & OfFloat arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & java.lang.foreign.MemorySegment & AddressLayout arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{get} & long & OfLong arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{equals} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{hashCode} & int &  \\
+\hline
+\hyperlink{fctlink}{load} & void &  \\
+\hline
+\hyperlink{fctlink}{copy} & void & Object arg0, int arg1, MemorySegment arg2, ValueLayout arg3, long arg4, int arg5 \\
+\hline
+\hyperlink{fctlink}{copy} & void & MemorySegment arg0, ValueLayout arg1, long arg2, Object arg3, int arg4, int arg5 \\
+\hline
+\hyperlink{fctlink}{copy} & void & MemorySegment arg0, ValueLayout arg1, long arg2, MemorySegment arg3, ValueLayout arg4, long arg5, long arg6 \\
+\hline
+\hyperlink{fctlink}{copy} & void & MemorySegment arg0, long arg1, MemorySegment arg2, long arg3, long arg4 \\
+\hline
+\hyperlink{fctlink}{mismatch} & long & MemorySegment arg0 \\
+\hline
+\hyperlink{fctlink}{mismatch} & long & MemorySegment arg0, long arg1, long arg2, MemorySegment arg3, long arg4, long arg5 \\
+\hline
+\hyperlink{fctlink}{toArray} & byte[] & OfByte arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & short[] & OfShort arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & char[] & OfChar arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & int[] & OfInt arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & float[] & OfFloat arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & double[] & OfDouble arg0 \\
+\hline
+\hyperlink{fctlink}{toArray} & long[] & OfLong arg0 \\
+\hline
+\hyperlink{fctlink}{fill} & java.lang.foreign.MemorySegment & byte arg0 \\
+\hline
+\hyperlink{fctlink}{elements} & java.util.stream.Stream<java.lang.foreign.MemorySegment> & MemoryLayout arg0 \\
+\hline
+\hyperlink{fctlink}{spliterator} & java.util.Spliterator<java.lang.foreign.MemorySegment> & MemoryLayout arg0 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfChar arg0, long arg1, char arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & AddressLayout arg0, long arg1, MemorySegment arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfBoolean arg0, long arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfShort arg0, long arg1, short arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfLong arg0, long arg1, long arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfFloat arg0, long arg1, float arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfInt arg0, long arg1, int arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfDouble arg0, long arg1, double arg2 \\
+\hline
+\hyperlink{fctlink}{set} & void & OfByte arg0, long arg1, byte arg2 \\
+\hline
+\hyperlink{fctlink}{isNative} & boolean &  \\
+\hline
+\hyperlink{fctlink}{address} & long &  \\
+\hline
+\hyperlink{fctlink}{isReadOnly} & boolean &  \\
+\hline
+\hyperlink{fctlink}{isLoaded} & boolean &  \\
+\hline
+\hyperlink{fctlink}{unload} & void &  \\
+\hline
+\hyperlink{fctlink}{force} & void &  \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & double[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & byte[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & int[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & float[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & char[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & long[] arg0 \\
+\hline
+\hyperlink{fctlink}{ofArray} & java.lang.foreign.MemorySegment & short[] arg0 \\
+\hline
+\hyperlink{fctlink}{getString} & java.lang.String & long arg0, Charset arg1 \\
+\hline
+\hyperlink{fctlink}{getString} & java.lang.String & long arg0 \\
+\hline
+\hyperlink{fctlink}{asByteBuffer} & java.nio.ByteBuffer &  \\
+\hline
+\hyperlink{fctlink}{copyFrom} & java.lang.foreign.MemorySegment & MemorySegment arg0 \\
+\hline
+\hyperlink{fctlink}{setString} & void & long arg0, String arg1 \\
+\hline
+\hyperlink{fctlink}{setString} & void & long arg0, String arg1, Charset arg2 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{MemoryLayout} & & \\
+\hline
+\hyperlink{class}{OfChar} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{byte} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{float} & & \\
+\hline
+\hyperlink{class}{double} & & \\
+\hline
+\hyperlink{class}{char} & & \\
+\hline
+\hyperlink{class}{short} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

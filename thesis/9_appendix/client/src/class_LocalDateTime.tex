@@ -1,0 +1,217 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{LocalDateTime}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{LocalDateTime}}\\[0.5ex]
+{\normalsize \texttt{java.time}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{get} & int & TemporalField arg0 \\
+\hline
+\hyperlink{fctlink}{equals} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{toString} & java.lang.String &  \\
+\hline
+\hyperlink{fctlink}{hashCode} & int &  \\
+\hline
+\hyperlink{fctlink}{compareTo} & int & ChronoLocalDateTime arg0 \\
+\hline
+\hyperlink{fctlink}{compareTo} & int & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getLong} & long & TemporalField arg0 \\
+\hline
+\hyperlink{fctlink}{format} & java.lang.String & DateTimeFormatter arg0 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, int arg1, int arg2, int arg3, int arg4 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, Month arg1, int arg2, int arg3, int arg4, int arg5, int arg6 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, Month arg1, int arg2, int arg3, int arg4, int arg5 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, Month arg1, int arg2, int arg3, int arg4 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & LocalDate arg0, LocalTime arg1 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6 \\
+\hline
+\hyperlink{fctlink}{of} & java.time.LocalDateTime & int arg0, int arg1, int arg2, int arg3, int arg4, int arg5 \\
+\hline
+\hyperlink{fctlink}{from} & java.time.LocalDateTime & TemporalAccessor arg0 \\
+\hline
+\hyperlink{fctlink}{isSupported} & boolean & TemporalUnit arg0 \\
+\hline
+\hyperlink{fctlink}{isSupported} & boolean & TemporalField arg0 \\
+\hline
+\hyperlink{fctlink}{readObject} & void & ObjectInputStream arg0 \\
+\hline
+\hyperlink{fctlink}{parse} & java.time.LocalDateTime & CharSequence arg0 \\
+\hline
+\hyperlink{fctlink}{parse} & java.time.LocalDateTime & CharSequence arg0, DateTimeFormatter arg1 \\
+\hline
+\hyperlink{fctlink}{with} & java.time.temporal.Temporal & TemporalAdjuster arg0 \\
+\hline
+\hyperlink{fctlink}{with} & java.time.LocalDateTime & TemporalField arg0, long arg1 \\
+\hline
+\hyperlink{fctlink}{with} & java.time.LocalDateTime & LocalDate arg0, LocalTime arg1 \\
+\hline
+\hyperlink{fctlink}{query} & R & TemporalQuery arg0 \\
+\hline
+\hyperlink{fctlink}{writeReplace} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{range} & java.time.temporal.ValueRange & TemporalField arg0 \\
+\hline
+\hyperlink{fctlink}{now} & java.time.LocalDateTime &  \\
+\hline
+\hyperlink{fctlink}{now} & java.time.LocalDateTime & Clock arg0 \\
+\hline
+\hyperlink{fctlink}{now} & java.time.LocalDateTime & ZoneId arg0 \\
+\hline
+\hyperlink{fctlink}{getNano} & int &  \\
+\hline
+\hyperlink{fctlink}{ofEpochSecond} & java.time.LocalDateTime & long arg0, int arg1, ZoneOffset arg2 \\
+\hline
+\hyperlink{fctlink}{getYear} & int &  \\
+\hline
+\hyperlink{fctlink}{getMonthValue} & int &  \\
+\hline
+\hyperlink{fctlink}{getDayOfMonth} & int &  \\
+\hline
+\hyperlink{fctlink}{getHour} & int &  \\
+\hline
+\hyperlink{fctlink}{getMinute} & int &  \\
+\hline
+\hyperlink{fctlink}{getSecond} & int &  \\
+\hline
+\hyperlink{fctlink}{minus} & java.time.temporal.Temporal & TemporalAmount arg0 \\
+\hline
+\hyperlink{fctlink}{minus} & java.time.temporal.Temporal & long arg0, TemporalUnit arg1 \\
+\hline
+\hyperlink{fctlink}{plus} & java.time.chrono.ChronoLocalDateTime & TemporalAmount arg0 \\
+\hline
+\hyperlink{fctlink}{plus} & java.time.temporal.Temporal & long arg0, TemporalUnit arg1 \\
+\hline
+\hyperlink{fctlink}{until} & long & Temporal arg0, TemporalUnit arg1 \\
+\hline
+\hyperlink{fctlink}{plusNanos} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{plusSeconds} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{plusDays} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{plusHours} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{plusMinutes} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusDays} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusHours} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusMinutes} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusSeconds} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusNanos} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{truncatedTo} & java.time.LocalDateTime & TemporalUnit arg0 \\
+\hline
+\hyperlink{fctlink}{writeExternal} & void & DataOutput arg0 \\
+\hline
+\hyperlink{fctlink}{readExternal} & java.time.LocalDateTime & DataInput arg0 \\
+\hline
+\hyperlink{fctlink}{adjustInto} & java.time.temporal.Temporal & Temporal arg0 \\
+\hline
+\hyperlink{fctlink}{ofInstant} & java.time.LocalDateTime & Instant arg0, ZoneId arg1 \\
+\hline
+\hyperlink{fctlink}{atOffset} & java.time.OffsetDateTime & ZoneOffset arg0 \\
+\hline
+\hyperlink{fctlink}{atZone} & java.time.chrono.ChronoZonedDateTime & ZoneId arg0 \\
+\hline
+\hyperlink{fctlink}{isAfter} & boolean & ChronoLocalDateTime arg0 \\
+\hline
+\hyperlink{fctlink}{isBefore} & boolean & ChronoLocalDateTime arg0 \\
+\hline
+\hyperlink{fctlink}{getMonth} & java.time.Month &  \\
+\hline
+\hyperlink{fctlink}{getDayOfWeek} & java.time.DayOfWeek &  \\
+\hline
+\hyperlink{fctlink}{getDayOfYear} & int &  \\
+\hline
+\hyperlink{fctlink}{withDayOfMonth} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{withDayOfYear} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{plusWeeks} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{withMonth} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{plusMonths} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{withYear} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{plusYears} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusMonths} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{toLocalTime} & java.time.LocalTime &  \\
+\hline
+\hyperlink{fctlink}{compareTo0} & int & LocalDateTime arg0 \\
+\hline
+\hyperlink{fctlink}{isEqual} & boolean & ChronoLocalDateTime arg0 \\
+\hline
+\hyperlink{fctlink}{minusYears} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{minusWeeks} & java.time.LocalDateTime & long arg0 \\
+\hline
+\hyperlink{fctlink}{withHour} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{withMinute} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{withSecond} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{withNano} & java.time.LocalDateTime & int arg0 \\
+\hline
+\hyperlink{fctlink}{plusWithOverflow} & java.time.LocalDateTime & LocalDate arg0, long arg1, long arg2, long arg3, long arg4, int arg5 \\
+\hline
+\hyperlink{fctlink}{toLocalDate} & java.time.LocalDate &  \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{LocalDate} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}

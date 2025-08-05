@@ -1,0 +1,235 @@
+\newpage
+
+\begin{tcolorbox}[title=Class Information: \texttt{TreeMap}, colback=white, colframe=black, boxrule=0.5mm, width=\textwidth, arc=2mm, auto outer arc]
+
+\noindent
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+    \hline
+    \hyperlink{contents}{\textbf{Table of Contents}} & \hyperlink{ParentClass}{\textbf{Parent Class}} \\
+    \hline
+    \hyperlink{interfac}{\textbf{Interface}} & \hyperlink{Subclass}{\textbf{Subclass}}\\
+    \hline
+\end{tabular}
+
+\vspace{1em}
+\centering
+{\Large \textbf{TreeMap}}\\[0.5ex]
+{\normalsize \texttt{java.util}}\\[0.5ex]
+\begin{longtable}{|>{\centering\arraybackslash}p{3.5cm}
+                 |>{\centering\arraybackslash}p{4cm}
+                 |>{\centering\arraybackslash}p{4cm}|}
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endfirsthead
+
+\multicolumn{3}{l}{\textit{Classname Continued}}\\
+\hline
+\textbf{Section} & \textbf{Type} & \textbf{Name / Details} \\
+\hline
+\endhead
+\multicolumn{3}{|c|}{\textbf{Variables}} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Methods}} \\
+\hline
+\hyperlink{fctlink}{putIfAbsent} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{remove} & V & Object arg0 \\
+\hline
+\hyperlink{fctlink}{size} & int &  \\
+\hline
+\hyperlink{fctlink}{get} & V & Object arg0 \\
+\hline
+\hyperlink{fctlink}{put} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{put} & V & Object arg0, Object arg1, boolean arg2 \\
+\hline
+\hyperlink{fctlink}{values} & java.util.Collection<V> &  \\
+\hline
+\hyperlink{fctlink}{clone} & java.lang.Object &  \\
+\hline
+\hyperlink{fctlink}{compare} & int & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{clear} & void &  \\
+\hline
+\hyperlink{fctlink}{replace} & boolean & Object arg0, Object arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{replace} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{replaceAll} & void & BiFunction arg0 \\
+\hline
+\hyperlink{fctlink}{merge} & V & Object arg0, Object arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{entrySet} & java.util.Set<java.util.Map\textbackslash{}$Entry<K, V>> &  \\
+\hline
+\hyperlink{fctlink}{putAll} & void & Map arg0 \\
+\hline
+\hyperlink{fctlink}{compute} & V & Object arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{key} & K & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{readObject} & void & ObjectInputStream arg0 \\
+\hline
+\hyperlink{fctlink}{writeObject} & void & ObjectOutputStream arg0 \\
+\hline
+\hyperlink{fctlink}{forEach} & void & BiConsumer arg0 \\
+\hline
+\hyperlink{fctlink}{containsKey} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{computeIfAbsent} & V & Object arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{parentOf} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{keySet} & java.util.Set<K> &  \\
+\hline
+\hyperlink{fctlink}{containsValue} & boolean & Object arg0 \\
+\hline
+\hyperlink{fctlink}{computeIfPresent} & V & Object arg0, BiFunction arg1 \\
+\hline
+\hyperlink{fctlink}{addEntry} & void & Object arg0, Object arg1, Entry arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{rotateLeft} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{rotateRight} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{comparator} & java.util.Comparator<? super K> &  \\
+\hline
+\hyperlink{fctlink}{getEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{firstKey} & K &  \\
+\hline
+\hyperlink{fctlink}{putFirst} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{putLast} & V & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{firstEntry} & java.util.Map\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{lastEntry} & java.util.Map\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{pollFirstEntry} & java.util.Map\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{pollLastEntry} & java.util.Map\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{descendingMap} & java.util.NavigableMap<K, V> &  \\
+\hline
+\hyperlink{fctlink}{lowerEntry} & java.util.Map\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{lowerKey} & K & Object arg0 \\
+\hline
+\hyperlink{fctlink}{floorEntry} & java.util.Map\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{floorKey} & K & Object arg0 \\
+\hline
+\hyperlink{fctlink}{ceilingEntry} & java.util.Map\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{ceilingKey} & K & Object arg0 \\
+\hline
+\hyperlink{fctlink}{higherEntry} & java.util.Map\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{higherKey} & K & Object arg0 \\
+\hline
+\hyperlink{fctlink}{navigableKeySet} & java.util.NavigableSet<K> &  \\
+\hline
+\hyperlink{fctlink}{descendingKeySet} & java.util.NavigableSet<K> &  \\
+\hline
+\hyperlink{fctlink}{subMap} & java.util.SortedMap<K, V> & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{subMap} & java.util.NavigableMap<K, V> & Object arg0, boolean arg1, Object arg2, boolean arg3 \\
+\hline
+\hyperlink{fctlink}{headMap} & java.util.NavigableMap<K, V> & Object arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{headMap} & java.util.SortedMap<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{tailMap} & java.util.SortedMap<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{tailMap} & java.util.NavigableMap<K, V> & Object arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{lastKey} & K &  \\
+\hline
+\hyperlink{fctlink}{buildFromSorted} & void & int arg0, Iterator arg1, ObjectInputStream arg2, Object arg3 \\
+\hline
+\hyperlink{fctlink}{buildFromSorted} & java.util.TreeMap\textbackslash{}$Entry<K, V> & int arg0, int arg1, int arg2, int arg3, Iterator arg4, ObjectInputStream arg5, Object arg6 \\
+\hline
+\hyperlink{fctlink}{getFirstEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{valEquals} & boolean & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{successor} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{getLastEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> &  \\
+\hline
+\hyperlink{fctlink}{getEntryUsingComparator} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{callMappingFunctionWithCheck} & V & Object arg0, Function arg1 \\
+\hline
+\hyperlink{fctlink}{addEntryToEmptyMap} & void & Object arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{remapValue} & V & Entry arg0, Object arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{callRemappingFunctionWithCheck} & V & Object arg0, Object arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{mergeValue} & V & Entry arg0, Object arg1, BiFunction arg2 \\
+\hline
+\hyperlink{fctlink}{fixAfterInsertion} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{deleteEntry} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{exportEntry} & java.util.Map\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{getLowerEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{keyOrNull} & K & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{getFloorEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getCeilingEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{getHigherEntry} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Object arg0 \\
+\hline
+\hyperlink{fctlink}{leftOf} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{rightOf} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{colorOf} & boolean & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{setColor} & void & Entry arg0, boolean arg1 \\
+\hline
+\hyperlink{fctlink}{fixAfterDeletion} & void & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{computeRedLevel} & int & int arg0 \\
+\hline
+\hyperlink{fctlink}{keySpliterator} & java.util.Spliterator<K> &  \\
+\hline
+\hyperlink{fctlink}{descendingKeySpliterator} & java.util.Spliterator<K> &  \\
+\hline
+\hyperlink{fctlink}{keyIterator} & java.util.Iterator<K> &  \\
+\hline
+\hyperlink{fctlink}{descendingKeyIterator} & java.util.Iterator<K> &  \\
+\hline
+\hyperlink{fctlink}{predecessor} & java.util.TreeMap\textbackslash{}$Entry<K, V> & Entry arg0 \\
+\hline
+\hyperlink{fctlink}{readTreeSet} & void & int arg0, ObjectInputStream arg1, Object arg2 \\
+\hline
+\hyperlink{fctlink}{addAllForTreeSet} & void & SortedSet arg0, Object arg1 \\
+\hline
+\hyperlink{fctlink}{keySpliteratorFor} & java.util.Spliterator<K> & NavigableMap arg0 \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Subclasses}} \\
+\hline
+\hyperlink{class}{KeySet} & & \\
+\hline
+\hyperlink{class}{EntrySet} & & \\
+\hline
+\hyperlink{class}{long} & & \\
+\hline
+\hyperlink{class}{int} & & \\
+\hline
+\hyperlink{class}{Entry} & & \\
+\hline
+\hyperlink{class}{void} & & \\
+\hline
+\hyperlink{class}{boolean} & & \\
+\hline
+\end{longtable}
+
+\end{tcolorbox}
