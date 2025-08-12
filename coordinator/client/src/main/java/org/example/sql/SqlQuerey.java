@@ -31,8 +31,11 @@ import java.util.stream.Collectors;
  *      and :=: in [=, !=, <, <=, >, >=])
  *   GROUP BY <source>.<column>, ...
  *   ORDER BY <source>.<column>, ...
+ *   LIMIT <integer>
+ *   TIMEOUT <float>
  * Notes:
  * - SELECT and FROM are mandatory
+ * - Every query must define a limit of tuples or a timeout
  * - JOIN, WHERE, GROUP BY, ORDER BY are optional
  * - Nested queries, functions, and subqueries are not supported
  * - OR binds stronger than AND e.g. x AND y OR z is x AND (y OR z)
@@ -42,14 +45,54 @@ public class SqlQuerey implements Sql{
     private static final Logger log = LoggerFactory.getLogger(SqlQuerey.class);
     private final String sqlQuery;
     private final List<Variable> select  = new ArrayList<>();
-    private final List<Table> from = new ArrayList<>();
+    private List<Table> from = new ArrayList<>();
     private Join join;
     private Conditions where;
     private final List<Variable> groupBy = new ArrayList<>();
     private final List<Variable> orderBy = new ArrayList<>();
     private Integer limit;
     private final List<Subquery> subquery = new ArrayList<>();
+    private Table joinSource;
+    private Table joinTarget;
+    private JoinType joinType;
+    private Float timeout;
 
+
+    public void setJoinSide(Table source) {
+        try {
+            assert from.size() == 2;
+        } catch (Exception e) {
+            log.error("Failed to set join side, from does not contain two tables", e);
+            return;
+        }
+        joinSource = from.stream().filter(s-> s.equals(source)).findFirst().orElse(null);
+        joinTarget = from.stream().filter(s-> !s.equals(source)).findFirst().orElse(null);
+        assert joinSource != null && joinTarget != null;
+    }
+    public void setJoinSide(int i){
+        try {
+            assert i == 1 || i == 2;
+        } catch (Exception e) {
+            log.error("Failed to set join side, indes mus be 1 or 2", e);
+            return;
+        }
+        setJoinSide(from.get(i-1));
+    }
+    public void setJoinType(JoinType joinType) {
+        this.joinType = joinType;
+    }
+    public boolean isSemiJoin() {
+        return joinType == JoinType.SEMIJOIN;
+    }
+    public boolean isJoinSide(Table table) {
+        return joinSource == table;
+    }
+    public Table getJoinSource() {
+        return joinSource;
+    }
+    public Table getJoinTarget() {
+        return joinTarget;
+    }
 
     public String getSqlQuery() {
         return sqlQuery;
@@ -80,7 +123,22 @@ public class SqlQuerey implements Sql{
         return from.stream().map(Table::getAlias).collect(Collectors.toList());
     }
     public String getFromAlias(String tableName) {
-        return from.stream().filter(s-> s.getName().equals(tableName)).map(Table::getAlias).toList().getFirst();
+        return from.stream()
+                .filter(s -> s.getName().equals(tableName))
+                .findFirst()
+                .map(table -> {
+                    String alias = table.getAlias();
+                    if (alias == null || alias.isEmpty()) {
+                        return table.getSystem() + "." + table.getDb() + "." + table.getName();
+                    } else {
+                        return alias;
+                    }
+                })
+                .orElse("");
+    }
+
+    public void replaceTableName(String tableName, String newTableName) {
+        from = from.stream().map(s->s.getName().equals(tableName) ? new Table(s.getSystem(),  s.getDb(), newTableName, s.getAlias()) : s).toList();
     }
     public Join getJoin() {
         return join;
@@ -118,6 +176,9 @@ public class SqlQuerey implements Sql{
     public Integer getLimit() {
         return limit;
     }
+    public Float getTimeout() {
+        return timeout;
+    }
 
 
 
@@ -146,7 +207,7 @@ public class SqlQuerey implements Sql{
     }
 
     private void extractFrom() {
-        String pattern = "(?i)from\\s+(.+?)(?=\\bjoin\\b|\\bwhere\\b|\\bgroup\\s+by\\b|\\border\\s+by\\b|$)";
+        String pattern = "(?i)from\\s+(.+?)(?=\\bjoin\\b|\\bwhere\\b|\\bgroup\\s+by\\b|\\border\\s+by\\b|\\blimit\\b|\\btimeout\\b|$)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             String fromPart = matcher.group(1).trim();
@@ -161,6 +222,7 @@ public class SqlQuerey implements Sql{
                     }
                 }
             }
+            assert !from.isEmpty() && from.size() <= 2;
         } else {
             throw new RuntimeException("Missing FROM clause.");
         }
@@ -234,7 +296,7 @@ public class SqlQuerey implements Sql{
         }
     }*/
     private void extractWhere() {
-        String pattern = "(?i)where\\s+(.+?)(?=\\bgroup\\s+by\\b|\\border\\s+by\\b|$)";
+        String pattern = "(?i)where\\s+(.+?)(?=\\bgroup\\s+by\\b|\\border\\s+by\\b|\\blimit\\b|\\btimeout\\b|$)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             List<Condition> conditions = new ArrayList<>();
@@ -289,7 +351,7 @@ public class SqlQuerey implements Sql{
 
 
     private void extractGroupBy() {
-        String pattern = "(?i)group\\s+by\\s+(.+?)(?=\\border\\s+by\\b|$)";
+        String pattern = "(?i)group\\s+by\\s+(.+?)(?=\\border\\s+by\\b|\\blimit\\b|\\btimeout\\b|$)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             String groupPart = matcher.group(1).trim();
@@ -300,7 +362,7 @@ public class SqlQuerey implements Sql{
     }
 
     private void extractOrderBy() {
-        String pattern = "(?i)order\\s+by\\s+(.+?)\\s*(;|$)";
+        String pattern = "(?i)order\\s+by\\s+(.+?)\\s*(\\blimit\\b|\\btimeout\\b|;|$)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             String orderPart = matcher.group(1).trim();
@@ -313,10 +375,16 @@ public class SqlQuerey implements Sql{
         String pattern = "(?i)\\blimit\\s+(\\d+)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
-            limit = Integer.parseInt(matcher.group(1));
+            this.limit = Integer.parseInt(matcher.group(1));
         }
     }
-
+    private void extractTimeout() {
+        String pattern = "(?i)\\btimeout\\s+(\\d+)";
+        Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
+        if (matcher.find()) {
+            this.timeout = Float.parseFloat(matcher.group(1));
+        }
+    }
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -436,7 +504,15 @@ public class SqlQuerey implements Sql{
                 }
             }
 
-            subquery.add(new Subquery(table, vars, matchedCond));
+            if (limit != null && timeout != null) {
+                subquery.add(new Subquery(table, vars, matchedCond, limit, timeout));
+            } else if (timeout != null) {
+                subquery.add(new Subquery(table, vars, matchedCond, timeout));
+            } else if (limit != null) {
+                subquery.add(new Subquery(table, vars, matchedCond, limit));
+            } else {
+                subquery.add(new Subquery(table, vars, matchedCond));
+            }
         }
     }
 
@@ -465,6 +541,9 @@ public class SqlQuerey implements Sql{
             log.info(!orderBy.isEmpty() ? "OrderBy statement: " + orderBy : "No OrderBy statement");
             extractLimit();
             log.info(limit != null ? "Limit clause: " + limit : "No Limit clause");
+            extractTimeout();
+            log.info(timeout != null ? "Timeout statement: " + timeout : "No Timeout statement");
+            assert limit != null || timeout != null;
             extractSubqueries();
             log.info("Subqueries:\n" + subquery);
         } catch (Exception e) {

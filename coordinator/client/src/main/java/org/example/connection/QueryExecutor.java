@@ -13,6 +13,7 @@ public interface QueryExecutor {
 
     void connect() throws Exception;
     Object execute(String sql) throws Exception;
+    Object execute(String sql, Float timeout) throws Exception;
     List<String> getKeys(String table);
     List<Pair<String,String>> getDatatypes(String table, List<String> variables);
 

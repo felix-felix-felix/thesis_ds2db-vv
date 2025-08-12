@@ -1,9 +1,6 @@
 package org.example;
 
 
-import io.confluent.ksql.api.client.*;
-import org.reactivestreams.Subscriber;
-import org.reactivestreams.Subscription;
 import org.example.connection.KafkaConsumer;
 import org.example.connection.KsqlDBQueryExecutor;
 import org.example.connection.PostgresQueryExecutor;
@@ -13,21 +10,15 @@ import org.example.sql.SqlQuerey;
 import org.example.stat.KafkaStat;
 import org.example.stat.PostgresStat;
 import org.example.stat.UniversalStat;
+import org.example.util.PrintOutput;
+import org.example.util.TraficCaptures;
 
-import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.time.Duration;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.stream.Stream;
-
 
 
 /*
@@ -81,65 +72,7 @@ public class Main {
             i++;
         }
     }
-    public static void printResult(Object resultObj) {
 
-        if (resultObj instanceof ResultSet result) {
-            try {
-                ResultSetMetaData metaData = result.getMetaData();
-                int columnCount = metaData.getColumnCount();
-
-                System.out.println("Result Columns:");
-                for (int i = 1; i <= columnCount; i++) {
-                    String columnName = metaData.getColumnName(i);
-                    String columnType = metaData.getColumnTypeName(i);
-                    System.out.printf("  %s (%s)%n", columnName, columnType);
-                }
-
-                System.out.println("\nResult Data:");
-                int rowCount = 0;
-                while (result.next()) {
-                    for (int i = 1; i <= columnCount; i++) {
-                        String val = result.getString(i);
-                        System.out.print(val != null ? val : "NULL");
-                        if (i < columnCount) System.out.print(" | ");
-                    }
-                    System.out.println();
-                    rowCount++;
-                }
-
-                System.out.println("\nTotal Rows: " + rowCount);
-
-            } catch (Exception e) {
-                System.err.println("Failed to read ResultSet: " + e.getMessage());
-                e.printStackTrace();
-            } finally {
-                try {
-                    result.close();
-                } catch (Exception ignore) {
-                }
-            }
-
-        } else if (resultObj instanceof BatchedQueryResult) {
-            System.out.println("Result BatchedQueryResult:");
-            BatchedQueryResult batchedQueryResult = (BatchedQueryResult) resultObj;
-            try {
-                List<Row> rows = batchedQueryResult.get();
-                for (Row row : rows) {
-                    System.out.println(row);
-                }
-
-            } catch (ExecutionException e) {
-                throw new RuntimeException(e);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
-
-        } else {
-            System.out.println("Unknown result type: " + resultObj.getClass().getName());
-            System.out.println(resultObj);
-        }
-
-    }
     public static void execKafka(KsqlDBQueryExecutor executor) {
         String dropSql = "DROP STREAM IF EXISTS book_stream DELETE TOPIC;";
         try {
@@ -162,17 +95,18 @@ public class Main {
                 );""";
         try {
             executor.execute(createSql);
+            String selectSql = "SELECT TUPLE_ID, BOOK_ID, LINE FROM book_stream EMIT CHANGES LIMIT 1;";
+            try {
+                Object out = executor.execute(selectSql);
+                PrintOutput.printResult(out);
+            } catch (ExecutionException e) {
+                throw new RuntimeException(e);
+            }
         } catch (ExecutionException e) {
-            throw new RuntimeException(e);
+            //throw new RuntimeException(e);
         }
 
-        String selectSql = "SELECT TUPLE_ID, BOOK_ID, LINE FROM book_stream EMIT CHANGES LIMIT 1;";
-        try {
-            Object out = executor.execute(selectSql);
-            printResult(out);
-        } catch (ExecutionException e) {
-            throw new RuntimeException(e);
-        }
+
     }
     public static void initPostgresql(PostgresQueryExecutor executor) {
         try {
@@ -211,7 +145,8 @@ public class Main {
                 "  bm.published_year\n" +
                 "FROM kafka.book-stream-output-topic.book_stream AS bs,\n" +
                 "postgresql.pgdb.books_meta AS bm\n" +
-                "WHERE bs.book_id = bm.book_id";
+                "WHERE bs.book_id = bm.book_id\n" +
+                "LIMIT 5;";
 
         SqlQuerey sqlQuerey = new SqlQuerey(createSql);
         System.out.println("SELECT :" + sqlQuerey.getSelect());
@@ -220,19 +155,37 @@ public class Main {
         System.out.println("JOIN   :" +sqlQuerey.getJoin());
 
         Object resultObj = delegationEngine.execute(createSql);
-        printResult(resultObj);
+        PrintOutput.printResult(resultObj);
+        String sql = """
+                SELECT bs.tuple_id,
+                bs.book_id,
+                bs.author,
+                bs.title,
+                bs.linenumber,
+                bs.line,
+                bm.genre,
+                bm.published_year
+                FROM kafka.book-stream-output-topic.book_stream AS bs,
+                postgresql.pgdb.books_meta AS bm
+                WHERE bs.book_id = bm.book_id
+                TIMEOUT 50.0;""";
+
+        //Object  resultObj2 = delegationEngine.execute(sql);
+        //PrintOutput.printResult(resultObj2);
     }
 
     public static void main(String[] args) throws Exception {
         //kafka(universalStat);
+        TraficCaptures.startCapture();
         KsqlDBQueryExecutor kafka_executor = new KsqlDBQueryExecutor("localhost", 8088);
         kafka_executor.connect();
-        //execKafka(kafka_executor);
+        execKafka(kafka_executor);
         PostgresQueryExecutor postgres_executor = new PostgresQueryExecutor();
         initPostgresql(postgres_executor);
         joinKafkaPsql(kafka_executor, postgres_executor);
-
-
+        kafka_executor.close();
+        postgres_executor.close();
+        TraficCaptures.stopCapture();
         /*
         KafkaConsumer kafkaConsumer = new KafkaConsumer("localhost:9092","book-stream-output-topic");
         kafkaConsumer.connect();

@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 public class Subquery implements Sql {
     private Table source = null;
     private List<Variable> variables = new ArrayList<>();
+    private Float timeout;
     private Integer limit ;
     private Conditions conditions = null;
     public Subquery(Table source, List<Variable> variables, Conditions conditions) {
@@ -20,6 +21,13 @@ public class Subquery implements Sql {
     public Subquery(Table source, List<Variable> variables, Conditions conditions, int limit) {
         this(source, variables, conditions);
         this.limit = limit;
+    }public Subquery(Table source, List<Variable> variables, Conditions conditions, int limit, float timeout) {
+        this(source, variables, conditions, limit);
+        this.timeout = timeout;
+    }
+    public Subquery(Table source, List<Variable> variables, Conditions conditions,  float timeout) {
+        this(source, variables, conditions);
+        this.timeout = timeout;
     }
     @Override
     public List<Variable> getSelect() {
@@ -57,7 +65,10 @@ public class Subquery implements Sql {
     public Conditions getWhere() {
         return conditions;
     }
-    public int getLimit() {
+    public Float getTimeout() {
+        return timeout;
+    }
+    public Integer getLimit() {
         return limit;
     }
 

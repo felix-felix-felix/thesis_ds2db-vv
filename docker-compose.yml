@@ -223,33 +223,23 @@ services:
     networks:
         - ds2db-network
 
-  #netshoot:
-    #image: nicolaka/netshoot
-    #container_name: netshoot
-    #command: >
-      #sh -c "
-      #mkdir -p /captures &&
-      #tcpdump -i eth0 port 29092 -w /captures/kafka-broker.pcap -U &
-      #tcpdump -i eth0 port 5432 -w /captures/postgres-all.pcap -U &
-      #tcpdump -i eth0 port 8080 -w /captures/trino-client.pcap -U &
-      #TCPDUMP_PID=$!;
-      #sleep 30;
-      #kill -SIGINT $TCPDUMP_PID;
-      #wait
-      #"
-    #cap_add:
-      #- NET_ADMIN
-      #- NET_RAW
-    #volumes:
-      #- ./captures:/captures
-    #depends_on:
-      #- kafka
-      #- postgres
-      #- trino
-    #networks:
-      #- ds2db-network
- 
-
+  network-sniffer:
+    container_name: 'sniffer'
+    build:
+      context: util/sniffer
+      dockerfile: Dockerfile
+    network_mode: host
+    privileged: true
+    volumes:
+      - ./data/networktraffic:/data/networktraffic
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - coordinator
+      - kafka
+      - postgres
+      - trino
+    restart: unless-stopped
+    
 volumes:
   postgres_data:
 

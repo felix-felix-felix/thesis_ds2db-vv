@@ -19,14 +19,31 @@
         <version>3.5.0</version>
         <executions>
           <execution>
+            <id>shade-file-producer</id>
             <phase>package</phase>
             <goals>
               <goal>shade</goal>
             </goals>
             <configuration>
+              <finalName>kafka-file-producer</finalName>
               <transformers>
                 <transformer>
                   <mainClass>com.example.KafkaFileProducer</mainClass>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+          <execution>
+            <id>shade-artificial-producer</id>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <finalName>kafka-artificial-producer</finalName>
+              <transformers>
+                <transformer>
+                  <mainClass>com.example.KafkaArtificialDataProducer</mainClass>
                 </transformer>
               </transformers>
             </configuration>

@@ -9,6 +9,8 @@ import org.example.connection.KsqlDBQueryExecutor;
 import org.example.connection.QueryExecutor;
 import org.example.sql.*;
 import org.example.util.HashUtil;
+import org.example.util.Pair;
+import org.example.util.PrintOutput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,6 +20,7 @@ public class DelegationEngine {
     private static final Logger log = LoggerFactory.getLogger(DelegationEngine.class);
     private final Map<String, QueryExecutor> executorMap;
     private final Map<String, List<String>> executoionPlan;
+    private final int nameLength = 15;
 
     public DelegationEngine(Map<String, QueryExecutor> queryExecutorMap) {
         this.executorMap = new HashMap<>(queryExecutorMap);
@@ -62,7 +65,8 @@ public class DelegationEngine {
         QueryExecutor kafka = executorMap.get("kafka");
 
         String name = HashUtil.hashString("kafka" + sourceQuery.toString() + System.nanoTime());
-        Table stream = sourceQuery.getFrom().getFirst();  // Assume single input stream
+        name = name.substring(0, nameLength);
+        Table stream = sourceQuery.getFrom().getFirst();
         String sourceStreamWithAlias = stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + stream.getAlias();
         String sourceStream = stream.getName();
         String vars = sourceQuery.getSelect().stream().map(s-> s.getAlias() == null ? s.getName() : s.getName() + " AS " + s.getAlias()).collect(Collectors.joining(", "));
@@ -71,6 +75,8 @@ public class DelegationEngine {
         assert vars.isEmpty() || !varsNameAndDataTypes.isEmpty();
         String where = sourceQuery.getWhere().toString();
         where = where.isEmpty() ? "" : " WHERE " + where;
+        //String timeout = sourceQuery.getTimeout() != null ? String.format("WHERE ROWTIME >= %d AND ROWTIME < %d") : "";
+        String limit = sourceQuery.getLimit() == null ? "" : " LIMIT " + sourceQuery.getLimit();
         String ksqlSelectResultTable = String.format("""
                 CREATE STREAM stream_%s  WITH (
                             KAFKA_TOPIC='stream_%s',
@@ -78,7 +84,8 @@ public class DelegationEngine {
                             PARTITIONS=1
                             ) AS
                 SELECT
-                  %s
+                  %s,
+                  ROWTIME AS event_ts
                 FROM %s
                 %s EMIT CHANGES;""", name, name, vars, sourceStreamWithAlias, where);
         try {
@@ -86,7 +93,12 @@ public class DelegationEngine {
         } catch (Exception e) {
             log.error(e.getMessage());
         }
-
+        if (sourceQuery.getTimeout() != null && false) {
+            String createWithTimeout = String.format("""
+                CREATE TABLE table_%s
+                WITH (KAFKA_TOPIC='stream_%s', VALUE_FORMAT='DELIMITED', RETENTION_MS=%s);
+                """, name, name, sourceQuery.getTimeout());
+        }
         String psqlFdwStmt = String.format("""
         CREATE FOREIGN TABLE table_%s (
            %s
@@ -113,6 +125,7 @@ public class DelegationEngine {
         KsqlDBQueryExecutor kafka = (KsqlDBQueryExecutor) executorMap.get("kafka");
 
         String name = "table_" + HashUtil.hashString("postgresql" + sourceQuery.toString() + System.nanoTime());
+        name = name.substring(0, nameLength);
         String select = sourceQuery.getSelect().stream().map(Object::toString).collect(Collectors.joining(", "));
         String from = sourceQuery.getFrom().getFirst().getName();
         String where = sourceQuery.getWhere().toString().isEmpty() ? "" : " WHERE " + sourceQuery.getWhere().toString();
@@ -125,35 +138,51 @@ public class DelegationEngine {
             throw new RuntimeException(e);
         }
         List<String> primary_keys = psql.getKeys(from);
-        String primary_key = primary_keys.getFirst();
+        String primaryKey = primary_keys.getFirst();
 
         // Build connector JSON dynamically
-        String connectorName = "jdbc-postgres-" + name;
-        String schemaRegistryUrl = System.getenv().getOrDefault("SCHEMA_REGISTRY_URL", "http://localhost:8081");
 
+        String connectorName = System.getenv().getOrDefault("CONNECTOR_NAME", "jdbc_postgres_source");
+        String host = System.getenv().getOrDefault("DB_HOST", "postgres");
+        String port = System.getenv().getOrDefault("DB_PORT", "5432");
+        String database = System.getenv().getOrDefault("DB_NAME", "pgdb");
+        String user = System.getenv().getOrDefault("DB_USER", "postgres");
+        String password = System.getenv().getOrDefault("DB_PASSWORD", "postgres");
+        String topicPrefix = System.getenv().getOrDefault("TOPIC_PREFIX", "jdbc-");
+        String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
+        String mode = System.getenv().getOrDefault("CONNECT_MODE", "bulk");
+        //name = "books_meta";
         String connectorJson = String.format("""
-{
-  "name": "%s",
-  "config": {
+    {
     "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
-    "connection.url": "jdbc:postgresql://postgres:5432/pgdb",
-    "connection.user": "postgres",
-    "connection.password": "postgres",
+    "connection.url": "jdbc:postgresql://%s:%s/%s",
+    "connection.user": "%s",
+    "connection.password": "%s",
     "table.whitelist": "%s",
-    "mode": "incrementing",
-    "incrementing.column.name": "%s",
-    "topic.prefix": "jdbc-postgres",
-    "poll.interval.ms": "5000",
-    "key.converter": "io.confluent.connect.avro.AvroConverter",
-    "key.converter.schema.registry.url": "%s",
-    "value.converter": "io.confluent.connect.avro.AvroConverter",
-    "value.converter.schema.registry.url": "%s"
-  }
-}
-""", connectorName, name, primary_key, schemaRegistryUrl, schemaRegistryUrl);
+    "mode": "%s",
+    "topic.prefix": "%s",
+    "poll.interval.ms": "%s",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": true,
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": false,
+    "topic.name.format": "${table}",
+    "transforms": "ExtractKey",
+    "transforms.ExtractKey.type": "org.apache.kafka.connect.transforms.ValueToKey",
+    "transforms.ExtractKey.fields": "book_id"
+    }""",
+                //connectorName,  // %s 1 - Connector name
+                host, port, database,  // %s 2-4 - PostgreSQL host, port, DB name
+                user, password,  // %s 5-6 - DB credentials
+                name,  // %s 7 - Table name
+                mode,  // %s 8 - bulk/incrementing/etc.
+                topicPrefix,  // %s 9 - Kafka topic prefix
+                pollInterval,  // %s 10 - Poll interval in ms
+                primaryKey
+        );
 
         try {
-            kafka.registerKafkaConnector(connectorJson);
+            kafka.registerKafkaConnector(connectorName, connectorJson);
             log.info("Kafka Connect registration complete for table: {}", name);
         } catch (Exception e) {
             log.error("Failed to register connector: {}", e.getMessage());
@@ -165,13 +194,13 @@ public class DelegationEngine {
         String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
 
         String kafkaCreate = String.format("""
-                CREATE TABLE %s (
+                CREATE STREAM %s (
                 %s
                 ) WITH (
-                KAFKA_TOPIC = '%s',
-                VALUE_FORMAT = 'AVRO',
+                KAFKA_TOPIC = '%s%s',
+                VALUE_FORMAT = 'JSON',
                 PARTITIONS = 1
-                );""", name, varsNameAndDataTypesWithPrimeryKey, connectorName);
+                );""", name, varsNameAndDataTypes, topicPrefix, name);
         try {
             kafka.execute(kafkaCreate);
             table = name;
@@ -199,48 +228,103 @@ public class DelegationEngine {
     private QueryExecutor getQueryExecutor(String name) {
         return executorMap.get(name);
     }
-
-    public Object execute(String query) throws Exception {
-        String tableName;
-        SqlQuerey sqlQuerey = new SqlQuerey(query);
-        final Table source_side = new Table("postgresql", "pgdb", "books_meta"); // getJoinSide
-        final Table target_side = new Table("kafka", "book-stream-topic", "book_stream"); // other side
-        String joinType = getJoinType(sqlQuerey.getJoin());
-        joinType = "regular";
-        if (joinType.equals("semi")) {
-            log.error("Semi join type not supported yet");
-            throw new RuntimeException("Semi join type not supported yet");
-        } else {
-            List<Subquery> subqueries = sqlQuerey.getSubquery();
-            String sourceSystem = source_side.getSystem();
-            Subquery subquery = subqueries.stream()
-                    .filter(s -> s.getSource().getSystem().equals(sourceSystem))
-                    .findFirst()
-                    .orElse(null);
-
-            tableName = registerTable(subquery, source_side.getSystem(), target_side.getSystem());
+    private void semiJoin(SqlQuerey sql) {
+        Table source = sql.getJoinSource();
+        Table target = sql.getJoinTarget();
+        // fetch join key that will be send
+        Variable key = sql.getJoin().getVar(target);
+        if (key == null) {
+            throw new RuntimeException("Join variable not found for " + target);
         }
+        Subquery subquery = sql.getSubquery().stream()
+                .filter(s -> s.getSource().getSystem().equals(target.getSystem()))
+                .findFirst()
+                .orElse(null);
+        Sql registerKeys = null;
+        if (subquery != null) {
+            Integer limit = subquery.getLimit();
+            if (limit != null) {
+                registerKeys = new Subquery(target, List.of(key), subquery.getWhere(), limit);
+            } else {
+                registerKeys = new Subquery(target, List.of(key), subquery.getWhere());
+            }
+        }
+
+        String table = registerTable(registerKeys, target.getSystem(), source.getSystem());
+        if (table == null) {
+            throw new RuntimeException("register foreign key to other table failed");
+        }
+        sql.replaceTableName(source.getName(), table);
+        source = new Table(source.getSystem(), source.getDb(), table, target.getAlias());
+    }
+    private Object execute(SqlQuerey query) throws Exception {
+        String tableName;
+        if (query.isSemiJoin()) {
+            semiJoin(query);
+            log.info("semi join query result as table in semi join" + query);
+        }
+        List<Subquery> subqueries = query.getSubquery();
+        String sourceSystem = query.getJoinSource().getSystem();
+        Subquery subquery = subqueries.stream()
+                .filter(s -> s.getSource().getSystem().equals(sourceSystem))
+                .findFirst()
+                .orElse(null);
+
+        tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem());
         if (tableName == null || tableName.isEmpty()) {
             throw new RuntimeException("Send tables failed");
         }
-        String select = String.join(", ", sqlQuerey.getSelectNames(true));
-        String fromTargetAlias = sqlQuerey.getFromAlias(target_side.getName());
-        String fromTarget =  target_side.getName() + (fromTargetAlias.isEmpty() ? "" : " AS " + fromTargetAlias);
-        String fromSourceAlias = sqlQuerey.getFromAlias(source_side.getName());
-        String fromSource = tableName + (fromSourceAlias.isEmpty() ? "" : " AS " + fromSourceAlias);
+        String select = String.join(", ", query.getSelectNames(true));
+        String fromTargetAlias = query.getJoinTarget().getAlias();
+        String fromTarget =  query.getJoinTarget().getName() + (fromTargetAlias.isEmpty() ? "" : " AS " + fromTargetAlias);
+        String fromSourceAlias = query.getJoinSource().getAlias();
+        String fromSource = tableName + (fromSourceAlias == null || fromSourceAlias.isEmpty() ? "" : " AS " + fromSourceAlias);
 
         String from =  fromTarget;
-        String where = (sqlQuerey.getWhere(true) != null) ? "WHERE " + sqlQuerey.getWhere(true) : "";
+        String where = (query.getWhere(true) != null) ? "WHERE " + query.getWhere(true) : "";
         //where = "WHERE bs.book_id = bm.book_id";
-        String join = "JOIN " + fromSource + " ON " + "bs." +sqlQuerey.getJoin().getLeftVar() + " = bm." + sqlQuerey.getJoin().getRightVar();
+        String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
+        String join = "JOIN " + fromSource + (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + "bs." + query.getJoin().getLeftVar() + " = bm." + query.getJoin().getRightVar();
+        String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit().toString();
         String sql = String.format("""
                     SELECT %s
                     FROM %s
-                    %s EMIT CHANGES LIMIT 50;""", select, from, join).replace("\n"," ");
+                    %s %s %s %s;""", select, from, join, where, query.getJoinTarget().getSystem().contains("kafka") ? " EMIT CHANGES" : "", limit).replace("\n"," ");
         //String sql_translated = SqlDialectTranslator.translate(sql, target_side.getSystem());
-        QueryExecutor queryExecutor = getQueryExecutor(target_side.getSystem());
-        Object result = queryExecutor.execute(sql);
+        System.out.println(query);
+        QueryExecutor queryExecutor = getQueryExecutor(query.getJoinTarget().getSystem());
         //System.out.println(sql_translated);
-        return result;
+        return queryExecutor.execute(sql, query.getTimeout());
+    }
+    public Object execute(String query) throws Exception {
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book-stream-output-topic", "book_stream");
+        log.info("Executing query {}", query);
+        log.info("Joining on side postgres with join type regular join");
+        SqlQuerey sqlQuerey1 = new SqlQuerey(query);
+        sqlQuerey1.setJoinSide(postgresTable);
+        sqlQuerey1.setJoinType(JoinType.JOIN);
+        Object result1 = execute(sqlQuerey1);
+        PrintOutput.printResult(result1);
+        log.info("Joining on side postgres with join type semi join");
+        SqlQuerey sqlQuerey2 = new SqlQuerey(query);
+        sqlQuerey2.setJoinSide(postgresTable);
+        sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
+        Object result2 = execute(sqlQuerey2);
+        PrintOutput.printResult(result2);
+        log.info("Joining on side kafka with join type regular join");
+        SqlQuerey sqlQuerey3 = new SqlQuerey(query);
+        sqlQuerey3.setJoinSide(kafkaTable);
+        sqlQuerey3.setJoinType(JoinType.JOIN);
+        Object result3 = execute(sqlQuerey3);
+        PrintOutput.printResult(result3);
+        log.info("Joining on side kafka with join type semi join");
+        SqlQuerey sqlQuerey4 = new SqlQuerey(query);
+        sqlQuerey4.setJoinSide(kafkaTable);
+        sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
+        Object result4 = execute(sqlQuerey4);
+        System.out.println("Output = " + result4);
+        PrintOutput.printResult(result4);
+        return result1;
     }
 }

@@ -1,5 +1,7 @@
 package org.example.sql;
 
+import java.util.Objects;
+
 public class Table{
     String system = null;
     String db = null;
@@ -32,7 +34,20 @@ public class Table{
     public String getDb() {
         return db;
     }
-     @Override
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        Table table = (Table) o;
+
+        return Objects.equals(system, table.system)
+                && Objects.equals(db, table.db)
+                && Objects.equals(name, table.name);
+    }
+
+    @Override
      public String toString() {
          String base = system + "." + db + "." + name;
          return alias != null ? base + " AS " + alias : base;

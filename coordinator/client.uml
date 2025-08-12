@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Diagram>
+  <ID>JAVA</ID>
+  <OriginalElement>/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/coordinator/client</OriginalElement>
+  <nodes>
+    <node x="2059.5" y="2000.5">org.example.stat.UniversalStat</node>
+    <node x="2846.0" y="4658.5">org.example.connection.HiveQueryExecutor</node>
+    <node x="2838.0" y="2514.5">org.example.delegationEngine.DelegationEngine</node>
+    <node x="-70.5" y="-141.5">org.example.sql.Variable</node>
+    <node x="2310.0" y="4674.5">org.example.Main</node>
+    <node x="2197.0" y="1002.5">org.example.connection.ScriptRunner</node>
+    <node x="-245.0" y="1230.5">org.example.sql.Table</node>
+    <node x="2846.0" y="2086.5">org.example.connection.QueryExecutor</node>
+    <node x="1576.5" y="658.5">org.example.util.Logger</node>
+    <node x="2322.0" y="1688.5">org.example.connection.KafkaConsumer</node>
+    <node x="1823.5" y="2490.5">org.example.util.document</node>
+    <node x="177.5" y="2902.5">org.example.sql.SqlQuerey</node>
+    <node x="1576.0" y="2046.5">org.example.sql.QueryParser</node>
+    <node x="1372.0" y="452.5">org.example.stat.Stat</node>
+    <node x="1209.5" y="694.5">org.example.util.HashUtil</node>
+    <node x="2443.5" y="2610.5">org.example.stat.PostgresStat</node>
+    <node x="1842.0" y="954.5">org.example.sql.Sql</node>
+    <node x="849.5" y="618.5">org.example.sql.Condition</node>
+    <node x="2066.0" y="4276.5">org.example.connection.FlinkQueryExecutor</node>
+    <node x="75.5" y="682.5">org.example.sql.SqlDialectTranslator.Dialect</node>
+    <node x="2129.5" y="3446.5">org.example.stat.KafkaStat</node>
+    <node x="697.0" y="462.5">org.example.sql.KafkaSqlDialect</node>
+    <node x="602.5" y="656.5">org.example.util.Pair</node>
+    <node x="1769.5" y="4624.5">org.example.connection.KsqlDBQueryExecutor</node>
+    <node x="1585.0" y="1342.5">org.example.connection.CalaciteKafkaQueryExecutor</node>
+    <node x="852.0" y="1266.5">org.example.sql.Conditions</node>
+    <node x="1506.0" y="4262.5">org.example.connection.PostgresQueryExecutor</node>
+    <node x="2108.0" y="1368.5">org.example.sql.QueryParser.TableInfo</node>
+    <node x="1229.0" y="1342.5">org.example.sql.DataTypeMap</node>
+    <node x="2390.0" y="1206.5">org.example.stat.ColumnStats</node>
+    <node x="4.5" y="2022.5">org.example.sql.Join</node>
+    <node x="1442.0" y="2586.5">org.example.sql.QueryParserTest</node>
+    <node x="688.0" y="1750.5">org.example.sql.JoinType</node>
+    <node x="389.0" y="1974.5">org.example.sql.Subquery</node>
+    <node x="86.0" y="1292.5">org.example.connection.DebugQueryExecutor</node>
+    <node x="2660.0" y="3382.5">org.example.connection.ContainerConnection</node>
+    <node x="2651.5" y="4274.5">org.example.connection.ConnectionManager</node>
+    <node x="208.5" y="462.5">org.example.sql.SqlDialectTranslator</node>
+    <node x="1623.0" y="3482.5">org.example.stat.KafkaStatTest</node>
+    <node x="180.0" y="4602.5">org.example.sql.SqlQuereyTest</node>
+    <node x="1802.0" y="1750.5">org.example.connection.SimulateKafkaConsumer</node>
+  </nodes>
+  <notes />
+  <edges>
+    <edge source="org.example.stat.KafkaStat" target="org.example.connection.KafkaConsumer" relationship="TO_ONE">
+      <point x="0.0" y="-94.5" />
+      <point x="2355.0" y="2581.0" />
+      <point x="2555.0" y="2581.0" />
+      <point x="0.0" y="132.5" />
+    </edge>
+    <edge source="org.example.sql.Join" target="org.example.sql.Variable" relationship="TO_ONE">
+      <point x="0.0" y="-158.5" />
+      <point x="155.0" y="2001.0" />
+      <point x="55.0" y="2001.0" />
+      <point x="0.0" y="242.5" />
+    </edge>
+    <edge source="org.example.stat.PostgresStat" target="org.example.stat.UniversalStat" relationship="TO_ONE">
+      <point x="0.0" y="-70.5" />
+      <point x="2615.0" y="2581.0" />
+      <point x="2815.0" y="2581.0" />
+      <point x="2815.0" y="1661.0" />
+      <point x="2295.0" y="1661.0" />
+      <point x="0.0" y="-180.5" />
+    </edge>
+    <edge source="org.example.sql.Conditions" target="org.example.sql.Condition" relationship="TO_MANY">
+      <point x="0.0" y="-134.5" />
+      <point x="1015.0" y="1221.0" />
+      <point x="1175.0" y="1221.0" />
+      <point x="1175.0" y="581.0" />
+      <point x="995.0" y="581.0" />
+      <point x="0.0" y="-122.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.Join" relationship="TO_ONE">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="2401.0" />
+      <point x="-25.0" y="2401.0" />
+      <point x="-25.0" y="1981.0" />
+      <point x="155.0" y="1981.0" />
+      <point x="0.0" y="-158.5" />
+    </edge>
+    <edge source="org.example.sql.Join" target="org.example.sql.Table" relationship="TO_ONE">
+      <point x="0.0" y="-158.5" />
+      <point x="155.0" y="2001.0" />
+      <point x="55.0" y="2001.0" />
+      <point x="55.0" y="1961.0" />
+      <point x="-65.0" y="1961.0" />
+      <point x="-65.0" y="1601.0" />
+      <point x="-105.0" y="1601.0" />
+      <point x="0.0" y="170.5" />
+    </edge>
+    <edge source="org.example.stat.KafkaStatTest" target="org.example.stat.UniversalStat" relationship="CREATE">
+      <point x="0.0" y="-58.5" />
+      <point x="1795.0" y="2461.0" />
+      <point x="2035.0" y="2461.0" />
+      <point x="2035.0" y="2441.0" />
+      <point x="2295.0" y="2441.0" />
+      <point x="0.0" y="180.5" />
+    </edge>
+    <edge source="org.example.connection.ConnectionManager" target="org.example.connection.ContainerConnection" relationship="TO_ONE">
+      <point x="0.0" y="-146.5" />
+      <point x="0.0" y="158.5" />
+    </edge>
+    <edge source="org.example.stat.KafkaStat" target="org.example.stat.UniversalStat" relationship="TO_ONE">
+      <point x="0.0" y="-94.5" />
+      <point x="2355.0" y="2581.0" />
+      <point x="2555.0" y="2581.0" />
+      <point x="2555.0" y="2481.0" />
+      <point x="2815.0" y="2481.0" />
+      <point x="2815.0" y="1661.0" />
+      <point x="2295.0" y="1661.0" />
+      <point x="0.0" y="-180.5" />
+    </edge>
+    <edge source="org.example.sql.Subquery" target="org.example.sql.Conditions" relationship="TO_ONE">
+      <point x="0.0" y="-206.5" />
+      <point x="575.0" y="1721.0" />
+      <point x="1195.0" y="1721.0" />
+      <point x="1195.0" y="1241.0" />
+      <point x="1015.0" y="1241.0" />
+      <point x="0.0" y="-134.5" />
+    </edge>
+    <edge source="org.example.sql.Table" target="org.example.sql.SqlQuerey" relationship="TO_ONE">
+      <point x="0.0" y="170.5" />
+      <point x="-105.0" y="2881.0" />
+      <point x="355.0" y="2881.0" />
+      <point x="0.0" y="-638.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.Conditions" relationship="TO_ONE">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="2401.0" />
+      <point x="1195.0" y="2401.0" />
+      <point x="1195.0" y="1241.0" />
+      <point x="1015.0" y="1241.0" />
+      <point x="0.0" y="-134.5" />
+    </edge>
+    <edge source="org.example.stat.UniversalStat" target="org.example.stat.ColumnStats" relationship="TO_MANY">
+      <point x="0.0" y="-180.5" />
+      <point x="2295.0" y="1641.0" />
+      <point x="2615.0" y="1641.0" />
+      <point x="0.0" y="194.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.Subquery" relationship="TO_MANY">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="1941.0" />
+      <point x="575.0" y="1941.0" />
+      <point x="0.0" y="-206.5" />
+    </edge>
+    <edge source="org.example.sql.Subquery" target="org.example.sql.Variable" relationship="TO_MANY">
+      <point x="0.0" y="-206.5" />
+      <point x="575.0" y="441.0" />
+      <point x="55.0" y="441.0" />
+      <point x="0.0" y="242.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.Variable" relationship="TO_MANY">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="2401.0" />
+      <point x="1555.0" y="2401.0" />
+      <point x="1555.0" y="441.0" />
+      <point x="55.0" y="441.0" />
+      <point x="0.0" y="242.5" />
+    </edge>
+    <edge source="org.example.sql.QueryParserTest" target="org.example.sql.QueryParser" relationship="CREATE">
+      <point x="0.0" y="-94.5" />
+      <point x="1595.0" y="2561.0" />
+      <point x="1775.0" y="2561.0" />
+      <point x="0.0" y="134.5" />
+    </edge>
+    <edge source="org.example.sql.QueryParser" target="org.example.sql.QueryParser.TableInfo" relationship="TO_MANY">
+      <point x="0.0" y="-134.5" />
+      <point x="1775.0" y="1721.0" />
+      <point x="2175.0" y="1721.0" />
+      <point x="0.0" y="32.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.Table" relationship="TO_MANY">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="2401.0" />
+      <point x="-65.0" y="2401.0" />
+      <point x="-65.0" y="1601.0" />
+      <point x="-105.0" y="1601.0" />
+      <point x="0.0" y="170.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuereyTest" target="org.example.sql.SqlQuerey" relationship="CREATE">
+      <point x="0.0" y="-178.5" />
+      <point x="0.0" y="638.5" />
+    </edge>
+    <edge source="org.example.stat.KafkaStatTest" target="org.example.connection.SimulateKafkaConsumer" relationship="CREATE">
+      <point x="0.0" y="-58.5" />
+      <point x="1795.0" y="2461.0" />
+      <point x="2035.0" y="2461.0" />
+      <point x="0.0" y="70.5" />
+    </edge>
+    <edge source="org.example.sql.Subquery" target="org.example.sql.Table" relationship="TO_ONE">
+      <point x="0.0" y="-206.5" />
+      <point x="575.0" y="1621.0" />
+      <point x="-65.0" y="1621.0" />
+      <point x="-65.0" y="1601.0" />
+      <point x="-105.0" y="1601.0" />
+      <point x="0.0" y="170.5" />
+    </edge>
+    <edge source="org.example.stat.PostgresStat" target="org.example.connection.QueryExecutor" relationship="TO_ONE">
+      <point x="0.0" y="-70.5" />
+      <point x="2615.0" y="2581.0" />
+      <point x="2815.0" y="2581.0" />
+      <point x="2815.0" y="2501.0" />
+      <point x="3075.0" y="2501.0" />
+      <point x="0.0" y="94.5" />
+    </edge>
+    <edge source="org.example.delegationEngine.DelegationEngine" target="org.example.connection.QueryExecutor" relationship="TO_MANY">
+      <point x="0.0" y="-166.5" />
+      <point x="0.0" y="94.5" />
+    </edge>
+    <edge source="org.example.sql.SqlQuerey" target="org.example.sql.JoinType" relationship="TO_ONE">
+      <point x="0.0" y="-638.5" />
+      <point x="355.0" y="2401.0" />
+      <point x="795.0" y="2401.0" />
+      <point x="0.0" y="70.5" />
+    </edge>
+    <edge source="org.example.sql.Condition" target="org.example.sql.Variable" relationship="TO_ONE">
+      <point x="0.0" y="-122.5" />
+      <point x="995.0" y="441.0" />
+      <point x="55.0" y="441.0" />
+      <point x="0.0" y="242.5" />
+    </edge>
+  </edges>
+  <settings layout="Hierarchic Compact" zoom="0.4193038970220374" showDependencies="true" x="1543.4999999999998" y="3405.3507839999997" />
+  <SelectedNodes />
+  <Categories>
+    <Category>Constructors</Category>
+    <Category>Fields</Category>
+    <Category>Inner Classes</Category>
+    <Category>Methods</Category>
+    <Category>Properties</Category>
+  </Categories>
+  <SCOPE>All</SCOPE>
+  <VISIBILITY>private</VISIBILITY>
+</Diagram>
+

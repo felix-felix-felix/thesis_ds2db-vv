@@ -23,6 +23,11 @@ public class Join {
     public Variable getRightVar() {
         return rightVar;
     }
+    public Variable getVar(Table table) {
+        if (table.equals(leftSource)) return leftVar;
+        if (table.equals(rightSource)) return rightVar;
+        return null;
+    }
      @Override
      public String toString() {
          return "JOIN " + rightSource + " ON " + leftSource.getAlias() + "." + leftVar +

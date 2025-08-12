@@ -7,7 +7,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testSelectWithAliasAndFrom() {
-        String sql = "SELECT a.id, a.amount AS amt FROM kafka.sales.orders AS a";
+        String sql = "SELECT a.id, a.amount AS amt FROM kafka.sales.orders AS a LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertEquals(sql, query.getSqlQuery());
@@ -27,7 +27,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testSelectFromTwoSources() {
-        String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b";
+        String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertEquals(2, query.getSelect().size());
@@ -41,7 +41,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testJoinParsing() {
-        String sql = "SELECT a.id FROM kafka.sales.orders AS a JOIN postgres.pgdb.products AS b ON a.product_id = b.id";
+        String sql = "SELECT a.id FROM kafka.sales.orders AS a JOIN postgres.pgdb.products AS b ON a.product_id = b.id LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertEquals(1, query.getSelect().size());
@@ -59,7 +59,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testWhereWithLiteralsAndColumns() {
-        String sql = "SELECT a.id FROM kafka.sales.orders AS a WHERE a.volume > 100";
+        String sql = "SELECT a.id FROM kafka.sales.orders AS a WHERE a.volume > 100 LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertNotNull(query.getWhere());
@@ -71,7 +71,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testWhereWithStringLiteral() {
-        String sql = "SELECT b.name FROM postgres.pgdb.products AS b WHERE b.name != 'test'";
+        String sql = "SELECT b.name FROM postgres.pgdb.products AS b WHERE b.name != 'test' LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertEquals(1, query.getWhere().getConditions().size());
@@ -81,7 +81,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testGroupByClause() {
-        String sql = "SELECT a.customer_id FROM kafka.sales.orders AS a GROUP BY a.customer_id";
+        String sql = "SELECT a.customer_id FROM kafka.sales.orders AS a GROUP BY a.customer_id LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertNotNull(query.getGroupBy());
@@ -92,7 +92,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testOrderByClause() {
-        String sql = "SELECT a.id FROM kafka.sales.orders AS a ORDER BY a.id";
+        String sql = "SELECT a.id FROM kafka.sales.orders AS a ORDER BY a.id LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         assertNotNull(query.getOrderBy());
@@ -104,7 +104,7 @@ public class SqlQuereyTest {
     public void testFullQueryWithSelectFromWhere() {
         String sql = "SELECT a.id AS aid, b.name as bname " +
                 "FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
-                "WHERE a.product_id = b.id AND a.volume > 30 AND b.name != 'name1'";
+                "WHERE a.product_id = b.id AND a.volume > 30 AND b.name != 'name1' LIMIT 1";
 
         SqlQuerey query = new SqlQuerey(sql);
         assertEquals(sql, query.getSqlQuery());
@@ -137,7 +137,7 @@ public class SqlQuereyTest {
     @Test
     public void testImplicitJoinConvertedToExplicitJoin() {
         String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
-                "WHERE a.product_id = b.id AND a.amount > 100";
+                "WHERE a.product_id = b.id AND a.amount > 100 LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         // Validate that a JOIN was created from WHERE
@@ -161,7 +161,7 @@ public class SqlQuereyTest {
 
     @Test
     public void testNoJoinWhenSameSource() {
-        String sql = "SELECT a.id FROM kafka.sales.orders AS a WHERE a.amount > 100 AND a.price < 50";
+        String sql = "SELECT a.id FROM kafka.sales.orders AS a WHERE a.amount > 100 AND a.price < 50 LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         // No join should be created
@@ -176,7 +176,7 @@ public class SqlQuereyTest {
     @Test
     public void testJoinOnlyIfNotLiteral() {
         String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
-                "WHERE a.product_id = b.id AND b.name != 'abc'";
+                "WHERE a.product_id = b.id AND b.name != 'abc' LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         // Join condition exists
@@ -197,7 +197,7 @@ public class SqlQuereyTest {
     @Test
     public void testInvalidJoinNotCreated() {
         String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
-                "WHERE a.product_id = 'abc' AND b.name = 'xyz'";
+                "WHERE a.product_id = 'abc' AND b.name = 'xyz' LIMIT 1";
         SqlQuerey query = new SqlQuerey(sql);
 
         // No join should be created since both sides are literals or scalar

@@ -196,6 +196,11 @@ public class FlinkQueryExecutor implements QueryExecutor {
         return rs;
     }
 
+
+    @Override
+    public Object execute(String sql, Float timeout) throws Exception {
+        return execute(sql);
+    }
     @Override
     public List<String> getKeys(String table) {
         return List.of();

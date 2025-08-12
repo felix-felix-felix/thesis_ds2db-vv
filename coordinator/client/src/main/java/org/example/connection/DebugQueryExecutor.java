@@ -26,6 +26,11 @@ public class DebugQueryExecutor implements QueryExecutor {
     }
 
     @Override
+    public Object execute(String sql, Float timeout) throws Exception {
+        return execute(sql);
+    }
+
+    @Override
     public List<String> getKeys(String table) {
         return List.of();
     }
