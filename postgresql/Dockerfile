@@ -6,7 +6,6 @@ RUN apt-get update && apt-get install -y \
     gnupg \
     curl \
     net-tools \
-    software-properties-common \
     make \
     gcc \
     librdkafka-dev \

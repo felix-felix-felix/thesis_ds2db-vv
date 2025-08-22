@@ -43,7 +43,7 @@
               <finalName>kafka-artificial-producer</finalName>
               <transformers>
                 <transformer>
-                  <mainClass>com.example.KafkaArtificialDataProducer</mainClass>
+                  <mainClass>com.example.KafkaAritificialDataProducer</mainClass>
                 </transformer>
               </transformers>
             </configuration>

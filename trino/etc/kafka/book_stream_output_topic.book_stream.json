@@ -1,0 +1,55 @@
+{
+  "tableName": "book_stream",
+  "schemaName": "book_stream_output_topic",
+  "topicName": "book_stream_output_topic",
+  "key": {
+    "dataFormat": "raw",
+    "fields": [
+      {
+        "name": "kafka_key",
+        "type": "VARCHAR",
+        "hidden": "false"
+      }
+    ]
+  },
+  "message": {
+    "dataFormat": "csv",
+    "fields": [
+      { "name": "tuple_id",
+        "mapping": "0",
+        "type": "BIGINT"
+      },
+      {
+        "name": "book_id",
+        "mapping": "1",
+        "type": "BIGINT"
+      },
+      {
+        "name": "author",
+        "mapping": "2",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "title",
+        "mapping": "3",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "linenumber",
+        "mapping": "4",
+        "type": "BIGINT"
+      },
+      {
+        "name": "line",
+        "mapping": "5",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "timestamp",
+        "mapping": "6",
+        "type": "VARCHAR"
+      }
+    ]
+  }
+}
+

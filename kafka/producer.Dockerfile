@@ -22,13 +22,15 @@ FROM openjdk:17
 #FROM openjdk:8-jdk
 
 WORKDIR /app
-COPY --from=builder /app/target/kafka-producer-1.0.jar app.jar
+COPY --from=builder /app/target/kafka-file-producer.jar app.jar
+COPY --from=builder /app/target/kafka-artificial-producer.jar app2.jar
 COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar linearroad.jar
 
 
 
 COPY data/kafka_data /app/data/kafka_data
 CMD ["java", "-jar", "app.jar"]
+#CMD ["java", "-jar", "app2.jar"]
 #CMD ["java", "-jar", "/app/linearroad.jar", \
 #"--linearroad.data.path=/app/data/kafka_data/datadriverTestData/datafile3hours.dat", \
 #"--linearroad.kafka.bootstrapservers=kafka:29092", \

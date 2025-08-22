@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 
-containers=("coordinator" "kafka" "postgres" "trino")
+
+containers=("$@")
+
+if [ ${#containers[@]} -eq 0 ]; then
+  containers=("client" "kafka" "postgres" "trino")
+fi
 
 declare -A ips
 for c in "${containers[@]}"; do

@@ -1,10 +1,11 @@
 FROM nicolaka/netshoot:latest
 
 # install tcdump and py 
-RUN apk add --no-cache tcpdump bash coreutils gawk  python3 py3-pip
+RUN apk add --no-cache tcpdump bash coreutils gawk  python3 py3-pip docker-cli
 # create venv and install flask 
 RUN python3 -m venv /venv && \
-    /venv/bin/pip install --no-cache-dir flask
+    /venv/bin/pip install --no-cache-dir flask && \
+    /venv/bin/pip install --no-cache-dir docker
 # copy actual script 
 COPY analyze_net_traffic.sh /app/analyze_net_traffic.sh
 RUN chmod +x /app/analyze_net_traffic.sh

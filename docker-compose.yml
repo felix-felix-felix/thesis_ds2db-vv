@@ -8,20 +8,49 @@ services:
     networks:
       - ds2db-network
 
-  coordinator:
-    container_name: 'coordinator'
+  client:
+    container_name: 'client'
     build:
       context: .
-      dockerfile: coordinator/Dockerfile
+      dockerfile: client/Dockerfile
     networks:
       - ds2db-network
     volumes:
       - ./psql/scripts:/scripts/psql
       - ./data:/data 
     environment:
-      - SCHEMA_REGISTRY_URL=http://schema-registry:8081
+      SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+      CONNECTOR_NAME: "jdbc_postgres_source"
+      POSTGRES_HOST: "postgres"
+      POSTGRES_PORT: "5432"
+      POSTGRES_NAME: "pgdb"
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+      KAFKA_HOST: "kafka"
+      KAFKA_PORT: "29092"
+      KAFKA_TOPIC: "book_stream_output_topic"
+      KSQL_HOST: "ksql"
+      KSQL_PORT: "8088"
+      KSQL_TOPIC: "book_stream_output_topic"
+      KSQL_FORMAT: "json"
+      KSQL_PARTITIONS: "1"
+      KSQL_OFFSET: "latest"
+      KAFKA_CONNECT_HOST: "kafka-connect"
+      KAFKA_CONNECT_PORT: "8083"
+      KAFKA_SCHEMA_REG_HOST: "schema-registry"
+      KAFKA_SCHEMA_REG_PORT: "8081"
+      JDBC_TOPIC_PREFIX: "jdbc-"
+      JDBC_POLL_INTERVAL_MS: "5000"
+      JDBC_CONNECT_MODE: "bulk"
+      KAFKA_FDW_FORMAT: "stream"
+      KAFKA_FDW_BATCH_SIZE: "100"
+      KAFKA_FDW_BUFFER_DELAY: "10"
     depends_on:
       - postgres
+      - kafka
+      - kafka-producer
+      - ksqldb-server
+      - schema-registry
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.0
@@ -133,6 +162,7 @@ services:
       ds2db-network:
         aliases:
           - ksqldb-server
+          - ksql
 
   ksqldb-cli:
     container_name: 'ksqldb-cli'
@@ -190,6 +220,8 @@ services:
       ds2db-network:
         aliases:
           - postgres-db
+          - postgresql
+          - postgres
     volumes:
       - ./postgresql/scripts/setup/init.sql:/docker-entrypoint-initdb.d/init.sql
       - postgres_data:/var/lib/postgresql/data
@@ -212,17 +244,6 @@ services:
     networks:
       - ds2db-network
 
-  sqlline:
-    container_name: 'sqlline'
-    build:
-      context: .
-      dockerfile: sqlline.Dockerfile
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-        - ds2db-network
-
   network-sniffer:
     container_name: 'sniffer'
     build:
@@ -234,7 +255,7 @@ services:
       - ./data/networktraffic:/data/networktraffic
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
-      - coordinator
+      - client
       - kafka
       - postgres
       - trino

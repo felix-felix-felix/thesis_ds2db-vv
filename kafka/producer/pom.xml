@@ -75,7 +75,7 @@
               <finalName>kafka-artificial-producer</finalName>
               <transformers>
                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  <mainClass>com.example.KafkaArtificialDataProducer</mainClass>
+                  <mainClass>com.example.KafkaAritificialDataProducer</mainClass>
                 </transformer>
               </transformers>
             </configuration>

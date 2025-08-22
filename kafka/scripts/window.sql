@@ -6,10 +6,10 @@ CREATE STREAM book_stream (
   linenumber INTEGER,
   line VARCHAR
 ) WITH (
-  KAFKA_TOPIC='book-stream-output-topic',
+  KAFKA_TOPIC='book_stream_output_topic',
   VALUE_FORMAT='JSON'
 );
-PRINT 'book-stream-output-topic' FROM BEGINNING LIMIT 10;
+PRINT 'book_stream_output_topic' FROM BEGINNING LIMIT 10;
 -- what does work : 
 CREATE TABLE avg_lin_num_per_min AS
 SELECT

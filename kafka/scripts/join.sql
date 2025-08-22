@@ -6,7 +6,7 @@ CREATE STREAM book_stream (
   linenumber INTEGER,
   line VARCHAR
 ) WITH (
-  KAFKA_TOPIC='book-stream-output-topic',
+  KAFKA_TOPIC='book_stream_output_topic',
   VALUE_FORMAT='DELIMITED'
 );
 

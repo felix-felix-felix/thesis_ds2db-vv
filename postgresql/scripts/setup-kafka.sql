@@ -17,7 +17,7 @@ CREATE FOREIGN TABLE kafka_books (
 )
 SERVER kafka_server
 OPTIONS (
-    topic 'book-stream-output-topic',
+    topic 'book_stream_output_topic',
     format 'csv'
 );
 

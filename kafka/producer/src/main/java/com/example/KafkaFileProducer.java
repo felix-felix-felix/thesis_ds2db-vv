@@ -83,7 +83,7 @@ public class KafkaFileProducer {
             String value = String.format("%d,%d,\"%s\",\"%s\",%d,\"%s\",\"%s\"",
                     sequenceNumber, bookId, author, title, lineNumber++, line.replace("\"", "\"\""), timestamp);
 
-            producer.send(new ProducerRecord<>("book-stream-output-topic", null, value));
+            producer.send(new ProducerRecord<>("book_stream_output_topic", null, value));
 
             Thread.sleep(LINE_DELAY_MS);
         }
