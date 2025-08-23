@@ -45,6 +45,8 @@ services:
       KAFKA_FDW_FORMAT: "stream"
       KAFKA_FDW_BATCH_SIZE: "100"
       KAFKA_FDW_BUFFER_DELAY: "10"
+      SNIFFER_HOST: "sniffer"
+      SNIFFER_PORT: "5000"
     depends_on:
       - postgres
       - kafka
@@ -249,7 +251,6 @@ services:
     build:
       context: util/sniffer
       dockerfile: Dockerfile
-    network_mode: host
     privileged: true
     volumes:
       - ./data/networktraffic:/data/networktraffic
@@ -260,6 +261,10 @@ services:
       - postgres
       - trino
     restart: unless-stopped
+    networks:
+      ds2db-network:
+        aliases:
+          - sniffer
     
 volumes:
   postgres_data:

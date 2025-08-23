@@ -14,7 +14,8 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.*;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class Executor {
@@ -23,6 +24,11 @@ public class Executor {
     private final Map<String,KafkaConsumer> kafkaConsumers = new HashMap<>();
     private final KsqlDBQueryExecutor kafkaQueryExecutor;
     private final PostgresQueryExecutor postgresQueryExecutor;
+
+
+    private final ExecutorService asyncPool = Executors.newFixedThreadPool(
+            Math.max(4, Runtime.getRuntime().availableProcessors())
+    );
 
     public Executor() {
         kafkaQueryExecutor = new KsqlDBQueryExecutor();
@@ -87,6 +93,17 @@ public class Executor {
             throw new RuntimeException(e);
         }
     }
+    public CompletableFuture<Void> executeAsync(String system, String sql) {
+        return CompletableFuture.runAsync(() -> execute(system, sql), asyncPool);
+    }
+
+    public CompletableFuture<Void> executeAsync(String system, String sql, Float timeout) {
+        return CompletableFuture.runAsync(() -> execute(system, sql, timeout), asyncPool);
+    }
+
+    public <T> CompletableFuture<T> supplyAsync(Supplier<T> supplier) {
+        return CompletableFuture.supplyAsync(supplier, asyncPool);
+    }
     public Stream<List<String>> consumeRecords(String system, String topic, Duration pollDuration, List<Integer> positions) {
         if (system == null || system.isEmpty()) {
             throw new IllegalArgumentException("system is null or empty");
@@ -114,5 +131,9 @@ public class Executor {
     public void close() {
         kafkaQueryExecutor.close();
         postgresQueryExecutor.close();
+    }
+
+    public java.util.concurrent.Executor getAsyncPool() {
+        return asyncPool;
     }
 }

@@ -1,0 +1,61 @@
+{
+  "tableName": "random_data",
+  "schemaName": "random_data_topic",
+  "topicName": "random_data_topic",
+  "key": {
+    "dataFormat": "raw",
+    "fields": [
+      {
+        "name": "kafka_key",
+        "type": "VARCHAR",
+        "hidden": "false"
+      }
+    ]
+  },
+  "message": {
+    "dataFormat": "csv",
+    "fields": [
+      {
+        "name": "timestamp",
+        "mapping": "0",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "dist",
+        "mapping": "1",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "key",
+        "mapping": "2",
+        "type": "BIGINT"
+      },
+      {
+        "name": "data",
+        "mapping": "3",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "a",
+        "mapping": "4",
+        "type": "BIGINT"
+      },
+      {
+        "name": "b",
+        "mapping": "5",
+        "type": "BIGINT"
+      },
+      {
+        "name": "c",
+        "mapping": "6",
+        "type": "BIGINT"
+      },
+      {
+        "name": "d",
+        "mapping": "7",
+        "type": "BIGINT"
+      }
+    ]
+  }
+}
+

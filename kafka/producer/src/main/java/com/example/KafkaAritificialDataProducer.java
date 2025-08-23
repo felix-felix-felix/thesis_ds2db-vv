@@ -63,9 +63,14 @@ public class KafkaAritificialDataProducer {
                     for (int i = 0; i < cfg.ratePerSec; i++) {
                         double value = dist.sample();
                         String data = genRandomString(rand, rand.nextInt(100));
+                        int cond1 = rand.nextInt(2);
+                        int cond2 = rand.nextInt(2);
+                        int cond3 = rand.nextInt(2);
+                        int cond4 = rand.nextInt(2);
+
                         String message = String.format(
-                                "%d,\"%s\",%.4f,\"%s\"",
-                                System.currentTimeMillis(), cfg.distType, value, data
+                                "%d,\"%s\",%.0f,\"%s\",%d,%d,%d,%d",
+                                System.currentTimeMillis(), cfg.distType, value, data, cond1, cond2, cond3, cond4
                         );
                         producer.send(new ProducerRecord<>(topic, null, message));
                     }
@@ -96,6 +101,7 @@ public class KafkaAritificialDataProducer {
                 long durationSec = 5 + rand.nextInt(16);
                 totalTime += durationSec;
                 ConfigLine cfg = new ConfigLine(seed, distType, mean, stdDev, ratePerSec, durationSec);
+                seed = rand.nextLong();
                 writer.write(cfg.toCsv() + "\n");
                 writer.flush();
                 configs.add(cfg);
@@ -129,7 +135,7 @@ public class KafkaAritificialDataProducer {
         String csvFile = "data_random_run.csv";
         Float totalTimeHours = 8.0f;
         String bootstrap = "kafka:29092";
-        String topic = "artificial-data";
+        String topic = "random_data_topic";
         List<ConfigLine> configs;
         try {
             configs = loadConfigFromCsv(csvFile);

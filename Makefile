@@ -8,6 +8,7 @@ build:
 	sudo docker compose up -d --build
 .PHONY: start 
 start: 
+	#export HOST_GATEWAY=$(ip route | awk '/default/ { print $3 }')
 	docker compose up -d
 
 .PHONY: flink psql
