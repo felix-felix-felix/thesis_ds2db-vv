@@ -50,9 +50,9 @@ public class TrinoContainerExecutor {
             }
             int exitCode = process.waitFor();
             log.info("Exit code: " + exitCode);
-            assert exitCode == 0;
-        }catch (AssertionError e) {
-          log.error(e.getMessage() + " " + PrintOutput.toStringResult(output));
+            if (exitCode != 0) {
+                log.error(PrintOutput.toStringResult(output));
+            }
         } catch (Exception e) {
             log.error(e.getMessage() + command);
         }

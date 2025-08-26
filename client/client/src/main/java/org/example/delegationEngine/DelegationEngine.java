@@ -129,7 +129,7 @@ public class DelegationEngine {
     }
 
 
-    private String registerPostgresqlToKafka1(Sql sourceQuery) {
+    private String registerPostgresqlToKafka(Sql sourceQuery) {
         String table = null;
 
         String name = "table_" + HashUtil.hashString("postgresql" + sourceQuery.toString() + System.nanoTime());
@@ -199,7 +199,13 @@ public class DelegationEngine {
         }
 
         String primery_key = executor.getExecutor("postgres").getKeys(from).get(0);
-        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(from, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " + DataTypeMap.psqlDataTypeToKafka(s.getSecond())).collect(Collectors.joining(", "));
+
+        String varsNameAndDataTypes = executor.getExecutor("postgres")
+                .getDatatypes(from, sourceQuery.getSelectNames(false))
+                .stream()
+                .map(s -> s.getFirst() + " " + DataTypeMap.kafkaTypeToKsqlCompatible(DataTypeMap.psqlDataTypeToKafka(s.getSecond())))
+                .collect(Collectors.joining(", "));
+
         String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
@@ -218,7 +224,7 @@ public class DelegationEngine {
         return table;
     }
 
-    private CompletableFuture<String> registerPostgresqlToKafka(Sql sourceQuery) {
+    private CompletableFuture<String> registerPostgresqlToKafka1(Sql sourceQuery) {
         return CompletableFuture.supplyAsync(() -> {
                     String name = "table_" + HashUtil.hashString("postgresql" + sourceQuery.toString() + System.nanoTime());
                     return name.substring(0, nameLength);
@@ -336,7 +342,7 @@ public class DelegationEngine {
     private String registerTable(Sql sql, String source, String target) {
         if ("postgresql".equals(source) && "kafka".equals(target)) {
             log.info("registering PostgreSQL select query result as table in Kafka");
-            return registerPostgresqlToKafka(sql).join();
+            return registerPostgresqlToKafka(sql);
         } else if ("kafka".equals(source) && "postgresql".equals(target)) {
             log.info("registering Kafka select query result as table in PostgreSQL");
             return registerKafkaToPostgresql(sql).join();

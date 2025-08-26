@@ -376,7 +376,7 @@ public class Main {
         Random rnd = new Random(seed);
         Duration duration = Duration.ofHours(4);
 
-        duration = Duration.ofMinutes(20);
+        //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             Collections.shuffle(selectPool, rnd);
