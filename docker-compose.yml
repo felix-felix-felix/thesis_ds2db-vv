@@ -21,6 +21,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
+      EXECUTION_ENV: "docker_container"
       SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
       CONNECTOR_NAME: "jdbc_postgres_source"
       POSTGRES_HOST: "postgres"

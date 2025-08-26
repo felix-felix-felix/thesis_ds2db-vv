@@ -2,6 +2,7 @@ package org.example.connection.Executors;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import io.confluent.ksql.api.client.exception.KsqlClientException;
 import org.example.conf.Config;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,9 +22,12 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public class KsqlDBQueryExecutor implements QueryExecutor {
 
@@ -129,29 +133,63 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         CompletableFuture<ExecuteStatementResult> result = client.executeStatement(sql, properties);
         return result.get();
     }
+
     private List<Row> executeStatement(String sql, float timeout)
             throws ExecutionException, InterruptedException {
         List<Row> collectedRows = new ArrayList<>();
         long timeoutMillis = (long) (1000 * timeout);
         long startTime = System.currentTimeMillis();
         StreamedQueryResult streamedQueryResult = client.streamQuery(sql, properties).get();
-        try  {
+
+        try {
             while (System.currentTimeMillis() - startTime < timeoutMillis) {
                 long remainingTime = timeoutMillis - (System.currentTimeMillis() - startTime);
                 if (remainingTime <= 0) break;
-                Row row = streamedQueryResult.poll();
+
+                CompletableFuture<Row> futureRow = CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return streamedQueryResult.poll();
+                    } catch (Exception e) {
+                        log.error("Polling failed", e);
+                        return null;
+                    }
+                });
+
+                Row row = null;
+                try {
+                    row = futureRow.get(remainingTime, TimeUnit.MILLISECONDS);
+                } catch (TimeoutException te) {
+                    log.warn("Row poll timed out after {} ms", remainingTime);
+                    break;
+                }
+
                 if (row != null) {
                     collectedRows.add(row);
                 } else {
                     break;
                 }
             }
-        } finally {
-            String queryId = streamedQueryResult.queryID();
-            client.terminatePushQuery(queryId).get();
+        } catch (Exception e) {
+            log.error("KsqlDB query failed", e);
         }
+        finally {
+            try {
+                String queryId = streamedQueryResult.queryID();
+                client.terminatePushQuery(queryId).get();
+            } catch (ExecutionException e) {
+                if (e.getCause() instanceof KsqlClientException &&
+                        e.getCause().getMessage().contains("No query with id")) {
+                    log.debug("Query already closed by ksqlDB, safe to ignore.");
+                } else {
+                   log.error("KsqlDB query failed", e);
+                }
+            }
+        }
+
+
         return collectedRows;
     }
+
 
 
     private List<Row> executeStreamingQuery(String sql) throws ExecutionException, InterruptedException {
@@ -280,6 +318,23 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
 
 
         return resultList;
+    }
+
+    public boolean tableExists(String tableName) {
+        if (!connected) {
+            connect();
+        }
+        try {
+            // list all tables from ksqlDB
+            List<TableInfo> tables = client.listTables().get();
+
+            // check if the given tableName matches (case-insensitive)
+            return tables.stream()
+                    .anyMatch(t -> t.getName().equalsIgnoreCase(tableName));
+        } catch (Exception e) {
+            log.error("Failed to check if table exists in ksqlDB: {}", tableName, e);
+            return false;
+        }
     }
 
 

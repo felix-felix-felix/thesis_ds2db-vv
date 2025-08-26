@@ -6,9 +6,11 @@ FROM maven:3.9.6-eclipse-temurin-21 AS builder
 # Set workdir inside Maven image
 WORKDIR /build
 
+COPY client/client /build
+RUN mkdir -p /build/config
+COPY client/config/logback.xml /build/src/main/resources/logback.xml
 # Copy only the flink-stream-app project
 #COPY client/jars/flink-stream-app /build
-COPY client/client /build
 
 # Package the JAR
 RUN mvn clean package -DskipTests
@@ -24,10 +26,7 @@ RUN apk add --no-cache \
     jq \
     bash \
     docker-cli \
-    openrc \
     openjdk21
-
-
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk \
     PATH=$PATH:/usr/lib/jvm/java-21-openjdk/bin 

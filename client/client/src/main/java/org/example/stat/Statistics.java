@@ -70,17 +70,6 @@ public class Statistics {
         if (system.equals("kafka")) {
             kafkaStat.monitorCol(table, position);
         }
-
-        int i = 0;
-        while (!universalStat.statExists(system, table, position) && i < 150){
-            try {
-                log.info("waiting for " + system + " table " + table + " position " + position + " i " + i + "\n" + universalStat.toString());
-                i ++;
-                Thread.sleep(1000);
-            }catch (InterruptedException e) {
-                log.error(e.getMessage());
-            }
-        }
         return universalStat.getStat(system, table, position);
     }
     public List<ColumnStats> getStat(String system, String table, List<Integer> positions) {
@@ -90,15 +79,6 @@ public class Statistics {
         }
         if (system.equals("kafka")) {
             kafkaStat.monitorCol(table, positions);
-        }
-        while (
-                positions.stream().map(p-> !universalStat.statExists(system, table, p)).allMatch(Boolean::booleanValue)
-        ){
-            try {
-                Thread.sleep(50);
-            }catch (InterruptedException e) {
-                log.error(e.getMessage());
-            }
         }
         return positions.stream().map(p -> universalStat.getStat(system, table, p)).toList();
     }

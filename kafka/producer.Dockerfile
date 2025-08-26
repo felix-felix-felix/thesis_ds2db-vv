@@ -28,7 +28,6 @@ COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar linearr
 
 
 
-COPY data/kafka_data /app/data/kafka_data
 #CMD ["java", "-jar", "app.jar"]
 CMD ["java", "-jar", "app2.jar"]
 #CMD ["java", "-jar", "/app/linearroad.jar", \

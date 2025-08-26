@@ -88,11 +88,12 @@ public class DelegationEngine {
             try {
                 executor.executeAsync("kafka", ksqlSelectResultTable)
                         .exceptionally(ex -> { log.error("Kafka execution failed: {}", ex.getMessage()); return null; })
-                        .join(); // Wait for Kafka statement before proceeding
+                        .join();
             } catch (Exception e) {
                 log.error("Kafka statement error: {}", e.getMessage());
             }
 
+            // Optional timeout table
             if (sourceQuery.getTimeout() != null && false) {
                 String createWithTimeout = String.format("""
                 CREATE TABLE table_%s
@@ -128,9 +129,97 @@ public class DelegationEngine {
     }
 
 
+    private String registerPostgresqlToKafka1(Sql sourceQuery) {
+        String table = null;
+
+        String name = "table_" + HashUtil.hashString("postgresql" + sourceQuery.toString() + System.nanoTime());
+        name = name.substring(0, nameLength);
+        String select = sourceQuery.getSelect().stream().map(Object::toString).collect(Collectors.joining(", "));
+        String from = sourceQuery.getFrom().getFirst().getName();
+        String where = sourceQuery.getWhere().toString().isEmpty() ? "" : " WHERE " + sourceQuery.getWhere().toString();
+        String createSql = String.format("CREATE TABLE %s AS SELECT %s FROM %s%s;",
+                name, select, from, where);
+        try {
+            executor.execute("postgres", createSql);
+        } catch (Exception e) {
+            log.error("Failed to create table in PostgreSQL: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
+        List<String> primary_keys = executor.getExecutor("postgres").getKeys(from);
+        String primaryKey = primary_keys.getFirst();
+
+        // Build connector JSON dynamically
+
+        String connectorName = "jdbc_postgres_source";
+        String host = config.getPostgres().getHost();
+        host = host.equals("localhost") ? "postgres" : host;
+        String port = config.getPostgres().getPort();
+        String database = config.getPostgres().getDb();
+        String user = config.getPostgres().getUser();
+        String password = config.getPostgres().getPassword();
+        String topicPrefix = config.getJdbc().getTopicPrefix();
+        Integer pollInterval = config.getJdbc().getPollInterval();
+        String mode = config.getJdbc().getConnectionMode();
+        //name = "books_meta";
+        String connectorJson = String.format("""
+    {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:postgresql://%s:%s/%s",
+    "connection.user": "%s",
+    "connection.password": "%s",
+    "table.whitelist": "%s",
+    "mode": "%s",
+    "topic.prefix": "%s",
+    "poll.interval.ms": "%s",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": true,
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": false,
+    "topic.name.format": "${table}",
+    "transforms": "ExtractKey",
+    "transforms.ExtractKey.type": "org.apache.kafka.connect.transforms.ValueToKey",
+    "transforms.ExtractKey.fields": "%s"
+    }""",
+                //connectorName,  // %s 1 - Connector name
+                host, port, database,  // %s 2-4 - PostgreSQL host, port, DB name
+                user, password,  // %s 5-6 - DB credentials
+                name,  // %s 7 - Table name
+                mode,  // %s 8 - bulk/incrementing/etc.
+                topicPrefix,  // %s 9 - Kafka topic prefix
+                pollInterval,  // %s 10 - Poll interval in ms
+                primaryKey
+        );
+
+        try {
+            executor.getKsqlDBQueryExecutor().registerKafkaConnector(connectorName, connectorJson);
+            log.info("Kafka Connect registration complete for table: {}", name);
+        } catch (Exception e) {
+            log.error("Failed to register connector: {}", e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+        String primery_key = executor.getExecutor("postgres").getKeys(from).get(0);
+        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(from, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " + DataTypeMap.psqlDataTypeToKafka(s.getSecond())).collect(Collectors.joining(", "));
+        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
+        String valueFormat = config.getKsql().getFormat();
+        Integer partitions = config.getKsql().getPartition();
+
+        String kafkaCreate = String.format("""
+                CREATE STREAM %s (
+                %s
+                ) WITH (
+                KAFKA_TOPIC = '%s%s',
+                VALUE_FORMAT = '%s',
+                PARTITIONS = %s
+                );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, partitions);
+        executor.execute("kafka", kafkaCreate);
+        table = name;
+
+        return table;
+    }
+
     private CompletableFuture<String> registerPostgresqlToKafka(Sql sourceQuery) {
         return CompletableFuture.supplyAsync(() -> {
-                    //Generate unique name
                     String name = "table_" + HashUtil.hashString("postgresql" + sourceQuery.toString() + System.nanoTime());
                     return name.substring(0, nameLength);
                 }, executor.getAsyncPool())
@@ -243,19 +332,18 @@ public class DelegationEngine {
                     throw new RuntimeException(e);
                 });
     }
-    private CompletableFuture<String> registerTable(Sql sql, String source, String target) {
+
+    private String registerTable(Sql sql, String source, String target) {
         if ("postgresql".equals(source) && "kafka".equals(target)) {
             log.info("registering PostgreSQL select query result as table in Kafka");
-            return registerPostgresqlToKafka(sql);
+            return registerPostgresqlToKafka(sql).join();
         } else if ("kafka".equals(source) && "postgresql".equals(target)) {
             log.info("registering Kafka select query result as table in PostgreSQL");
-            return registerKafkaToPostgresql(sql);
+            return registerKafkaToPostgresql(sql).join();
         }
 
         log.error("Send data from source {} to {} is not supported", source, target);
-        return CompletableFuture.failedFuture(
-                new UnsupportedOperationException("Unsupported pipeline: " + source + " → " + target)
-        );
+        return null;
     }
 
 
@@ -281,7 +369,7 @@ public class DelegationEngine {
             }
         }
 
-        String table = registerTable(registerKeys, target.getSystem(), source.getSystem()).join();
+        String table = registerTable(registerKeys, target.getSystem(), source.getSystem());
         if (table == null) {
             throw new RuntimeException("register foreign key to other table failed");
         }
@@ -301,7 +389,7 @@ public class DelegationEngine {
                 .findFirst()
                 .orElse(null);
 
-        tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem()).join();
+        tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem());
         if (tableName == null || tableName.isEmpty()) {
             throw new RuntimeException("Send tables failed");
         }
@@ -327,6 +415,14 @@ public class DelegationEngine {
                     %s %s %s %s;""", select, from, join, where, query.getJoinTarget().getSystem().contains("kafka") ? " EMIT CHANGES" : "", limit).replace("\n"," ");
         //String sql_translated = SqlDialectTranslator.translate(sql, target_side.getSystem());
         String system = query.getJoinTarget().getSystem();
+        if (system.contains("kafka")) {
+            int i = 0;
+            while (i < 10) {
+                if (executor.getKsqlDBQueryExecutor().tableExists(tableName)) break;
+                i++;
+                Thread.sleep(100);
+            }
+        }
         //System.out.println(sql_translated);
         Object out = null;
         try {

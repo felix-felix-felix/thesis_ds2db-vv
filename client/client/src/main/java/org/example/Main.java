@@ -1,6 +1,7 @@
 package org.example;
 
 
+import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.TrinoContainerExecutor;
@@ -32,6 +33,7 @@ import org.slf4j.LoggerFactory;
 | `JSON_SR`   | Yes          | Yes                    | Yes            | Combines JSON + schema mgmt   |
  */
 public class Main {
+    static Config config = new Config();
     private static final Logger log = LoggerFactory.getLogger(Main.class);
     static StreamTopicTable streamTopicTable = new StreamTopicTable();
     static Executor executor = new Executor();
@@ -209,6 +211,8 @@ public class Main {
             log.info(String.format("Monitoring Join key %s %s %s", systemRight, tableRight, varRight));
             statRight = statistics.getStat(systemRight, tableRight, varRight);
         }
+        if (statLeft == null || statRight == null) {
+
         try {
 
             Map<String, Integer> valDistLeft = statLeft.getValueDistribution();
@@ -225,10 +229,15 @@ public class Main {
             onlyRight.removeAll(valDistLeft.keySet());
             int sumOnlyRight = onlyRight.stream().mapToInt(valDistRight::get).sum();
 
-            log.info(String.format("collected stat for\n%s\n%s\nsumL %s, onlyL %s, sumR %s, onlyR %s", statLeft, statRight, sumLeft, sumOnlyLeft, sumRight, sumOnlyRight));
+            log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumLeft, sumOnlyLeft, sumRight, sumOnlyRight));
+            log.info(String.format("stat left %s", statLeft));
+            log.info(String.format("stat right %s", statRight));
         } catch (Exception e) {
 
             log.error(e.getMessage() + (tableRight == null ? systemRight + " table ist null" : "" ) + " " + (tableLeft == null ? systemLeft + " table ist null " : "") + statistics.getUniversalStat().toString());
+        }
+        }else {
+            log.info("stat not ready yet");
         }
     }
 
@@ -290,7 +299,7 @@ public class Main {
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = TrinoContainerExecutor.execute(trinoQuery.replace("pgdb", "public"));
+                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")));
                 long duration = System.currentTimeMillis() - start;
                 log.info("TrinoContainerExecutor execution took " + duration + " ms");
                 return res;
@@ -418,11 +427,13 @@ public class Main {
     public static void runExperiment() {
         // wait for everything to start
         log.info("Starting experiment");
-        try {
-            Duration duration = Duration.ofMinutes(1);
-            Thread.sleep(duration.toMillis());
-        }catch (InterruptedException e) {
-            e.printStackTrace();
+        if (!config.isInIdea()){
+            try {
+                Duration duration = Duration.ofMinutes(1);
+                Thread.sleep(duration.toMillis());
+            }catch (InterruptedException e) {
+                e.printStackTrace();
+            }
         }
         TraficCaptures.startCapture();
         InitUtil.initKafkaRandomStream();
@@ -442,16 +453,24 @@ public class Main {
 
     public static void main(String[] args) {
         /*
+
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
         String sql = """
-                SELECT k.id
-                    FROM postgresql.pgdb.random_data AS p,
-                         kafka.random_data_topic.random_stream AS k
-                    WHERE k.key = p.id""";
+                SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
         SqlQuerey query = new SqlQuerey(sql);
-        mointor(query);
 
+        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
+        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        //mointor(query);
+        try {
+
+            PrintOutput.printResult(delegationEngine.execute(query));
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
          */
         runExperiment();
 

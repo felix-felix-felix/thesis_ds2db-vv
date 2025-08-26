@@ -15,7 +15,7 @@ public class DataTypeMap {
     | `NUMERIC`, `DECIMAL` | `BigDecimal`           |
     | `TIMESTAMP`          | `Instant`, `Timestamp` |
     | `BYTEA`              | `byte[]`               |
-    | `JSON`, `JSONB`      | `String`, or `Map`     |
+    | `JSON`, `JSONB`      | `String`, `Map`        |
      */
 
     private static final Map<String, String> PSQL_TO_KAFKA = new HashMap<>();
@@ -34,28 +34,50 @@ public class DataTypeMap {
         PSQL_TO_KAFKA.put("TIMESTAMP", "Instant");
         PSQL_TO_KAFKA.put("BYTEA", "byte[]");
         PSQL_TO_KAFKA.put("JSON", "String");
-        PSQL_TO_KAFKA.put("JSONB", "String");
+        PSQL_TO_KAFKA.put("JSONB", "Map");
 
         // Kafka (Java) → PostgreSQL
         KAFKA_TO_PSQL.put("INTEGER", "INTEGER");
+        KAFKA_TO_PSQL.put("INT", "INTEGER");
         KAFKA_TO_PSQL.put("LONG", "BIGINT");
         KAFKA_TO_PSQL.put("STRING", "TEXT");
         KAFKA_TO_PSQL.put("BOOLEAN", "BOOLEAN");
         KAFKA_TO_PSQL.put("DOUBLE", "DOUBLE PRECISION");
+        KAFKA_TO_PSQL.put("FLOAT", "DOUBLE PRECISION");
         KAFKA_TO_PSQL.put("BIGDECIMAL", "NUMERIC");
         KAFKA_TO_PSQL.put("INSTANT", "TIMESTAMP");
         KAFKA_TO_PSQL.put("TIMESTAMP", "TIMESTAMP");
         KAFKA_TO_PSQL.put("BYTE[]", "BYTEA");
         KAFKA_TO_PSQL.put("MAP", "JSONB");
+        KAFKA_TO_PSQL.put("OBJECT", "TEXT"); // default fallback
     }
 
     public static String psqlDataTypeToKafka(String psqlDataType) {
-        if (psqlDataType == null) return null;
+        if (psqlDataType == null) return "Object";
         return PSQL_TO_KAFKA.getOrDefault(psqlDataType.toUpperCase(), "Object");
     }
 
     public static String kafkaDataTypeToPsql(String kafkaDataType) {
-        if (kafkaDataType == null) return null;
+        if (kafkaDataType == null) return "TEXT";
         return KAFKA_TO_PSQL.getOrDefault(kafkaDataType.toUpperCase(), "TEXT");
+    }
+
+    /**
+     * Maps Kafka types to a KSQL-compatible type for stream creation.
+     * Ensures OBJECT/Map types become STRING.
+     */
+    public static String kafkaTypeToKsqlCompatible(String kafkaType) {
+        if (kafkaType == null) return "STRING";
+        return switch (kafkaType.toUpperCase()) {
+            case "INTEGER", "INT" -> "INT";
+            case "LONG", "BIGINT" -> "BIGINT";
+            case "DOUBLE", "FLOAT" -> "DOUBLE";
+            case "BOOLEAN" -> "BOOLEAN";
+            case "STRING", "CHAR", "VARCHAR" -> "STRING";
+            case "INSTANT", "TIMESTAMP" -> "BIGINT"; // as epoch millis
+            case "BIGDECIMAL", "MAP", "OBJECT", "JSON" -> "STRING"; // generic fallback
+            case "BYTE[]" -> "BYTES";
+            default -> "STRING";
+        };
     }
 }

@@ -1,5 +1,5 @@
 {
-  "tableName": "random_data",
+  "tableName": "random_stream",
   "schemaName": "random_data_topic",
   "topicName": "random_data_topic",
   "key": {
@@ -36,22 +36,22 @@
         "type": "VARCHAR"
       },
       {
-        "name": "a",
+        "name": "cond1",
         "mapping": "4",
         "type": "BIGINT"
       },
       {
-        "name": "b",
+        "name": "cond2",
         "mapping": "5",
         "type": "BIGINT"
       },
       {
-        "name": "c",
+        "name": "cond3",
         "mapping": "6",
         "type": "BIGINT"
       },
       {
-        "name": "d",
+        "name": "cond4",
         "mapping": "7",
         "type": "BIGINT"
       }
