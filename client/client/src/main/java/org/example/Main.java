@@ -186,6 +186,9 @@ public class Main {
         String tableLeft = sqlQuerey.getJoin().getLeftSource().getName();
         if (sqlQuerey.getJoin().getLeftSource().isStream()) {
            Integer varLeft = streamTopicTable.getColumn(tableLeft, sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix());
+           if (varLeft == null) {
+               log.debug(sqlQuerey.getJoin().getLeftVar().toString());
+           }
             tableLeft = sqlQuerey.getJoin().getLeftSource().isStream() ? streamTopicTable.getTopic(tableLeft) : tableLeft;
             //log.info("Monitorin Join key " + systemLeft + " " + tableLeft + " " + varLeft );
             statLeft = statistics.getStat(systemLeft, tableLeft, varLeft);
@@ -206,7 +209,27 @@ public class Main {
             log.info(String.format("Monitoring Join key %s %s %s", systemRight, tableRight, varRight));
             statRight = statistics.getStat(systemRight, tableRight, varRight);
         }
-        log.info("colcted stat for\n%s\n%s", statLeft, statRight);
+        try {
+
+            Map<String, Integer> valDistLeft = statLeft.getValueDistribution();
+            Map<String, Integer> valDistRight = statRight.getValueDistribution();
+
+            int sumLeft = valDistLeft.values().stream().mapToInt(Integer::intValue).sum();
+            int sumRight = valDistRight.values().stream().mapToInt(Integer::intValue).sum();
+
+            Set<String> onlyLeft = new HashSet<>(valDistLeft.keySet());
+            onlyLeft.removeAll(valDistRight.keySet());
+            int sumOnlyLeft = onlyLeft.stream().mapToInt(valDistLeft::get).sum();
+
+            Set<String> onlyRight = new HashSet<>(valDistRight.keySet());
+            onlyRight.removeAll(valDistLeft.keySet());
+            int sumOnlyRight = onlyRight.stream().mapToInt(valDistRight::get).sum();
+
+            log.info(String.format("collected stat for\n%s\n%s\nsumL %s, onlyL %s, sumR %s, onlyR %s", statLeft, statRight, sumLeft, sumOnlyLeft, sumRight, sumOnlyRight));
+        } catch (Exception e) {
+
+            log.error(e.getMessage() + (tableRight == null ? systemRight + " table ist null" : "" ) + " " + (tableLeft == null ? systemLeft + " table ist null " : "") + statistics.getUniversalStat().toString());
+        }
     }
 
     public static List<Object> runQuery(String query) throws Exception {
@@ -214,7 +237,7 @@ public class Main {
         final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
         log.info("Executing query {}", query);
         List<Object> output = new ArrayList<>();
-        log.info("Joining on side postgres with join type regular join");
+        log.info("Joining on side postgres with join type regular join " + query);
         SqlQuerey sqlQuerey1 = new SqlQuerey(query);
         sqlQuerey1.setJoinSide(postgresTable);
         sqlQuerey1.setJoinType(JoinType.JOIN);
@@ -222,7 +245,7 @@ public class Main {
         Object result1 = execute(sqlQuerey1, query);
         //PrintOutput.printResult(result1);
         output.add(result1);
-        log.info("Joining on side postgres with join type semi join");
+        log.info("Joining on side postgres with join type semi join " + query);
         SqlQuerey sqlQuerey2 = new SqlQuerey(query);
         sqlQuerey2.setJoinSide(postgresTable);
         sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
@@ -230,7 +253,7 @@ public class Main {
         Object result2 = execute(sqlQuerey2, query);
         //PrintOutput.printResult(result2);
         output.add(result2);
-        log.info("Joining on side kafka with join type regular join");
+        log.info("Joining on side kafka with join type regular join " + query);
         SqlQuerey sqlQuerey3 = new SqlQuerey(query);
         sqlQuerey3.setJoinSide(kafkaTable);
         sqlQuerey3.setJoinType(JoinType.JOIN);
@@ -238,7 +261,7 @@ public class Main {
         Object result3 = execute(sqlQuerey3, query);
         //PrintOutput.printResult(result3);
         output.add(result3);
-        log.info("Joining on side kafka with join type semi join");
+        log.info("Joining on side kafka with join type semi join " + query);
         SqlQuerey sqlQuerey4 = new SqlQuerey(query);
         sqlQuerey4.setJoinSide(kafkaTable);
         sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
@@ -342,7 +365,9 @@ public class Main {
         ));
         int seed = 42;
         Random rnd = new Random(seed);
-        Duration duration = Duration.ofHours(7);
+        Duration duration = Duration.ofHours(4);
+
+        duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             Collections.shuffle(selectPool, rnd);
@@ -399,10 +424,9 @@ public class Main {
         }catch (InterruptedException e) {
             e.printStackTrace();
         }
-
+        TraficCaptures.startCapture();
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
-        TraficCaptures.startCapture();
         executor.connect();
 
         //receiveQuery(delegationEngine);
@@ -418,7 +442,18 @@ public class Main {
 
     public static void main(String[] args) {
         /*
+        InitUtil.initKafkaRandomStream();
+        InitUtil.initPostgresqlRandomData();
+        String sql = """
+                SELECT k.id
+                    FROM postgresql.pgdb.random_data AS p,
+                         kafka.random_data_topic.random_stream AS k
+                    WHERE k.key = p.id""";
+        SqlQuerey query = new SqlQuerey(sql);
+        mointor(query);
+
          */
         runExperiment();
+
     }
 }

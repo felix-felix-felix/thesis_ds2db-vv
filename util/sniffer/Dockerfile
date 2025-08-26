@@ -1,7 +1,7 @@
 FROM nicolaka/netshoot:latest
 
 # install tcdump and py 
-RUN apk add --no-cache tcpdump bash coreutils gawk  python3 py3-pip docker-cli
+RUN apk add --no-cache tcpdump bash coreutils gawk  python3 py3-pip docker-cli libpcap openssl
 # create venv and install flask 
 RUN python3 -m venv /venv && \
     /venv/bin/pip install --no-cache-dir flask && \

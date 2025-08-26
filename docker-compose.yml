@@ -18,6 +18,8 @@ services:
     volumes:
       - ./psql/scripts:/scripts/psql
       - ./data:/data 
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
       CONNECTOR_NAME: "jdbc_postgres_source"
@@ -45,7 +47,7 @@ services:
       KAFKA_FDW_FORMAT: "stream"
       KAFKA_FDW_BATCH_SIZE: "100"
       KAFKA_FDW_BUFFER_DELAY: "10"
-      SNIFFER_HOST: "sniffer"
+      SNIFFER_HOST: "host.docker.internal"
       SNIFFER_PORT: "5000"
     depends_on:
       - postgres
@@ -251,6 +253,7 @@ services:
     build:
       context: util/sniffer
       dockerfile: Dockerfile
+    network_mode: host
     privileged: true
     volumes:
       - ./data/networktraffic:/data/networktraffic
@@ -261,11 +264,8 @@ services:
       - postgres
       - trino
     restart: unless-stopped
-    networks:
-      ds2db-network:
-        aliases:
-          - sniffer
-    
+   
+       
 volumes:
   postgres_data:
 

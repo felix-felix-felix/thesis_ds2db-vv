@@ -23,7 +23,11 @@ RUN apk add --no-cache \
     net-tools \
     jq \
     bash \
+    docker-cli \
+    openrc \
     openjdk21
+
+
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk \
     PATH=$PATH:/usr/lib/jvm/java-21-openjdk/bin 

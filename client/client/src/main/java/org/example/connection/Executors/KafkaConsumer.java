@@ -39,6 +39,9 @@ public class KafkaConsumer implements QueryExecutor {
 
     @Override
     public void connect() {
+        log.info(
+                "Connecting to Kafka topic " + topic
+        );
         Properties props = new Properties();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, ip_address);
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "query-executor-group");
@@ -92,12 +95,24 @@ public class KafkaConsumer implements QueryExecutor {
         return parts.length;
     }
 
+
+    public ConsumerRecords<String, String> streamRecords(Duration pollDuration) {
+        if (consumer == null) {
+            throw new IllegalStateException("Consumer not connected. Call connect() first.");
+        }
+
+        return  consumer.poll(pollDuration);
+
+    }
     public Stream<List<String>> streamRecords(Duration pollDuration, List<Integer> positions) {
         if (consumer == null) {
             throw new IllegalStateException("Consumer not connected. Call connect() first.");
         }
 
-        ConsumerRecords<String, String> records = consumer.poll(pollDuration);
+        ConsumerRecords<String, String> records;
+        do{
+            records = consumer.poll(pollDuration); }
+        while (records.isEmpty());
 
         return StreamSupport.stream(records.spliterator(), false)
                 .map(record -> {

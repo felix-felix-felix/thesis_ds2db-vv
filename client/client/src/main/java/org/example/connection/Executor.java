@@ -1,11 +1,7 @@
 package org.example.connection;
 
-import io.vertx.core.logging.LoggerFactory;
-import org.checkerframework.checker.units.qual.K;
 import org.example.conf.Config;
 import org.example.connection.Executors.*;
-import org.example.delegationEngine.DelegationEngine;
-import org.slf4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -51,6 +47,13 @@ public class Executor {
     }
     public KafkaConsumer getKafkaConsumer(String topic) {
         return kafkaConsumers.computeIfAbsent(topic, k -> new KafkaConsumer(topic));
+    }
+    public void setKafkaConsumers(String topic) {
+        if (kafkaConsumers.containsKey(topic)) {
+            return;
+        }
+        KafkaConsumer kafkaConsumer = getKafkaConsumer(topic);
+        kafkaConsumers.put(topic, kafkaConsumer);
     }
 
     public Object execute(String system, String sql, Float timeout) {
@@ -100,7 +103,15 @@ public class Executor {
     public CompletableFuture<Void> executeAsync(String system, String sql, Float timeout) {
         return CompletableFuture.runAsync(() -> execute(system, sql, timeout), asyncPool);
     }
-
+    public CompletableFuture<Void> registerKafkaTopicAsync(String connectorName, String connectorJson) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                kafkaQueryExecutor.registerKafkaConnector(connectorName, connectorJson);
+            } catch (ExecutionException e) {
+                throw new RuntimeException(e);
+            }
+        }, asyncPool);
+    }
     public <T> CompletableFuture<T> supplyAsync(Supplier<T> supplier) {
         return CompletableFuture.supplyAsync(supplier, asyncPool);
     }

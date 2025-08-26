@@ -62,6 +62,7 @@ public class TrinoContainerExecutor {
             LIMIT 10;
             """;
         execute(query);
+        log.info(query);
     }
 
 }

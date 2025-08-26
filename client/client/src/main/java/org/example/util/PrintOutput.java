@@ -6,8 +6,10 @@ import io.confluent.ksql.api.client.Row;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 
 public class PrintOutput {
     public static void printResult(Object resultObj) {
@@ -100,6 +102,12 @@ public class PrintOutput {
         }
 
         return output.toString();
+    }
+    public static String formatMap(Map<String, Integer> map) {
+        return map.entrySet()
+                .stream()
+                .map(e -> String.format("%s -> %d", e.getKey(), e.getValue()))
+                .collect(Collectors.joining("\n"));
     }
 
 }

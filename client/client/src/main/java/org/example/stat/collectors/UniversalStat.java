@@ -9,6 +9,11 @@ public class UniversalStat implements Stat {
 
     private final Map<String, ColumnStats> statsByKey = new HashMap<>();
 
+
+    public void putStat(String source, String dataset, Integer position, ColumnStats stats) {
+        String key = source + "." + dataset + ".kry[" + position + "]";
+        putStat(key, stats);
+    }
     public void putStat(String source, String dataset, String column, ColumnStats stats) {
         String key = source + "." + dataset + "." + column;
         putStat(key, stats);
@@ -22,7 +27,7 @@ public class UniversalStat implements Stat {
         String key = source + "." + dataset + ".key[" + position + "]";
         return statsByKey.get(key);
     }
-        public ColumnStats getStat(String source, String dataset, String column) {
+    public ColumnStats getStat(String source, String dataset, String column) {
         String key = source + "." + dataset + "." + column;
         return getStat(key);
     }

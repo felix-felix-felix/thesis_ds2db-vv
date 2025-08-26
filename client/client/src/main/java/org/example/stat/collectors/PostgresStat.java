@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class PostgresStat {
     private static final Logger log = LoggerFactory.getLogger(PostgresStat.class);
-    public final String source = "psql";
+    public final String source = "postgresql";
     private final UniversalStat universalStat;
     private final PostgresQueryExecutor executor;
     private final Map<String, Long> lastChecked = new HashMap<>();
@@ -50,7 +50,7 @@ public class PostgresStat {
                 int attnum = rs.getInt("attnum");
 
                 if (columnName.equalsIgnoreCase(col)) {
-                    collectStats(table, Collections.singletonList(attnum));
+                    collectStats(table, Collections.singletonList(attnum - 1));
                     return;
                 }
             }
@@ -61,6 +61,9 @@ public class PostgresStat {
 
 
     public void collectStats(String table, List<Integer> keyPositions) {
+        collectStats(table, keyPositions, null);
+    }
+    public void collectStats(String table, List<Integer> keyPositions, String colname) {
         log.info("Collecting stats for {}.{}", table, keyPositions);
         String schema = "public";
         String dataset = table;
@@ -108,8 +111,22 @@ public class PostgresStat {
                         double nDistinct = rs.getDouble("n_distinct");
                         String[] mostCommon = parsePgArray(rs.getString("most_common_vals"));
 
-                        Map<String, Integer> freqMap = Arrays.stream(mostCommon)
-                                .collect(Collectors.toMap(v -> v, v -> 1, Integer::sum));
+
+                        String sql2 = String.format("""
+        SELECT %s, count(*) as count
+        FROM %s.%s
+        GROUP BY %s
+        """, column, schema, table, column);
+
+                        Map<String, Integer> freqMap = new HashMap<>();
+                        try (Statement freqStmt = conn.createStatement();
+                             ResultSet rs2 = freqStmt.executeQuery(sql2)) {
+                            while (rs2.next()) {
+                                String val = rs2.getString(1);
+                                int count = rs2.getInt(2);
+                                freqMap.put(val, count);
+                            }
+                        }
 
                         ColumnStats colStats = new ColumnStats(
                                 -1,
@@ -119,8 +136,11 @@ public class PostgresStat {
                                 nullFrac,
                                 freqMap
                         );
-
-                        universalStat.putStat(source, dataset, column, colStats);
+                        if (colname == null) {
+                            universalStat.putStat(source, dataset, column, colStats);
+                        } else {
+                            universalStat.putStat(source, dataset, colname, colStats);
+                        }
                         colIndex++;
                     }
                 }

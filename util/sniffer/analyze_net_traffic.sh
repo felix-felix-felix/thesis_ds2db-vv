@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 
-
-containers=("$@")
-
-if [ ${#containers[@]} -eq 0 ]; then
-  containers=("client" "kafka" "postgres" "trino")
-fi
+containers=("client" "kafka" "postgres" "trino")
 
 declare -A ips
 for c in "${containers[@]}"; do
@@ -42,3 +37,4 @@ sudo tcpdump -i "$bridge_iface" -n -tt -l \
         }
     }
     '
+

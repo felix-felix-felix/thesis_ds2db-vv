@@ -5,11 +5,11 @@ PORT := 5431
 
 .PHONY: build
 build:
-	sudo docker compose up -d --build
+	sudo docker compose up -d --build 
 .PHONY: start 
 start: 
 	#export HOST_GATEWAY=$(ip route | awk '/default/ { print $3 }')
-	docker compose up -d
+	docker compose up -d --add-host=host.docker.internal:host-gateway
 
 .PHONY: flink psql
 
