@@ -2,6 +2,7 @@ package org.example.stat;
 
 import io.vertx.core.logging.LoggerFactory;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.example.conf.StreamTopicTable;
 import org.example.stat.collectors.*;
 import org.example.connection.Executor;
 
@@ -60,15 +61,22 @@ public class Statistics {
 
     public ColumnStats getStat(String system, String table, Integer position) {
         log.info(String.format("Monitoring %s table %s position %s", system, table, position));
+        if (universalStat.statExists(system, table, position)) {
+            return universalStat.getStat(system, table, position);
+        }
         if (system.equals("postgres")) {
             postgresStat.collectStats(table, Collections.singletonList(position));
         }
         if (system.equals("kafka")) {
             kafkaStat.monitorCol(table, position);
         }
-        while (!universalStat.statExists(system, table, position)){
+
+        int i = 0;
+        while (!universalStat.statExists(system, table, position) && i < 15){
             try {
-                Thread.sleep(50);
+                log.info("waiting for " + system + " table " + table + " position " + position + " i " + i + "\n" + universalStat.toString());
+                i ++;
+                Thread.sleep(1000);
             }catch (InterruptedException e) {
                 log.error(e.getMessage());
             }

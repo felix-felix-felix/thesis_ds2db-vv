@@ -7,7 +7,10 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.SynchronousQueue;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class KafkaStat {
@@ -37,16 +40,21 @@ public class KafkaStat {
 
     }
     public void monitorCol(String topic, int pos) {
+        log.info("Monitoring column " + pos + " of topic " + topic);
+        if (executor.getKafkaConsumer(topic) == null) {
+            executor.setKafkaConsumers(topic);
+        }
         if (!this.monitored.containsKey(topic)) {
             this.monitored.put(topic, new KafkaTopicStat(universalStat, topic, executor.getKafkaConsumer(topic)));
         }
         if (this.monitored.get(topic).contains(pos)) {
             return;
         }
-        log.trace("Monitoring position {}", pos);
+        log.debug("Monitoring position {}", pos);
         this.monitored.get(topic).add(pos);
     }
     public void monitorCol(String topic, List<Integer> positions) {
+        log.info("Monitoring column " + positions.size() + " of topic " + topic);
         for (Integer pos : positions) {
             monitorCol(topic, pos);
         }
@@ -96,13 +104,14 @@ public class KafkaStat {
         private final float minPollRate = 0.1f;
         private final float maxPollRate = 10.0f;
         private final float adjustmentFactor = 0.9f;
+        private final ExecutorService monitorPool = Executors.newCachedThreadPool();
 
         KafkaTopicStat(UniversalStat universalStat, String topic, KafkaConsumer kafkaConsumer) {
             this.universalStat = universalStat;
             this.kafkaConsumer = kafkaConsumer;
             this.kafkaConsumer.connect();
             this.topic = topic;
-            this.pollDuration = this.minPollDuration;
+            this.pollDuration = Duration.ofSeconds(5);
             this.pollRate = this.minPollRate;
             startMonitoring();
         }
@@ -125,9 +134,11 @@ public class KafkaStat {
             return this.positions.isEmpty();
         }
 
+
+
         private void startMonitoring() {
             monitoring = true;
-            new Thread(this::monitorStream, "KafkaStat-Monitor-" + topic).start();
+            monitorPool.submit(this::monitorStream);
         }
 
         public void stopMonitoring() {
@@ -137,7 +148,9 @@ public class KafkaStat {
         private void collectStats() {
             log.info("Collecting stats for {} positions {}", this.topic, this.positions);
             //System.out.println("Collecting stats, key positions: " + keyPositions);
-            Stream<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions);
+            List<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions)
+                    .collect(Collectors.toList());
+
 
             Map<Integer, List<Double>> numericValues = new HashMap<>();
             Map<Integer, Map<String, Integer>> frequencyMap = new HashMap<>();
@@ -146,37 +159,40 @@ public class KafkaStat {
             records.forEach(row -> {
                 for (int i = 0; i < positions.size(); i++) {
                     int pos = positions.get(i);
-                    //log.debug("i {}, pos {}, row.size {}", i, pos, row.size());
-                    if (pos <= row.size()) {
-                        String val = row.get(i);
-                        if (val == null) {
-                            nullCount.put(pos, nullCount.getOrDefault(pos, 0) + 1);
-                        } else {
-                            //log.debug("value {}", val);
-                            try {
-                                double num = Double.parseDouble(val);
-                                numericValues.computeIfAbsent(pos, k -> new ArrayList<>()).add(num);
-                            } catch (NumberFormatException e) {
-                                Map<String, Integer> freq = frequencyMap.computeIfAbsent(pos, k -> new HashMap<>());
-                                freq.put(val, freq.getOrDefault(val, 0) + 1);
-                                frequencyMap.put(pos, freq);
-                            }
+                    String val = row.get(i);
+
+                    if (val == null) {
+                        nullCount.put(pos, nullCount.getOrDefault(pos, 0) + 1);
+                    } else {
+                        try {
+                            double num = Double.parseDouble(val);
+                            numericValues.computeIfAbsent(pos, k -> new ArrayList<>()).add(num);
+
+                            frequencyMap.computeIfAbsent(pos, k -> new HashMap<>())
+                                    .merge(val, 1, Integer::sum);
+
+                        } catch (NumberFormatException e) {
+                            frequencyMap.computeIfAbsent(pos, k -> new HashMap<>())
+                                    .merge(val, 1, Integer::sum);
                         }
                     }
                 }
             });
 
+            log.info("Collected stats for {} positions {} records len {}", this.topic, this.positions, records.size());
             for (Integer pos : numericValues.keySet()) {
-                System.out.println(pos + " " + numericValues.get(pos));
+                log.debug(pos + " " + numericValues.get(pos));
             }
             for (Integer pos : frequencyMap.keySet()) {
                 for (String val : frequencyMap.get(pos).keySet()) {
-                    System.out.println(pos + " " + val +" "+ frequencyMap.get(pos).get(val));
+                   log.debug(pos + " " + val +" "+ frequencyMap.get(pos).get(val));
                 }
             }
             List<Integer> actual_pos = new ArrayList<>();
+            actual_pos.addAll(nullCount.keySet());
             actual_pos.addAll(numericValues.keySet());
             actual_pos.addAll(frequencyMap.keySet());
+            log.debug("Actual positions {}", actual_pos);
             for (int pos : actual_pos) {
                 List<Double> nums = numericValues.getOrDefault(pos, new ArrayList<>());
                 Map<String, Integer> freqs = frequencyMap.getOrDefault(pos, new HashMap<>());
@@ -207,8 +223,9 @@ public class KafkaStat {
                         valueDistribution
                 );
 
-                log.info("Collecting stats for {}{}{} column {}", source, topic, column, columnStats);
-                universalStat.putStat(source, topic, column, columnStats);
+                log.info("Collecting stats for {}{} column {}", topic, column, columnStats);
+                universalStat.putStat("kafka", topic, column, columnStats);
+
             }
         }
 

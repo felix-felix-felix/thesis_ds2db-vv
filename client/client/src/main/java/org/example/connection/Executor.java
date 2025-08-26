@@ -1,11 +1,7 @@
 package org.example.connection;
 
-import io.vertx.core.logging.LoggerFactory;
-import org.checkerframework.checker.units.qual.K;
 import org.example.conf.Config;
 import org.example.connection.Executors.*;
-import org.example.delegationEngine.DelegationEngine;
-import org.slf4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -14,7 +10,8 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.*;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class Executor {
@@ -23,6 +20,11 @@ public class Executor {
     private final Map<String,KafkaConsumer> kafkaConsumers = new HashMap<>();
     private final KsqlDBQueryExecutor kafkaQueryExecutor;
     private final PostgresQueryExecutor postgresQueryExecutor;
+
+
+    private final ExecutorService asyncPool = Executors.newFixedThreadPool(
+            Math.max(4, Runtime.getRuntime().availableProcessors())
+    );
 
     public Executor() {
         kafkaQueryExecutor = new KsqlDBQueryExecutor();
@@ -45,6 +47,13 @@ public class Executor {
     }
     public KafkaConsumer getKafkaConsumer(String topic) {
         return kafkaConsumers.computeIfAbsent(topic, k -> new KafkaConsumer(topic));
+    }
+    public void setKafkaConsumers(String topic) {
+        if (kafkaConsumers.containsKey(topic)) {
+            return;
+        }
+        KafkaConsumer kafkaConsumer = getKafkaConsumer(topic);
+        kafkaConsumers.put(topic, kafkaConsumer);
     }
 
     public Object execute(String system, String sql, Float timeout) {
@@ -87,6 +96,25 @@ public class Executor {
             throw new RuntimeException(e);
         }
     }
+    public CompletableFuture<Void> executeAsync(String system, String sql) {
+        return CompletableFuture.runAsync(() -> execute(system, sql), asyncPool);
+    }
+
+    public CompletableFuture<Void> executeAsync(String system, String sql, Float timeout) {
+        return CompletableFuture.runAsync(() -> execute(system, sql, timeout), asyncPool);
+    }
+    public CompletableFuture<Void> registerKafkaTopicAsync(String connectorName, String connectorJson) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                kafkaQueryExecutor.registerKafkaConnector(connectorName, connectorJson);
+            } catch (ExecutionException e) {
+                throw new RuntimeException(e);
+            }
+        }, asyncPool);
+    }
+    public <T> CompletableFuture<T> supplyAsync(Supplier<T> supplier) {
+        return CompletableFuture.supplyAsync(supplier, asyncPool);
+    }
     public Stream<List<String>> consumeRecords(String system, String topic, Duration pollDuration, List<Integer> positions) {
         if (system == null || system.isEmpty()) {
             throw new IllegalArgumentException("system is null or empty");
@@ -114,5 +142,9 @@ public class Executor {
     public void close() {
         kafkaQueryExecutor.close();
         postgresQueryExecutor.close();
+    }
+
+    public java.util.concurrent.Executor getAsyncPool() {
+        return asyncPool;
     }
 }

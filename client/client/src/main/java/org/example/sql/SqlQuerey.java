@@ -383,7 +383,7 @@ public class SqlQuerey implements Sql{
         }
     }
     private void extractTimeout() {
-        String pattern = "(?i)\\btimeout\\s+(\\d+)";
+        String pattern = "(?i)\\btimeout\\s+(\\d+(?:\\.\\d+)?)";
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             this.timeout = Float.parseFloat(matcher.group(1));
