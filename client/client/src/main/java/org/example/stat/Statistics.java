@@ -55,6 +55,15 @@ public class Statistics {
         if (system.equals("kafka")) {
             log.error("Monitoring system " + system + " table " + table + " col " + col + "is not supported for stream data");
         }
+        int i = 0;
+        while (!universalStat.statExists(system, table, col) && i < 15) {
+            i++;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                log.error(e.getMessage());
+            }
+        }
         return universalStat.getStat(system, table, col);
     }
 
@@ -70,6 +79,15 @@ public class Statistics {
         if (system.equals("kafka")) {
             kafkaStat.monitorCol(table, position);
         }
+        int i = 0;
+        while (!universalStat.statExists(system, table, position) && (i < 50)) {
+            i++;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                log.error(e.getMessage());
+            }
+        }
         return universalStat.getStat(system, table, position);
     }
     public List<ColumnStats> getStat(String system, String table, List<Integer> positions) {
@@ -79,6 +97,15 @@ public class Statistics {
         }
         if (system.equals("kafka")) {
             kafkaStat.monitorCol(table, positions);
+        }
+        int i = 0;
+        while (positions.stream().map(position -> !universalStat.statExists(system, table, position)).count() > 0 && i < 15) {
+            i++;
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                log.error(e.getMessage());
+            }
         }
         return positions.stream().map(p -> universalStat.getStat(system, table, p)).toList();
     }

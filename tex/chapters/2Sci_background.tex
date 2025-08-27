@@ -5,12 +5,6 @@
     %\item theoretical foundations / principles,
     %\item descriptions of algorithms, hardware, software, and/or systems employed.
 %\end{itemize}
-Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
-Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
-More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
-We will focus our investigation on federated batch stream joins in a decentralized setting.
-Semi joins are joins aiming to reduce the tuples transferred by filtering out tuples that do not match \cite{tran2007semi, tran2010distributed}.
-For optimizing batch stream joins we will investigate the feasibility of semi-joins.
 
 %
 %
@@ -26,4 +20,15 @@ For optimizing batch stream joins we will investigate the feasibility of semi-jo
 
 %This section is intended to give an introduction about relevant terms, technologies and standards in the field of X. You do not have to explain common technologies such as HTML or XML. 
 
+\section{Stream Batch Joins}
 
+\section{ Federated Execution Environments}
+Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
+Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
+More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
+We will focus our investigation on federated batch stream joins in a decentralized setting.
+Semi joins are joins aiming to reduce the tuples transferred by filtering out tuples that do not match \cite{tran2007semi, tran2010distributed}.
+For optimizing batch stream joins we will investigate the feasibility of semi-joins.
+\section{ Semi Joins }
+
+ \section{Concept Drift}

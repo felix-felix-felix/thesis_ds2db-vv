@@ -308,7 +308,7 @@ public class DelegationEngine {
                     String varsNameAndDataTypes = executor.getExecutor("postgres")
                             .getDatatypes(from, sourceQuery.getSelectNames(false))
                             .stream()
-                            .map(s -> s.getFirst() + " " + DataTypeMap.psqlDataTypeToKafka(s.getSecond()))
+                            .map(s -> s.getFirst() + " " +  DataTypeMap.kafkaTypeToKsqlCompatible(DataTypeMap.psqlDataTypeToKafka(s.getSecond())))
                             .collect(Collectors.joining(", "));
 
                     String varsNameAndDataTypesWithPK = Arrays.stream(varsNameAndDataTypes.split(", "))
@@ -342,7 +342,7 @@ public class DelegationEngine {
     private String registerTable(Sql sql, String source, String target) {
         if ("postgresql".equals(source) && "kafka".equals(target)) {
             log.info("registering PostgreSQL select query result as table in Kafka");
-            return registerPostgresqlToKafka(sql);
+            return registerPostgresqlToKafka1(sql).join();
         } else if ("kafka".equals(source) && "postgresql".equals(target)) {
             log.info("registering Kafka select query result as table in PostgreSQL");
             return registerKafkaToPostgresql(sql).join();

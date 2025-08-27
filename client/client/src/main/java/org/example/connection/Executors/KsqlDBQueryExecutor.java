@@ -15,6 +15,8 @@ import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.example.util.Pair;
+import org.reactivestreams.Subscriber;
+import org.reactivestreams.Subscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,10 +26,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 
 public class KsqlDBQueryExecutor implements QueryExecutor {
 
@@ -115,7 +114,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         try {
             String upperSql = sql.trim().toUpperCase(Locale.ROOT);
             if (upperSql.startsWith("SELECT") || upperSql.startsWith("PRINT")) {
-                return executeStatement(sql, timeout);
+                executeStreamingQueryWithHardTimeout(sql, timeout);
             } else {
                 return executeStatement(sql);
             }
@@ -134,18 +133,50 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         return result.get();
     }
 
-    private List<Row> executeStatement(String sql, float timeout)
-            throws ExecutionException, InterruptedException {
+    private List<Row> executeStreamingQueryWithHardTimeout(String sql, float timeoutSeconds) {
+        List<Row> collectedRows = new ArrayList<>();
+        long timeoutMillis = (long) (timeoutSeconds * 1000);
+        long hardTimeoutMillis = timeoutMillis + 5000;
+
+        CompletableFuture<List<Row>> queryFuture = CompletableFuture.supplyAsync(() -> {
+            try {
+                return executeStreamingQuery(sql, timeoutSeconds);
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+        });
+
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+        scheduler.schedule(() -> {
+            if (!queryFuture.isDone()) {
+                queryFuture.completeExceptionally(
+                        new TimeoutException("Streaming query exceeded hard timeout of " + hardTimeoutMillis + " ms")
+                );
+            }
+        }, hardTimeoutMillis, TimeUnit.MILLISECONDS);
+
+        List<Row> result = Collections.emptyList();
+        try {
+            result = queryFuture.get(hardTimeoutMillis + 1000, TimeUnit.MILLISECONDS); // max wait slightly over hard timeout
+        } catch (TimeoutException | InterruptedException | ExecutionException e) {
+            log.warn("Query terminated due to hard timeout or exception: {}", e.getMessage());
+        } finally {
+            scheduler.shutdownNow();
+        }
+
+        return result;
+    }
+
+    private List<Row> executeStreamingQuery(String sql, float timeout) throws ExecutionException, InterruptedException {
         List<Row> collectedRows = new ArrayList<>();
         long timeoutMillis = (long) (1000 * timeout);
         long startTime = System.currentTimeMillis();
         StreamedQueryResult streamedQueryResult = client.streamQuery(sql, properties).get();
-
         try {
             while (System.currentTimeMillis() - startTime < timeoutMillis) {
                 long remainingTime = timeoutMillis - (System.currentTimeMillis() - startTime);
+                log.info("Executing statement: " + sql + " with timeout: " + remainingTime);
                 if (remainingTime <= 0) break;
-
                 CompletableFuture<Row> futureRow = CompletableFuture.supplyAsync(() -> {
                     try {
                         return streamedQueryResult.poll();
@@ -154,15 +185,15 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
                         return null;
                     }
                 });
-
                 Row row = null;
                 try {
+                    log.info("Got row.. ");
                     row = futureRow.get(remainingTime, TimeUnit.MILLISECONDS);
+                    log.info("Got row: " + row);
                 } catch (TimeoutException te) {
                     log.warn("Row poll timed out after {} ms", remainingTime);
                     break;
                 }
-
                 if (row != null) {
                     collectedRows.add(row);
                 } else {
@@ -171,25 +202,69 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             }
         } catch (Exception e) {
             log.error("KsqlDB query failed", e);
-        }
-        finally {
+        }finally {
             try {
                 String queryId = streamedQueryResult.queryID();
-                client.terminatePushQuery(queryId).get();
+
+                // only terminate if the server hasn’t already done it
+                if (queryId != null && !queryId.isEmpty()) {
+                    client.terminatePushQuery(queryId).get();
+                    log.info("Query {} terminated explicitly", queryId);
+                } else {
+                    log.info("No active query to terminate (possibly no rows were produced).");
+                }
+
             } catch (ExecutionException e) {
                 if (e.getCause() instanceof KsqlClientException &&
                         e.getCause().getMessage().contains("No query with id")) {
                     log.debug("Query already closed by ksqlDB, safe to ignore.");
                 } else {
-                   log.error("KsqlDB query failed", e);
+                    log.error("KsqlDB query failed", e);
                 }
             }
         }
 
-
         return collectedRows;
     }
+    public class RowSubscriber implements Subscriber<Row> {
+        /*
+        source : https://docs.confluent.io/platform/current/ksqldb/developer-guide/java-client/java-client.html
+         */
+        private Subscription subscription;
+        private List<Row> collectedRows;
 
+        public RowSubscriber(List<Row> rows) {
+            this.collectedRows = rows;
+        }
+
+        @Override
+        public synchronized void onSubscribe(Subscription subscription) {
+            System.out.println("Subscriber is subscribed.");
+            this.subscription = subscription;
+
+            // Request the first row
+            subscription.request(1);
+        }
+
+        @Override
+        public synchronized void onNext(Row row) {
+            System.out.println("Received a row!");
+            System.out.println("Row: " + row.values());
+            collectedRows.add(row);
+            // Request the next row
+            subscription.request(1);
+        }
+
+        @Override
+        public synchronized void onError(Throwable t) {
+            System.out.println("Received an error: " + t);
+        }
+
+        @Override
+        public synchronized void onComplete() {
+            System.out.println("Query has ended.");
+        }
+    }
 
 
     private List<Row> executeStreamingQuery(String sql) throws ExecutionException, InterruptedException {
@@ -358,6 +433,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     public static void main(String[] args) throws ExecutionException, InterruptedException {
         KsqlDBQueryExecutor executor = new KsqlDBQueryExecutor();
         executor.connect();
+        /*
         String connectorName = System.getenv().getOrDefault("CONNECTOR_NAME", "jdbc_postgres_source");
         String host = System.getenv().getOrDefault("DB_HOST", "postgres");
         String port = System.getenv().getOrDefault("DB_PORT", "5432");
@@ -389,9 +465,13 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
                 mode, topicPrefix, pollInterval
         );
         executor.registerKafkaConnector(connectorName, connectorJson);
+*/
 
+        String sql = "SELECT * FROM random_stream as k EMIT CHANGES LIMIT 10;";
+        executor.execute(sql, 5.0f);
         executor.close();
 
     }
+
 }
 

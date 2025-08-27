@@ -1,12 +1,33 @@
 \chapter{The Specific Solution Approach }
 
+
+Solution approach
+
+
+Our proposed solution is a client designed for executing join queries in a federated environment between two Data nodes where one not is an SPE and the other is an DBMSes.
+The client receive querie parses them, splits them into subqueries and delegates the execution.
+
+The client consists out of three major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
+In a query execution the quarry is first parsed, then execution load is estimated and finally from the query derived sub queries are routed to target data notes. 
+The final query result will be retrieved directly from a date or not.
+\section{Sql Parser}
+The SQL parser operates in the following way. First of all, it takes in the entire query and splits it into SELECT statement, FROM statement, WHERE statement, TIMEOUT condition, and LIMIT. Then each section is parsed. The SQL query parser operates in the following way. It first takes in the query and splits it into individual statements. The SELECT statement, the FROM statement, WHERE statement, TIMEOUT, and LIMIT. Then, from these individual statements, subqueries are derived, where each subquery is a subset of the entire query, but containing only variables, conditions, and sources that can be found on one data node. These subqueries can be executed on one data node individually. In addition to the subqueries, the parser also develops a FINAL SELECT ,WHERE and JOIN statement, in which conditions and variables that include both systems are included. The SQL parser only accepts a constructed subset of SQL, called felix-sql, for documentation on that see Appendix.
+\section{Statistics}
+
+\section{Decision Module}
+The decision module operates in the following way. 
+It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
+Source node refers to the node where the data is fetched and then sent to the target node. 
+Target node refers to the node on which the join will be executed and the final result will be aggregated.
+
+\section{Delegation Engine} 
+The delegation engine operates in the following way. It takes the query that is already parsed by the SQL query parser. It uses the source site subquery, executes it on one data node and registers the result via JDBC or adjust-kafka-fdw to the target data node. Then on the target data node the final join including the target data node subquery and the aggregation query is combined and executed creating the final result set. In case of semi-join first the target node subquery gets executed on the target node. Then the result of the subquery is registered to the source node. In the source node the subquery is modified in order to filter for relations that match the keys in the target node and then the subquery result of the source node is again registered to the target node and finally executed on the target node.
 %... should include the following:
 %\begin{itemize}
 %\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),
 %\item derivations and descriptions of algorithms, hardware, software, and/or systems developed.
 %\end{itemize}
 
-\input{chapters/4_sloution/felix_sql.tex}
 %\begin{comment} 
 %\begin{algorithm}
 %\SetAlgoLined

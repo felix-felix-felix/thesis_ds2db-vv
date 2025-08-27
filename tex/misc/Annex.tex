@@ -1,3 +1,14 @@
 \addchap{Appendix A. Further Details on the Solution Approach}
 
+\input{chapters/4_sloution/felix_sql.tex}
 \addchap{Appendix B. Extended Version of the Experimental Results}
+
+\subsection{Delegation engine validation}
+Correctness of delegation engine was shown in the following way. 
+For result sets created by the delegation engine for each tuple it was shown that this tuple also exists in a Trino results set. 
+Direct comparison of running the same Quarry on both systems could not be done because Trino loads Kafka topic with a different offset, then the delegation engine. 
+Trino starts to consume the topic from the beginning the dedication engine consumes latest triples from the topic. 
+Therefore, to validate correct query execution by the delegation engine, the same query was run on Trino and on the dedication engine with the difference that the delegation engine was provided with a limit or timeout clause and Trino was not. 
+After matching tuples in the delegation engines results set it was further shown that the timeout condition is satisfied, and the limit is not exceeded.
+
+

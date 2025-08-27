@@ -59,6 +59,7 @@ public class KafkaStat {
             monitorCol(topic, pos);
         }
     }
+
     public void unmonitorCol(String topic) {
         if (!this.monitored.containsKey(topic)) {
             return;
@@ -146,7 +147,7 @@ public class KafkaStat {
         }
 
         private void collectStats() {
-            log.info("Collecting stats for {} positions {}", this.topic, this.positions);
+            //log.info("Collecting stats for {} positions {}", this.topic, this.positions);
             //System.out.println("Collecting stats, key positions: " + keyPositions);
             List<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions)
                     .collect(Collectors.toList());

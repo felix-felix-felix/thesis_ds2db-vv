@@ -11,17 +11,32 @@
 \contentsline {section}{\numberline {1.2}Specify the motivation (Why is this problem interesting?)}{1}{section.1.2}%
 \contentsline {section}{\numberline {1.3}Specify the novelty (Was this problem already solved?)}{1}{section.1.3}%
 \contentsline {section}{\numberline {1.4}Specify the anticipated impact (how does solving this problem impact our world?)}{2}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Research Challenge}{2}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Novelty }{2}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Anticipated Impact }{2}{section.1.7}%
 \contentsline {chapter}{\numberline {2}Scientific Background}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Stream Batch Joins}{3}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Federated Execution Environments}{3}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Semi Joins}{3}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Concept Drift}{3}{section.2.4}%
 \contentsline {chapter}{\numberline {3}Research Problem}{4}{chapter.3}%
 \contentsline {chapter}{\numberline {4}The Specific Solution Approach}{5}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Felix SQL}{5}{section.4.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{7}{paragraph*.11}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{7}{paragraph*.13}%
-\contentsline {chapter}{\numberline {5}Experimental (and/or Analytical) Evaluation}{9}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Experimental Setup}{9}{section.5.1}%
-\contentsline {section}{\numberline {5.X}Design and an Interpretation of the Results (For each Experiment Class X)}{9}{section.5.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{10}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{11}{chapter.7}%
-\contentsline {chapter}{Bibliography}{12}{chapter*.16}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{15}{chapter*.17}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{16}{chapter*.18}%
+\contentsline {section}{\numberline {4.1}Sql Parser}{5}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Statistics}{6}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Decision Module}{6}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Delegation Engine}{6}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Experimental (and/or Analytical) Evaluation}{7}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Experimental Setup}{7}{section.5.1}%
+\contentsline {section}{\numberline {5.X}Design and an Interpretation of the Results (For each Experiment Class X)}{7}{section.5.2}%
+\contentsline {chapter}{\numberline {6}Related Work}{8}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{9}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{9}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{9}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{9}{section.7.3}%
+\contentsline {chapter}{Bibliography}{10}{chapter*.9}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{13}{chapter*.10}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{13}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{15}{paragraph*.13}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{15}{paragraph*.15}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{17}{chapter*.18}%
+\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{17}{subsection.7.0.1}%
