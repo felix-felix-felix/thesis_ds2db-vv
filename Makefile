@@ -5,7 +5,7 @@ PORT := 5431
 
 .PHONY: build
 build:
-	sudo docker compose up -d --build 
+	docker compose up -d --build 
 .PHONY: start 
 start: 
 	#export HOST_GATEWAY=$(ip route | awk '/default/ { print $3 }')

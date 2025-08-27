@@ -45,7 +45,7 @@ services:
       KAFKA_SCHEMA_REG_PORT: "8081"
       JDBC_TOPIC_PREFIX: "jdbc-"
       JDBC_POLL_INTERVAL_MS: "5000"
-      JDBC_CONNECT_MODE: "bulk"
+      JDBC_CONNECT_MODE: "incrementing"
       KAFKA_FDW_FORMAT: "stream"
       KAFKA_FDW_BATCH_SIZE: "100"
       KAFKA_FDW_BUFFER_DELAY: "10"

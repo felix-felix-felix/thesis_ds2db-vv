@@ -67,17 +67,6 @@ public class TrinoContainerExecutor {
 
         Table kafka = query.getFrom().stream().filter(t -> t.getSystem().equals("kafka")).findFirst().get();
         Table postgres = query.getFrom().stream().filter(t -> t.getSystem().contains("postgres")).findFirst().get();
-        try {
-            runCommand("DESCRIBE " + postgres.getSystem() + "." + postgres.getDb() + "." + postgres.getName() );
-        } catch (Exception e) {
-            log.warn("Flush not supported for Postgres: " + e.getMessage());
-        }
-        try {
-            runCommand("DESCRIBE " + kafka.getSystem() + "." + kafka.getDb() + "." + kafka.getName() );
-        } catch (Exception e) {
-            log.warn("Flush not supported for Kafka: " + e.getMessage());
-        }
-
         String select = String.join(", ", query.getSelectNames(true));
         String from = String.join(", ", query.getFrom().stream().map(t-> t.toString()).collect(Collectors.toList()));
         String where = (query.getWhere(true) != null) ? "WHERE " + query.getWhere(true) : "";
@@ -87,7 +76,55 @@ public class TrinoContainerExecutor {
         }
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit();
         String sql = String.format("SELECT %s FROM %s %s %s", select, from, where,  limit);
-        return runCommand(sql);
+
+        try {
+            log.info("Restarting Trino container...");
+            ProcessBuilder restartPb = new ProcessBuilder("docker", "restart", "trino");
+            Process restartProcess = restartPb.start();
+            int restartExit = restartProcess.waitFor();
+            if (restartExit != 0) {
+                log.error("Failed to restart Trino container");
+                throw new RuntimeException("Trino restart failed");
+            }
+
+            log.info("Waiting for Trino to start...");
+            boolean trinoReady = false;
+            int attempts = 0;
+            int maxAttempts = 20; // Max 20 tries
+            while (!trinoReady && attempts < maxAttempts) {
+                try {
+                    ProcessBuilder pingPb = new ProcessBuilder("docker", "exec", "-i", "trino",
+                            "trino", "--execute", "SELECT 1");
+                    Process pingProcess = pingPb.start();
+                    int pingExit = pingProcess.waitFor();
+                    if (pingExit == 0) {
+                        trinoReady = true;
+                    } else {
+                        attempts++;
+                        Thread.sleep(1000); // wait 1 second before retry
+                    }
+                } catch (Exception e) {
+                    attempts++;
+                    Thread.sleep(1000);
+                }
+            }
+
+            if (!trinoReady) {
+                throw new RuntimeException("Trino did not start in time");
+            }
+
+        } catch (Exception e) {
+            log.error("Error restarting/waiting for Trino: " + e.getMessage());
+            throw new RuntimeException(e);
+        }
+
+        long startTime = System.currentTimeMillis();
+        List<String> output = runCommand(sql);
+        long endTime = System.currentTimeMillis();
+
+        log.info("Trino Execution time: " + (endTime - startTime) + " ms");
+
+        return output;
     }
 
     public static void main(String[] args) {

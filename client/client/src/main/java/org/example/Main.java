@@ -356,9 +356,9 @@ public class Main {
         ));
         int seed = 42;
         Random rnd = new Random(seed);
-        Duration duration = Duration.ofHours(4);
+        Duration duration = Duration.ofHours(8);
 
-        duration = Duration.ofMinutes(20);
+        //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             Collections.shuffle(selectPool, rnd);
@@ -429,26 +429,28 @@ public class Main {
 
     public static void main(String[] args) {
 
-        /*
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
         String sql = """
                 SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
+        sql = """
+                SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id TIMEOUT 12.55197""";
         SqlQuerey query = new SqlQuerey(sql);
 
         final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
         final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
         query.setJoinSide(postgresTable);
-        query.setJoinType(JoinType.SEMIJOIN);
-        mointor(query);
+        query.setJoinType(JoinType.JOIN);
+        //mointor(query);
         try {
 
             PrintOutput.printResult(delegationEngine.execute(query));
         }catch (Exception e) {
             e.printStackTrace();
         }
+        /*
          */
-        runExperiment();
+        //runExperiment();
 
     }
 }

@@ -136,17 +136,26 @@ public class DelegationEngine {
         name = name.substring(0, nameLength);
         String select = sourceQuery.getSelect().stream().map(Object::toString).collect(Collectors.joining(", "));
         String from = sourceQuery.getFrom().getFirst().getName();
+        List<String> primary_keys = executor.getExecutor("postgres").getKeys(from);
+        String primaryKey = primary_keys.getFirst();
+
+        String varsNameAndDataTypes = executor.getExecutor("postgres")
+                .getDatatypes(from, sourceQuery.getSelectNames(false))
+                .stream()
+                .map(s -> s.getFirst() + " " + DataTypeMap.kafkaTypeToKsqlCompatible(DataTypeMap.psqlDataTypeToKafka(s.getSecond())))
+                .collect(Collectors.joining(", "));
+
+        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
         String where = sourceQuery.getWhere().toString().isEmpty() ? "" : " WHERE " + sourceQuery.getWhere().toString();
-        String createSql = String.format("CREATE TABLE %s AS SELECT %s FROM %s%s;",
-                name, select, from, where);
+        String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPrimeryKey);
+        String insertSql = String.format("INSERT INTO %s (%s) SELECT %s FROM %s%s;", name, select, select, from, where);
         try {
             executor.execute("postgres", createSql);
+            executor.execute("postgres", insertSql);
         } catch (Exception e) {
             log.error("Failed to create table in PostgreSQL: {}", e.getMessage());
             throw new RuntimeException(e);
         }
-        List<String> primary_keys = executor.getExecutor("postgres").getKeys(from);
-        String primaryKey = primary_keys.getFirst();
 
         // Build connector JSON dynamically
 
@@ -161,6 +170,12 @@ public class DelegationEngine {
         Integer pollInterval = config.getJdbc().getPollInterval();
         String mode = config.getJdbc().getConnectionMode();
         //name = "books_meta";
+
+        if (!select.contains(primaryKey)) {
+            select = primaryKey + ", " + select;
+        }
+        String query = String.format("SELECT * FROM (SELECT %s FROM %s%s);",
+                select, from, where);
         String connectorJson = String.format("""
     {
     "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
@@ -169,25 +184,18 @@ public class DelegationEngine {
     "connection.password": "%s",
     "table.whitelist": "%s",
     "mode": "%s",
+    "incrementing.column.name": "%s",
     "topic.prefix": "%s",
     "poll.interval.ms": "%s",
-    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "key.converter.schemas.enable": true,
-    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter.schemas.enable": false,
-    "topic.name.format": "${table}",
-    "transforms": "ExtractKey",
-    "transforms.ExtractKey.type": "org.apache.kafka.connect.transforms.ValueToKey",
-    "transforms.ExtractKey.fields": "%s"
-    }""",
-                //connectorName,  // %s 1 - Connector name
-                host, port, database,  // %s 2-4 - PostgreSQL host, port, DB name
-                user, password,  // %s 5-6 - DB credentials
-                name,  // %s 7 - Table name
-                mode,  // %s 8 - bulk/incrementing/etc.
-                topicPrefix,  // %s 9 - Kafka topic prefix
-                pollInterval,  // %s 10 - Poll interval in ms
-                primaryKey
+    "topic.name.format": "table_1"
+  }""",
+                host, port, database,
+                user, password,
+                name,
+                mode,
+                primaryKey,
+                topicPrefix,
+                pollInterval
         );
 
         try {
@@ -197,27 +205,28 @@ public class DelegationEngine {
             log.error("Failed to register connector: {}", e.getMessage());
             throw new RuntimeException(e);
         }
-
-        String primery_key = executor.getExecutor("postgres").getKeys(from).get(0);
-
-        String varsNameAndDataTypes = executor.getExecutor("postgres")
-                .getDatatypes(from, sourceQuery.getSelectNames(false))
-                .stream()
-                .map(s -> s.getFirst() + " " + DataTypeMap.kafkaTypeToKsqlCompatible(DataTypeMap.psqlDataTypeToKafka(s.getSecond())))
-                .collect(Collectors.joining(", "));
-
-        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
+        int retries = 30;
+        while (retries-- > 0) {
+            if (executor.getKsqlDBQueryExecutor().topicExists(topicPrefix+name)) {
+                log.info("Source {} is ready in ksqlDB", topicPrefix+name);
+                break;
+            }
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                log.error("Interrupted", e);
+            }
+        }
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
 
         String kafkaCreate = String.format("""
-                CREATE STREAM %s (
+                CREATE TABLE %s (
                 %s
                 ) WITH (
                 KAFKA_TOPIC = '%s%s',
-                VALUE_FORMAT = '%s',
-                PARTITIONS = %s
-                );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, partitions);
+                VALUE_FORMAT = '%s'
+                );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, partitions);
         executor.execute("kafka", kafkaCreate);
         table = name;
 
@@ -267,35 +276,49 @@ public class DelegationEngine {
 
                     String connectorName = "jdbc_postgres_source";
                     String connectorJson = String.format("""
-        {
-          "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
-          "connection.url": "jdbc:postgresql://%s:%s/%s",
-          "connection.user": "%s",
-          "connection.password": "%s",
-          "table.whitelist": "%s",
-          "mode": "%s",
-          "topic.prefix": "%s",
-          "poll.interval.ms": "%s",
-          "key.converter": "org.apache.kafka.connect.json.JsonConverter",
-          "key.converter.schemas.enable": true,
-          "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-          "value.converter.schemas.enable": false,
-          "topic.name.format": "${table}",
-          "transforms": "ExtractKey",
-          "transforms.ExtractKey.type": "org.apache.kafka.connect.transforms.ValueToKey",
-          "transforms.ExtractKey.fields": "%s"
-        }""",
+    {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:postgresql://%s:%s/%s",
+    "connection.user": "%s",
+    "connection.password": "%s",
+    "table.whitelist": "random_data",
+    "mode": "%s",
+    "incrementing.column.name": "%s",
+    "topic.prefix": "%s",
+    "poll.interval.ms": "%s",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": false,
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": false,
+    "table.name.format": "table_1"
+  }""",
                             host, port, database,
                             user, password,
                             name,
                             mode,
+                            primaryKey,
                             topicPrefix,
-                            pollInterval,
-                            primaryKey
+                            100
                     );
 
                     return executor.registerKafkaTopicAsync(connectorName, connectorJson).thenApply(v -> {
-                                log.info("Kafka Connect registration complete for table: {}", name);
+                        int retries = 30;
+                        while (retries-- > 0) {
+                            if (executor.getKsqlDBQueryExecutor().topicExists(topicPrefix+name)) {
+                                log.info("Source {} is ready in ksqlDB", topicPrefix+name);
+                                break;
+                            }
+                            try {
+                                Thread.sleep(2000);
+                            } catch (InterruptedException e) {
+                                log.error("Interrupted", e);
+                            }
+                        }
+
+                        if (retries <= 0) {
+                            throw new RuntimeException("Source " + topicPrefix + name + " not available in ksqlDB in time");
+                        }
+                                log.info("Kafka Connect registration complete for topic : {}", topicPrefix+name);
                                 return name;
                             }
                     );
@@ -312,20 +335,19 @@ public class DelegationEngine {
                             .collect(Collectors.joining(", "));
 
                     String varsNameAndDataTypesWithPK = Arrays.stream(varsNameAndDataTypes.split(", "))
-                            .map(s -> s.contains(primKey) ? s + " KEY" : s)
+                            .map(s -> s.contains(primKey) ? s + " PRIMARY KEY" : s)
                             .collect(Collectors.joining(", "));
 
                     String valueFormat = config.getKsql().getFormat();
                     Integer partitions = config.getKsql().getPartition();
 
                     String kafkaCreate = String.format("""
-        CREATE STREAM %s (
+        CREATE TABLE %s (
           %s
         ) WITH (
           KAFKA_TOPIC = '%s%s',
-          VALUE_FORMAT = '%s',
-          PARTITIONS = %s
-        );""", name, varsNameAndDataTypesWithPK, config.getJdbc().getTopicPrefix(), name, valueFormat, partitions);
+          VALUE_FORMAT = 'JSON'
+        );""", name, varsNameAndDataTypesWithPK, config.getJdbc().getTopicPrefix(), name);
 
                     return executor.executeAsync("kafka", kafkaCreate)
                             .thenApply(result -> {
@@ -342,7 +364,7 @@ public class DelegationEngine {
     private String registerTable(Sql sql, String source, String target) {
         if ("postgresql".equals(source) && "kafka".equals(target)) {
             log.info("registering PostgreSQL select query result as table in Kafka");
-            return registerPostgresqlToKafka1(sql).join();
+            return registerPostgresqlToKafka(sql);
         } else if ("kafka".equals(source) && "postgresql".equals(target)) {
             log.info("registering Kafka select query result as table in PostgreSQL");
             return registerKafkaToPostgresql(sql).join();
@@ -413,7 +435,7 @@ public class DelegationEngine {
         }
         //where = "WHERE bs.book_id = bm.book_id";
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String join = "JOIN " + fromSource + (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
+        String join = "JOIN " + fromSource/* + (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") */+ " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit().toString();
         String sql = String.format("""
                     SELECT %s

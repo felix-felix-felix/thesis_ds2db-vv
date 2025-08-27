@@ -91,7 +91,7 @@ public class Config {
             this.host = getenv().getOrDefault("KSQL_HOST", "localhost");
             this.port = Integer.parseInt(getenv().getOrDefault("KSQL_PORT", "8088"));
             this.topic = getenv().getOrDefault("KSQL_TOPIC", "events");
-            this.format = getenv().getOrDefault("KSQL_FORMAT", "json");
+            this.format = getenv().getOrDefault("KSQL_FORMAT", "JSON");
             this.partition = Integer.parseInt(getenv().getOrDefault("KSQL_PARTITION", "1"));
             this.offset = getenv().getOrDefault("KSQL_OFFSET", "latest");
         }
@@ -136,7 +136,7 @@ public class Config {
         private final Integer pollInterval;
 
         private JdbcConfig() {
-            this.connectionMode = getenv().getOrDefault("JDBC_CONNECT_MODE", "bulk");
+            this.connectionMode = getenv().getOrDefault("JDBC_CONNECT_MODE", "incrementing");
             this.topicPrefix = getenv().getOrDefault("JDBC_TOPIC_PREFIX", "jdbc-");
             this.pollInterval = Integer.parseInt(getenv().getOrDefault("JDBC_POLL_INTERVAL_MS", "5000"));
         }

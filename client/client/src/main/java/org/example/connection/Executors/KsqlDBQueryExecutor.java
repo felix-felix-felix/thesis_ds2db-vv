@@ -114,7 +114,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         try {
             String upperSql = sql.trim().toUpperCase(Locale.ROOT);
             if (upperSql.startsWith("SELECT") || upperSql.startsWith("PRINT")) {
-                executeStreamingQueryWithHardTimeout(sql, timeout);
+                return executeStreamingQueryWithHardTimeout(sql, timeout);
             } else {
                 return executeStatement(sql);
             }
@@ -134,9 +134,9 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     }
 
     private List<Row> executeStreamingQueryWithHardTimeout(String sql, float timeoutSeconds) {
-        List<Row> collectedRows = new ArrayList<>();
+        List<Row> result = new ArrayList<>();
         long timeoutMillis = (long) (timeoutSeconds * 1000);
-        long hardTimeoutMillis = timeoutMillis + 5000;
+        long hardTimeoutMillis = timeoutMillis + 10000;
 
         CompletableFuture<List<Row>> queryFuture = CompletableFuture.supplyAsync(() -> {
             try {
@@ -155,11 +155,11 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             }
         }, hardTimeoutMillis, TimeUnit.MILLISECONDS);
 
-        List<Row> result = Collections.emptyList();
         try {
-            result = queryFuture.get(hardTimeoutMillis + 1000, TimeUnit.MILLISECONDS); // max wait slightly over hard timeout
+            result = queryFuture.get(hardTimeoutMillis + 1000, TimeUnit.MILLISECONDS);
         } catch (TimeoutException | InterruptedException | ExecutionException e) {
             log.warn("Query terminated due to hard timeout or exception: {}", e.getMessage());
+            result = new ArrayList<>();
         } finally {
             scheduler.shutdownNow();
         }
@@ -167,65 +167,32 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         return result;
     }
 
-    private List<Row> executeStreamingQuery(String sql, float timeout) throws ExecutionException, InterruptedException {
+
+    private List<Row> executeStreamingQuery(String sql, float timeout)
+            throws ExecutionException, InterruptedException {
         List<Row> collectedRows = new ArrayList<>();
         long timeoutMillis = (long) (1000 * timeout);
         long startTime = System.currentTimeMillis();
         StreamedQueryResult streamedQueryResult = client.streamQuery(sql, properties).get();
-        try {
+        try  {
             while (System.currentTimeMillis() - startTime < timeoutMillis) {
                 long remainingTime = timeoutMillis - (System.currentTimeMillis() - startTime);
-                log.info("Executing statement: " + sql + " with timeout: " + remainingTime);
                 if (remainingTime <= 0) break;
-                CompletableFuture<Row> futureRow = CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return streamedQueryResult.poll();
-                    } catch (Exception e) {
-                        log.error("Polling failed", e);
-                        return null;
-                    }
-                });
-                Row row = null;
-                try {
-                    log.info("Got row.. ");
-                    row = futureRow.get(remainingTime, TimeUnit.MILLISECONDS);
-                    log.info("Got row: " + row);
-                } catch (TimeoutException te) {
-                    log.warn("Row poll timed out after {} ms", remainingTime);
-                    break;
-                }
+                Row row = streamedQueryResult.poll();
                 if (row != null) {
                     collectedRows.add(row);
                 } else {
                     break;
                 }
             }
-        } catch (Exception e) {
-            log.error("KsqlDB query failed", e);
-        }finally {
-            try {
-                String queryId = streamedQueryResult.queryID();
-
-                // only terminate if the server hasn’t already done it
-                if (queryId != null && !queryId.isEmpty()) {
-                    client.terminatePushQuery(queryId).get();
-                    log.info("Query {} terminated explicitly", queryId);
-                } else {
-                    log.info("No active query to terminate (possibly no rows were produced).");
-                }
-
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof KsqlClientException &&
-                        e.getCause().getMessage().contains("No query with id")) {
-                    log.debug("Query already closed by ksqlDB, safe to ignore.");
-                } else {
-                    log.error("KsqlDB query failed", e);
-                }
-            }
+        } finally {
+            String queryId = streamedQueryResult.queryID();
+            client.terminatePushQuery(queryId).get();
         }
-
         return collectedRows;
     }
+
+
     public class RowSubscriber implements Subscriber<Row> {
         /*
         source : https://docs.confluent.io/platform/current/ksqldb/developer-guide/java-client/java-client.html
@@ -400,10 +367,8 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             connect();
         }
         try {
-            // list all tables from ksqlDB
             List<TableInfo> tables = client.listTables().get();
 
-            // check if the given tableName matches (case-insensitive)
             return tables.stream()
                     .anyMatch(t -> t.getName().equalsIgnoreCase(tableName));
         } catch (Exception e) {
@@ -412,6 +377,15 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         }
     }
 
+
+    public boolean topicExists(String name) {
+        try {
+            return client.listTopics().get().stream()
+                    .anyMatch(source -> source.getName().equalsIgnoreCase(name));
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException("Failed to check source existence for: " + name, e);
+        }
+    }
 
     @Override
     public void close() {
@@ -433,7 +407,6 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     public static void main(String[] args) throws ExecutionException, InterruptedException {
         KsqlDBQueryExecutor executor = new KsqlDBQueryExecutor();
         executor.connect();
-        /*
         String connectorName = System.getenv().getOrDefault("CONNECTOR_NAME", "jdbc_postgres_source");
         String host = System.getenv().getOrDefault("DB_HOST", "postgres");
         String port = System.getenv().getOrDefault("DB_PORT", "5432");
@@ -442,7 +415,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         String password = System.getenv().getOrDefault("DB_PASSWORD", "postgres");
         String topicPrefix = System.getenv().getOrDefault("TOPIC_PREFIX", "jdbc-");
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String mode = System.getenv().getOrDefault("CONNECT_MODE", "bulk");
+        String mode = System.getenv().getOrDefault("CONNECT_MODE", "incrementing");
 
         String connectorJson = String.format("""
     {
@@ -452,6 +425,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     "connection.password": "%s",
     "table.whitelist": "books_meta",
     "mode": "%s",
+    "incrementing.column.name": "book_id",
     "topic.prefix": "%s",
     "poll.interval.ms": "%s",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -465,12 +439,23 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
                 mode, topicPrefix, pollInterval
         );
         executor.registerKafkaConnector(connectorName, connectorJson);
-*/
-
+        executor.execute("""
+                CREATE TABLE books_meta (
+                    book_id INT PRIMARY KEY,
+                    title STRING,
+                    author STRING,
+                    genre STRING,
+                    published_year INT
+                ) WITH (
+                    KAFKA_TOPIC='jdbc-books_meta',
+                    VALUE_FORMAT='JSON'
+                );
+                """);
+/*
         String sql = "SELECT * FROM random_stream as k EMIT CHANGES LIMIT 10;";
         executor.execute(sql, 5.0f);
         executor.close();
-
+*/
     }
 
 }
