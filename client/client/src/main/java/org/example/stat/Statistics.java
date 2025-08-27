@@ -36,78 +36,114 @@ public class Statistics {
     }
 
 
-
-    public void getStat(String system, String table) {
-        log.info(String.format("Monitoring %s table %s", system, table));
-        if (system.equals("postgres")) {
-            postgresStat.collectStats(table);
+    public void requestStat(String system, String table) {
+        log.info(String.format("Requesting monitoring %s table %s", system, table));
+        switch (system.toLowerCase()) {
+            case "postgres":
+            case "postgresql":
+                postgresStat.collectStats(table);
+                break;
+            case "kafka":
+                kafkaStat.monitorCol(table);
+                break;
+            default:
+                log.warn("System {} not supported", system);
         }
-        if (system.equals("kafka")) {
-            kafkaStat.monitorCol(table);
+    }
+
+    public void requestStat(String system, String table, String col) {
+        log.info(String.format("Requesting monitoring %s table %s col %s", system, table, col));
+        switch (system.toLowerCase()) {
+            case "postgres":
+            case "postgresql":
+                postgresStat.collectStats(table, col);
+                break;
+            case "kafka":
+                log.error("Monitoring system {} table {} col {} is not supported for stream data", system, table, col);
+                break;
+            default:
+                log.warn("System {} not supported", system);
+        }
+    }
+
+    public void requestStat(String system, String table, Integer position) {
+        log.info(String.format("Requesting monitoring %s table %s position %s", system, table, position));
+        switch (system.toLowerCase()) {
+            case "postgres":
+            case "postgresql":
+                postgresStat.collectStats(table, Collections.singletonList(position));
+                break;
+            case "kafka":
+                kafkaStat.monitorCol(table, position);
+                break;
+            default:
+                log.warn("System {} not supported", system);
+        }
+    }
+
+    public void requestStat(String system, String table, List<Integer> positions) {
+        log.info(String.format("Requesting monitoring %s table %s positions %s", system, table, positions));
+        switch (system.toLowerCase()) {
+            case "postgres":
+            case "postgresql":
+                postgresStat.collectStats(table, positions);
+                break;
+            case "kafka":
+                kafkaStat.monitorCol(table, positions);
+                break;
+            default:
+                log.warn("System {} not supported", system);
         }
     }
 
     public ColumnStats getStat(String system, String table, String col) {
-        log.info(String.format("Monitoring %s table %s col %s", system, table, col));
-        if (system.equals("postgres") || system.equals("postgresql")) {
-            postgresStat.collectStats(table, col);
-        }
-        if (system.equals("kafka")) {
-            log.error("Monitoring system " + system + " table " + table + " col " + col + "is not supported for stream data");
-        }
-        int i = 0;
-        while (!universalStat.statExists(system, table, col) && i < 15) {
-            i++;
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                log.error(e.getMessage());
-            }
-        }
+        waitForStat(system, table, col, 15);
         return universalStat.getStat(system, table, col);
     }
 
-
     public ColumnStats getStat(String system, String table, Integer position) {
-        log.info(String.format("Monitoring %s table %s position %s", system, table, position));
-        if (universalStat.statExists(system, table, position)) {
-            return universalStat.getStat(system, table, position);
-        }
-        if (system.equals("postgres")) {
-            postgresStat.collectStats(table, Collections.singletonList(position));
-        }
-        if (system.equals("kafka")) {
-            kafkaStat.monitorCol(table, position);
-        }
-        int i = 0;
-        while (!universalStat.statExists(system, table, position) && (i < 50)) {
-            i++;
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                log.error(e.getMessage());
-            }
-        }
+        waitForStat(system, table, position, 50);
         return universalStat.getStat(system, table, position);
     }
+
     public List<ColumnStats> getStat(String system, String table, List<Integer> positions) {
-        log.info(String.format("Monitoring %s table %s positions %s", system, table, positions));
-        if (system.equals("postgres")) {
-            postgresStat.collectStats(table, positions);
-        }
-        if (system.equals("kafka")) {
-            kafkaStat.monitorCol(table, positions);
-        }
+        waitForStats(system, table, positions, 15);
+        return positions.stream()
+                .map(p -> universalStat.getStat(system, table, p))
+                .toList();
+    }
+
+    private void waitForStat(String system, String table, String col, int maxTries) {
         int i = 0;
-        while (positions.stream().map(position -> !universalStat.statExists(system, table, position)).count() > 0 && i < 15) {
+        while (!universalStat.statExists(system, table, col) && i < maxTries) {
             i++;
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                log.error(e.getMessage());
-            }
+            sleep(100);
         }
-        return positions.stream().map(p -> universalStat.getStat(system, table, p)).toList();
+    }
+
+    private void waitForStat(String system, String table, Integer position, int maxTries) {
+        int i = 0;
+        while (!universalStat.statExists(system, table, position) && i < maxTries) {
+            i++;
+            sleep(100);
+        }
+    }
+
+    private void waitForStats(String system, String table, List<Integer> positions, int maxTries) {
+        int i = 0;
+        while (positions.stream().anyMatch(p -> !universalStat.statExists(system, table, p)) && i < maxTries) {
+            i++;
+            sleep(100);
+        }
+    }
+
+    private void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            log.error(e.getMessage());
+            Thread.currentThread().interrupt();
+        }
     }
     public void close() {
         log.info("Shutting down statistics module");

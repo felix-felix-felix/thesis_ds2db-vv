@@ -185,14 +185,16 @@ public class Main {
         ColumnStats statStream;
         Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
         String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
+        statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
         statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
 
         ColumnStats statTable;
         Table table =  sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightSource() : sqlQuerey.getJoin().getLeftSource();
         String tableVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix() : sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix();
+        statistics.requestStat(table.getSystem(), table.getName(), tableVar);
         statTable = statistics.getStat(table.getSystem(), table.getName(), tableVar);
 
-        if (statStream == null || statTable == null) {
+        if (statStream != null && statTable != null) {
             try {
                 Map<String, Integer> valDistStream = statStream.getValueDistribution();
                 Map<String, Integer> valDistTable = statTable.getValueDistribution();
