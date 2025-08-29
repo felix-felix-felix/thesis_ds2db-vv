@@ -2,7 +2,6 @@ package org.example.connection.Executors;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
-import io.confluent.ksql.api.client.exception.KsqlClientException;
 import org.example.conf.Config;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,8 +14,6 @@ import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.example.util.Pair;
-import org.reactivestreams.Subscriber;
-import org.reactivestreams.Subscription;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,7 +21,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -193,47 +189,6 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     }
 
 
-    public class RowSubscriber implements Subscriber<Row> {
-        /*
-        source : https://docs.confluent.io/platform/current/ksqldb/developer-guide/java-client/java-client.html
-         */
-        private Subscription subscription;
-        private List<Row> collectedRows;
-
-        public RowSubscriber(List<Row> rows) {
-            this.collectedRows = rows;
-        }
-
-        @Override
-        public synchronized void onSubscribe(Subscription subscription) {
-            System.out.println("Subscriber is subscribed.");
-            this.subscription = subscription;
-
-            // Request the first row
-            subscription.request(1);
-        }
-
-        @Override
-        public synchronized void onNext(Row row) {
-            System.out.println("Received a row!");
-            System.out.println("Row: " + row.values());
-            collectedRows.add(row);
-            // Request the next row
-            subscription.request(1);
-        }
-
-        @Override
-        public synchronized void onError(Throwable t) {
-            System.out.println("Received an error: " + t);
-        }
-
-        @Override
-        public synchronized void onComplete() {
-            System.out.println("Query has ended.");
-        }
-    }
-
-
     private List<Row> executeStreamingQuery(String sql) throws ExecutionException, InterruptedException {
         log.info("Executing streaming query: " + sql);
         BatchedQueryResult result = client.executeQuery(sql, properties);
@@ -362,30 +317,6 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         return resultList;
     }
 
-    public boolean tableExists(String tableName) {
-        if (!connected) {
-            connect();
-        }
-        try {
-            List<TableInfo> tables = client.listTables().get();
-
-            return tables.stream()
-                    .anyMatch(t -> t.getName().equalsIgnoreCase(tableName));
-        } catch (Exception e) {
-            log.error("Failed to check if table exists in ksqlDB: {}", tableName, e);
-            return false;
-        }
-    }
-
-
-    public boolean topicExists(String name) {
-        try {
-            return client.listTopics().get().stream()
-                    .anyMatch(source -> source.getName().equalsIgnoreCase(name));
-        } catch (InterruptedException | ExecutionException e) {
-            throw new RuntimeException("Failed to check source existence for: " + name, e);
-        }
-    }
 
     @Override
     public void close() {
@@ -415,7 +346,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         String password = System.getenv().getOrDefault("DB_PASSWORD", "postgres");
         String topicPrefix = System.getenv().getOrDefault("TOPIC_PREFIX", "jdbc-");
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String mode = System.getenv().getOrDefault("CONNECT_MODE", "incrementing");
+        String mode = System.getenv().getOrDefault("CONNECT_MODE", "bulk");
 
         String connectorJson = String.format("""
     {
@@ -425,7 +356,6 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     "connection.password": "%s",
     "table.whitelist": "books_meta",
     "mode": "%s",
-    "incrementing.column.name": "book_id",
     "topic.prefix": "%s",
     "poll.interval.ms": "%s",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -439,24 +369,9 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
                 mode, topicPrefix, pollInterval
         );
         executor.registerKafkaConnector(connectorName, connectorJson);
-        executor.execute("""
-                CREATE TABLE books_meta (
-                    book_id INT PRIMARY KEY,
-                    title STRING,
-                    author STRING,
-                    genre STRING,
-                    published_year INT
-                ) WITH (
-                    KAFKA_TOPIC='jdbc-books_meta',
-                    VALUE_FORMAT='JSON'
-                );
-                """);
-/*
-        String sql = "SELECT * FROM random_stream as k EMIT CHANGES LIMIT 10;";
-        executor.execute(sql, 5.0f);
-        executor.close();
-*/
-    }
 
+        executor.close();
+
+    }
 }
 

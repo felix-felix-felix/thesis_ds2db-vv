@@ -136,7 +136,7 @@ public class Config {
         private final Integer pollInterval;
 
         private JdbcConfig() {
-            this.connectionMode = getenv().getOrDefault("JDBC_CONNECT_MODE", "incrementing");
+            this.connectionMode = getenv().getOrDefault("JDBC_CONNECT_MODE", "bulk");
             this.topicPrefix = getenv().getOrDefault("JDBC_TOPIC_PREFIX", "jdbc-");
             this.pollInterval = Integer.parseInt(getenv().getOrDefault("JDBC_POLL_INTERVAL_MS", "5000"));
         }

@@ -429,6 +429,7 @@ public class Main {
 
     public static void main(String[] args) {
 
+        /*
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
         String sql = """
@@ -448,9 +449,8 @@ public class Main {
         }catch (Exception e) {
             e.printStackTrace();
         }
-        /*
          */
-        //runExperiment();
+        runExperiment();
 
     }
 }
