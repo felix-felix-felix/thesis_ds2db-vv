@@ -277,6 +277,7 @@ public class Main {
             return null;
         });
 
+        /*
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
@@ -291,21 +292,22 @@ public class Main {
         });
 
         CompletableFuture.allOf(delegationFuture, trinoFuture).join();
-
+*/
         Object resultDelegation = delegationFuture.get();
-        Object resultTrino = trinoFuture.get();
+        //Object resultTrino = trinoFuture.get();
         log.info("Both executions completed.");
         if (resultDelegation != null) {
             PrintOutput.printResult(resultDelegation);
         } else {
             log.error("resultDelegation is null");
         }
+        /*
         if (resultTrino != null) {
             PrintOutput.printResult(resultTrino);
         } else {
             log.error("resultTrino is null");
         }
-
+*/
         return resultDelegation;
     }
     public static void runRandomQuery() {
@@ -356,7 +358,7 @@ public class Main {
         ));
         int seed = 42;
         Random rnd = new Random(seed);
-        Duration duration = Duration.ofHours(8);
+        Duration duration = Duration.ofHours(4);
 
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();

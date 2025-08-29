@@ -30,19 +30,19 @@ ENV LD_LIBRARY_PATH=${JAVA_HOME}/jre/lib/amd64/server:${LD_LIBRARY_PATH}
 ENV CLASSPATH=/usr/lib/postgresql/*:${CLASSPATH}
 
 # Install Python packages and Multicorn2
-RUN pip3 install --break-system-packages multicorn requests && \
-    git clone https://github.com/pgsql-io/multicorn2.git && \
-    cd multicorn2 && make && make install
-
-# Copy custom Python FDW
-COPY postgresql/fdw/flink_fdw.py /usr/share/postgresql/extension/flink_fdw.py
-COPY postgresql/fdw/flink_fdw.py /usr/local/lib/python3.11/dist-packages/flink_fdw.py
-COPY postgresql/fdw/__init__.py /usr/local/lib/python3.11/dist-packages/__init__.py
-
-# Copy custom JAR
-COPY postgresql/jars/target/flink-jdbc-all-1.0-SNAPSHOT-jar-with-dependencies.jar /usr/lib/postgresql/
-RUN chown postgres:postgres /usr/lib/postgresql/*.jar
-
+#RUN pip3 install --break-system-packages multicorn requests && \
+    #git clone https://github.com/pgsql-io/multicorn2.git && \
+    #cd multicorn2 && make && make install
+#
+## Copy custom Python FDW
+#COPY postgresql/fdw/flink_fdw.py /usr/share/postgresql/extension/flink_fdw.py
+#COPY postgresql/fdw/flink_fdw.py /usr/local/lib/python3.11/dist-packages/flink_fdw.py
+#COPY postgresql/fdw/__init__.py /usr/local/lib/python3.11/dist-packages/__init__.py
+#
+## Copy custom JAR
+#COPY postgresql/jars/target/flink-jdbc-all-1.0-SNAPSHOT-jar-with-dependencies.jar /usr/lib/postgresql/
+#RUN chown postgres:postgres /usr/lib/postgresql/*.jar
+#
 # Compile JDBC_FDW
 RUN git clone https://github.com/pgspider/jdbc_fdw.git && \
     cd jdbc_fdw && \

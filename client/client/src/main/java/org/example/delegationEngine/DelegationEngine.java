@@ -199,7 +199,7 @@ public class DelegationEngine {
         }
 
         String primery_key = executor.getExecutor("postgres").getKeys(from).get(0);
-        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(from, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " + DataTypeMap.psqlDataTypeToKafka(s.getSecond())).collect(Collectors.joining(", "));
+        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(from, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " + DataTypeMap.kafkaTypeToKsqlCompatible(DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
         String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
