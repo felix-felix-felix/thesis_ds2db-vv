@@ -5,6 +5,7 @@ import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.TrinoContainerExecutor;
+import org.example.decisionModule.DecisionModule;
 import org.example.delegationEngine.DelegationEngine;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
@@ -39,6 +40,7 @@ public class Main {
     static Executor executor = new Executor();
     static InitUtil initUtil = new InitUtil(executor, streamTopicTable);
     static Statistics statistics = new Statistics(executor);
+    static DecisionModule decisionModule = new DecisionModule(statistics, streamTopicTable);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
    /*
     public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
@@ -452,7 +454,7 @@ public class Main {
             e.printStackTrace();
         }
          */
-        runExperiment();
+       // runExperiment();
 
     }
 }

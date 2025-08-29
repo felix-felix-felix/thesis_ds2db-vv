@@ -77,6 +77,7 @@ public class TrinoContainerExecutor {
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit();
         String sql = String.format("SELECT %s FROM %s %s %s", select, from, where,  limit);
 
+        /*
         try {
             log.info("Restarting Trino container...");
             ProcessBuilder restartPb = new ProcessBuilder("docker", "restart", "trino");
@@ -90,7 +91,7 @@ public class TrinoContainerExecutor {
             log.info("Waiting for Trino to start...");
             boolean trinoReady = false;
             int attempts = 0;
-            int maxAttempts = 20; // Max 20 tries
+            int maxAttempts = 20;
             while (!trinoReady && attempts < maxAttempts) {
                 try {
                     ProcessBuilder pingPb = new ProcessBuilder("docker", "exec", "-i", "trino",
@@ -101,7 +102,7 @@ public class TrinoContainerExecutor {
                         trinoReady = true;
                     } else {
                         attempts++;
-                        Thread.sleep(1000); // wait 1 second before retry
+                        Thread.sleep(1000);
                     }
                 } catch (Exception e) {
                     attempts++;
@@ -116,7 +117,7 @@ public class TrinoContainerExecutor {
         } catch (Exception e) {
             log.error("Error restarting/waiting for Trino: " + e.getMessage());
             throw new RuntimeException(e);
-        }
+        }*/
 
         long startTime = System.currentTimeMillis();
         List<String> output = runCommand(sql);
@@ -159,7 +160,9 @@ public class TrinoContainerExecutor {
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         sqlQuery.setJoinSide(kafkaTable);
         sqlQuery.setJoinType(JoinType.JOIN);
-        PrintOutput.printResult(execute(sqlQuery));
+        for (int i = 0; i < 10; i++) {
+            PrintOutput.printResult(execute(sqlQuery));
+        }
         log.info(query);
     }
 

@@ -24,19 +24,23 @@
 \contentsline {section}{\numberline {4.1}Sql Parser}{5}{section.4.1}%
 \contentsline {section}{\numberline {4.2}Statistics}{6}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Decision Module}{6}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Decision Rule}{6}{subsection.4.3.1}%
 \contentsline {section}{\numberline {4.4}Delegation Engine}{6}{section.4.4}%
-\contentsline {chapter}{\numberline {5}Experimental (and/or Analytical) Evaluation}{7}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Experimental Setup}{7}{section.5.1}%
-\contentsline {section}{\numberline {5.X}Design and an Interpretation of the Results (For each Experiment Class X)}{7}{section.5.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{8}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{9}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{9}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{9}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Research}{9}{section.7.3}%
-\contentsline {chapter}{Bibliography}{10}{chapter*.9}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{13}{chapter*.10}%
-\contentsline {section}{\numberline {7.1}Felix SQL}{13}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{15}{paragraph*.13}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{15}{paragraph*.15}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{17}{chapter*.18}%
-\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{17}{subsection.7.0.1}%
+\contentsline {subsection}{\numberline {4.4.1}Registering Table}{7}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Implementation of Semi join}{7}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Aggregation of Results}{7}{subsection.4.4.3}%
+\contentsline {chapter}{\numberline {5}Experimental (and/or Analytical) Evaluation}{8}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Experimental Setup}{8}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Design and an Interpretation of the Results (For each Experiment Class X)}{8}{section.5.2}%
+\contentsline {chapter}{\numberline {6}Related Work}{9}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{10}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{10}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{10}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{10}{section.7.3}%
+\contentsline {chapter}{Bibliography}{11}{chapter*.9}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{14}{chapter*.10}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{14}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{16}{paragraph*.13}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{16}{paragraph*.15}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{18}{chapter*.18}%
+\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{18}{subsection.7.0.1}%
