@@ -98,7 +98,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      ds2db-networkediting:
+      ds2db-network:
         aliases:
           - kafka
 
