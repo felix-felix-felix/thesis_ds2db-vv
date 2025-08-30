@@ -6,6 +6,8 @@ import org.example.connection.Executor;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class InitUtil {
@@ -154,7 +156,88 @@ public class InitUtil {
         }
         insert = insert.substring(0, insert.length() - 1) + ";";
         executor.execute("postgres", insert);
-
+    }
+    public static void initPostgresqlTPCH() {
+        List<String> queries = new ArrayList<>();
+        queries.add("""
+                CREATE EXTENSION IF NOT EXISTS kafka_fdw;""");
+        queries.add("""
+                CREATE SERVER IF NOT EXISTS kafka_server
+                FOREIGN DATA WRAPPER kafka_fdw\
+                OPTIONS (
+                    brokers 'kafka:29092'
+                );
+                """);
+        queries.add("""
+                DROP TABLE IF EXISTS LINEITEM CASCADE;""");
+        queries.add("""
+                DROP TABLE IF EXISTS CUSTOMER CASCADE;""");
+        queries.add("""
+                CREATE TABLE CUSTOMER (
+                    C_CUSTKEY      INTEGER PRIMARY KEY,
+                    C_NAME         VARCHAR(25),
+                    C_ADDRESS      VARCHAR(40),
+                    C_NATIONKEY    INTEGER,
+                    C_PHONE        CHAR(15),
+                    C_ACCTBAL      DECIMAL,
+                    C_MKTSEGMENT   CHAR(10),
+                    C_COMMENT      VARCHAR(117),
+                    FOREIGN KEY (C_NATIONKEY) REFERENCES NATION(N_NATIONKEY)
+                );""");
+        queries.add("""
+                CREATE TABLE LINEITEM (
+                    L_ORDERKEY     INTEGER,
+                    L_PARTKEY      INTEGER,
+                    L_SUPPKEY      INTEGER,
+                    L_LINENUMBER   INTEGER,
+                    L_QUANTITY     DECIMAL,
+                    L_EXTENDEDPRICE DECIMAL,
+                    L_DISCOUNT     DECIMAL,
+                    L_TAX          DECIMAL,
+                    L_RETURNFLAG   CHAR(1),
+                    L_LINESTATUS   CHAR(1),
+                    L_SHIPDATE     DATE,
+                    L_COMMITDATE   DATE,
+                    L_RECEIPTDATE  DATE,
+                    L_SHIPINSTRUCT CHAR(25),
+                    L_SHIPMODE     CHAR(10),
+                    L_COMMENT      VARCHAR(44),
+                    PRIMARY KEY (L_ORDERKEY, L_LINENUMBER),
+                    FOREIGN KEY (L_ORDERKEY) REFERENCES ORDERS(O_ORDERKEY),
+                    FOREIGN KEY (L_PARTKEY, L_SUPPKEY) REFERENCES PARTSUPP(PS_PARTKEY, PS_SUPPKEY),
+                    FOREIGN KEY (L_SUPPKEY) REFERENCES SUPPLIER(S_SUPPKEY)
+                );""");
+        queries.add("""
+                COPY CUSTOMER FROM '/tmp/data/customer.tbl'
+                WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
+        queries.add("""
+                COPY LINEITEM FROM '/tmp/data/lineitem.tbl'
+                WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
+        for (String query : queries) {
+            executor.execute("postgres", query);
+        }
+    }
+    public static void initKafkaTPCH() {
+        List<String> queries = new ArrayList<>();
+        queries.add("""
+                DROP STREAM IF EXISTS ORDERS CASCADE;""");
+        queries.add("""
+                CREATE STREAM ORDERS (
+                    O_ORDERKEY      BIGINT KEY,
+                    O_CUSTKEY       BIGINT,
+                    O_ORDERSTATUS   VARCHAR(1),
+                    O_TOTALPRICE    DECIMAL(18,2),
+                    O_ORDERDATE     DATE,
+                    O_ORDERPRIORITY VARCHAR(15),
+                    O_CLERK         VARCHAR(15),
+                    O_SHIPPRIORITY  INTEGER,
+                    O_COMMENT       VARCHAR(79)
+                ) WITH (
+                    KAFKA_TOPIC = 'orders',
+                    VALUE_FORMAT = 'JSON',
+                    PARTITIONS = 6
+                );
+                """);
 
     }
 }

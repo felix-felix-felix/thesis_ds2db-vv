@@ -230,9 +230,9 @@ services:
           - postgres
     volumes:
       - ./postgresql/scripts/setup/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - postgres_data:/var/lib/postgresql/data
       - ./postgresql/scripts/setup:/src
       - ./postgresql/scripts:/src
+      - ./data/psql_data:/tmp/data
 
   trino:
     image: trinodb/trino:latest
