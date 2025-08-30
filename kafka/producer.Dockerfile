@@ -29,11 +29,11 @@ COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar linearr
 
 
 #CMD ["java", "-jar", "app.jar"]
-#CMD ["java", "-jar", "app2.jar"]
-CMD ["java", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:-UseContainerSupport", \
-  "--add-opens", "java.base/java.lang=ALL-UNNAMED", \
-  "--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED", \
-  "--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED","-jar", "/app/linearroad.jar", \
-  "--linearroad.data.path=/app/data/kafka_data/datadriverTestData/datafile3hours.dat", \
-  "--linearroad.kafka.bootstrapservers=kafka:29092", \
-  "--spring.profiles.active=cluster"]
+CMD ["java", "-jar", "app2.jar"]
+#CMD ["java", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:-UseContainerSupport", \
+  #"--add-opens", "java.base/java.lang=ALL-UNNAMED", \
+  #"--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED", \
+  #"--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED","-jar", "/app/linearroad.jar", \
+  #"--linearroad.data.path=/app/data/kafka_data/datadriverTestData/datafile3hours.dat", \
+  #"--linearroad.kafka.bootstrapservers=kafka:29092", \
+  #"--spring.profiles.active=cluster"]
