@@ -227,7 +227,6 @@ public class Main {
 
         log.info("Executing query {}", query);
         List<Object> output = new ArrayList<>();
-        /*
         final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
         final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
         log.info("Joining on side postgres with join type regular join " + query);
@@ -263,7 +262,7 @@ public class Main {
         System.out.println("Output = " + result4);
         // PrintOutput.printResult(result4);
         output.add(result4);
-        */
+        /*
         SqlQuerey sqlQuerey = new SqlQuerey(query);
         sqlQuerey = decisionModule.decide(sqlQuerey);
         if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
@@ -272,6 +271,7 @@ public class Main {
             Object out = delegationEngine.execute(sqlQuerey);
         }
 
+        */
         return output;
     }
 
@@ -371,7 +371,7 @@ public class Main {
         ));
         int seed = 42;
         Random rnd = new Random(seed);
-        Duration duration = Duration.ofHours(8);
+        Duration duration = Duration.ofHours(4);
 
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
