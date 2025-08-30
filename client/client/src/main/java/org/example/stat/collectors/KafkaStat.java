@@ -96,6 +96,7 @@ public class KafkaStat {
         private final String topic;
         private volatile boolean monitoring = false;
         private final List<Integer> positions = Collections.synchronizedList(new ArrayList<>());
+        private final List<List<String>> buffer = Collections.synchronizedList(new ArrayList<>());
         public boolean conceptDrift;
         private double driftThreshold = 0.1;
         private Duration pollDuration;
