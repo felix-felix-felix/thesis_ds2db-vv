@@ -225,7 +225,7 @@ public class KafkaStat {
                         valueDistribution
                 );
 
-                log.info("Collecting stats for {}{} column {}", topic, column, columnStats);
+                //log.info("Collecting stats for {}{} column {}", topic, column, columnStats);
                 universalStat.putStat("kafka", topic, column, columnStats);
 
             }

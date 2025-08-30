@@ -49,7 +49,7 @@ public class Config {
         private PostgresConfig() {
             this.connectorName = getenv().getOrDefault("CONNECTOR_NAME", "jdbc_postgres_source");
             this.host = getenv().getOrDefault("POSTGRES_HOST", "localhost");
-            this.port = getenv().getOrDefault("POSTGRES_PORT", "5432");
+            this.port = getenv().getOrDefault("POSTGRES_PORT", "5433");
             this.db = getenv().getOrDefault("POSTGRES_DB", "pgdb");
             this.user = getenv().getOrDefault("POSTGRES_USER", "postgres");
             this.password = getenv().getOrDefault("POSTGRES_PASSWORD", "postgres");

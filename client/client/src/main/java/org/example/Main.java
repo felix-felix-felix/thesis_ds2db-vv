@@ -7,6 +7,7 @@ import org.example.connection.Executor;
 import org.example.connection.Executors.TrinoContainerExecutor;
 import org.example.decisionModule.DecisionModule;
 import org.example.delegationEngine.DelegationEngine;
+import org.example.queryGenerator.TPCHQuery;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
 import org.example.sql.Table;
@@ -142,7 +143,7 @@ public class Main {
         for (String script : scripts) {
             List<Object> resultObjs = new ArrayList<>();
             try {
-                resultObjs = runQuery(script);
+                resultObjs = runQuery(script, false);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -173,7 +174,7 @@ public class Main {
                 continue;
             }
             try {
-                List<Object> objs = runQuery(query);
+                List<Object> objs = runQuery(query, true);
                 for (Object obj : objs) {
                     PrintOutput.printResult(obj);
                 }
@@ -223,55 +224,54 @@ public class Main {
         }
     }
 
-    public static List<Object> runQuery(String query) throws Exception {
-
+    public static List<Object> runQuery(String query, boolean best) throws Exception {
         log.info("Executing query {}", query);
         List<Object> output = new ArrayList<>();
-        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
-        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
-        log.info("Joining on side postgres with join type regular join " + query);
-        SqlQuerey sqlQuerey1 = new SqlQuerey(query);
-        sqlQuerey1.setJoinSide(postgresTable);
-        sqlQuerey1.setJoinType(JoinType.JOIN);
-        mointor(sqlQuerey1);
-        Object result1 = execute(sqlQuerey1, query);
-        //PrintOutput.printResult(result1);
-        output.add(result1);
-        log.info("Joining on side postgres with join type semi join " + query);
-        SqlQuerey sqlQuerey2 = new SqlQuerey(query);
-        sqlQuerey2.setJoinSide(postgresTable);
-        sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
-        mointor(sqlQuerey2);
-        Object result2 = execute(sqlQuerey2, query);
-        //PrintOutput.printResult(result2);
-        output.add(result2);
-        log.info("Joining on side kafka with join type regular join " + query);
-        SqlQuerey sqlQuerey3 = new SqlQuerey(query);
-        sqlQuerey3.setJoinSide(kafkaTable);
-        sqlQuerey3.setJoinType(JoinType.JOIN);
-        mointor(sqlQuerey3);
-        Object result3 = execute(sqlQuerey3, query);
-        //PrintOutput.printResult(result3);
-        output.add(result3);
-        log.info("Joining on side kafka with join type semi join " + query);
-        SqlQuerey sqlQuerey4 = new SqlQuerey(query);
-        sqlQuerey4.setJoinSide(kafkaTable);
-        sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
-        mointor(sqlQuerey4);
-        Object result4 = execute(sqlQuerey4, query);
-        System.out.println("Output = " + result4);
-        // PrintOutput.printResult(result4);
-        output.add(result4);
-        /*
-        SqlQuerey sqlQuerey = new SqlQuerey(query);
-        sqlQuerey = decisionModule.decide(sqlQuerey);
-        if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
-            log.error(String.format("SQL query %s failed to set join type or side", query));
+        if (!best) {
+            final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
+            final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+            log.info("Joining on side postgres with join type regular join " + query);
+            SqlQuerey sqlQuerey1 = new SqlQuerey(query);
+            sqlQuerey1.setJoinSide(postgresTable);
+            sqlQuerey1.setJoinType(JoinType.JOIN);
+            mointor(sqlQuerey1);
+            Object result1 = execute(sqlQuerey1, query);
+            //PrintOutput.printResult(result1);
+            output.add(result1);
+            log.info("Joining on side postgres with join type semi join " + query);
+            SqlQuerey sqlQuerey2 = new SqlQuerey(query);
+            sqlQuerey2.setJoinSide(postgresTable);
+            sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
+            mointor(sqlQuerey2);
+            Object result2 = execute(sqlQuerey2, query);
+            //PrintOutput.printResult(result2);
+            output.add(result2);
+            log.info("Joining on side kafka with join type regular join " + query);
+            SqlQuerey sqlQuerey3 = new SqlQuerey(query);
+            sqlQuerey3.setJoinSide(kafkaTable);
+            sqlQuerey3.setJoinType(JoinType.JOIN);
+            mointor(sqlQuerey3);
+            Object result3 = execute(sqlQuerey3, query);
+            //PrintOutput.printResult(result3);
+            output.add(result3);
+            log.info("Joining on side kafka with join type semi join " + query);
+            SqlQuerey sqlQuerey4 = new SqlQuerey(query);
+            sqlQuerey4.setJoinSide(kafkaTable);
+            sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
+            mointor(sqlQuerey4);
+            Object result4 = execute(sqlQuerey4, query);
+            System.out.println("Output = " + result4);
+            // PrintOutput.printResult(result4);
+            output.add(result4);
         } else {
-            Object out = delegationEngine.execute(sqlQuerey);
+            SqlQuerey sqlQuerey = new SqlQuerey(query);
+            sqlQuerey = decisionModule.decide(sqlQuerey);
+            if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
+                log.error(String.format("SQL query %s failed to set join type or side", query));
+            } else {
+                Object out = delegationEngine.execute(sqlQuerey);
+            }
         }
-
-        */
         return output;
     }
 
@@ -290,7 +290,6 @@ public class Main {
             return null;
         });
 
-        /*
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
@@ -305,115 +304,37 @@ public class Main {
         });
 
         CompletableFuture.allOf(delegationFuture, trinoFuture).join();
-*/
         Object resultDelegation = delegationFuture.get();
-        //Object resultTrino = trinoFuture.get();
+        Object resultTrino = trinoFuture.get();
         log.info("Both executions completed.");
         if (resultDelegation != null) {
             PrintOutput.printResult(resultDelegation);
         } else {
             log.error("resultDelegation is null");
         }
-        /*
         if (resultTrino != null) {
             PrintOutput.printResult(resultTrino);
         } else {
             log.error("resultTrino is null");
         }
-*/
         return resultDelegation;
     }
-    public static void runRandomQuery() {
-        List<String> selectPool = new ArrayList<>(List.of(
-                "k.timestamp",
-                "k.dist",
-                "k.key",
-                "k.data",
-                "k.cond1",
-                "k.cond2",
-                "k.cond3",
-                "k.cond4",
-                "p.id",
-                "p.date",
-                "p.data",
-                "p.cond1",
-                "p.cond2",
-                "p.cond3",
-                "p.cond4"
-        ));
-        List<Pair<String, String>> wherePoolExclusiv = new ArrayList<>(List.of(
-                new Pair<>("p.cond1 = 0", "k.cond1 = 1"),
-                new Pair<>("p.cond2 = 0", "k.cond2 = 1"),
-                new Pair<>("p.cond3 = 0", "k.cond3 = 1"),
-                new Pair<>("p.cond4 = 0", "k.cond4 = 1"),
-                new Pair<>("k.cond1 = 0", "k.cond1 = 1"),
-                new Pair<>("k.cond2 = 0", "k.cond2 = 1"),
-                new Pair<>("k.cond3 = 0", "k.cond3 = 1"),
-                new Pair<>("k.cond4 = 0", "k.cond4 = 1")
-        ));
-        List<String> wherePool = new ArrayList<>(List.of(
-                "k.cond1 = p.cond1",
-                "k.cond1 = p.cond2",
-                "k.cond1 = p.cond3",
-                "k.cond1 = p.cond4",
-                "k.cond2 = p.cond1",
-                "k.cond2 = p.cond2",
-                "k.cond2 = p.cond3",
-                "k.cond2 = p.cond4",
-                "k.cond3 = p.cond1",
-                "k.cond3 = p.cond2",
-                "k.cond3 = p.cond3",
-                "k.cond3 = p.cond4",
-                "k.cond4 = p.cond1",
-                "k.cond4 = p.cond2",
-                "k.cond4 = p.cond3",
-                "k.cond4 = p.cond4"
-        ));
-        int seed = 42;
-        Random rnd = new Random(seed);
+    public static void runQueries() {
         Duration duration = Duration.ofHours(4);
-
+        TPCHQuery tpchQuery = new TPCHQuery(42);
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
-            Collections.shuffle(selectPool, rnd);
-            List<String> selectedCols = selectPool.subList(0, 3 + rnd.nextInt(4));
-            String select = String.join(", ", selectedCols);
-
-            List<String> whereClauses = new ArrayList<>();
-
-            Collections.shuffle(wherePool, rnd);
-            int whereCount = 1 + rnd.nextInt(3);
-            whereClauses.addAll(wherePool.subList(0, whereCount));
-
-            if (rnd.nextBoolean()) {
-                Pair<String, String> excl = wherePoolExclusiv.get(rnd.nextInt(wherePoolExclusiv.size()));
-                whereClauses.add(excl.getFirst());
-                whereClauses.add(excl.getSecond());
-            }
-
-            String where = whereClauses.isEmpty() ? "" : " AND " + String.join(" AND ", whereClauses);
-            String limit = "LIMIT " + rnd.nextInt(500);
-            String timeout = "TIMEOUT " + rnd.nextFloat(60.0f);
-            int lim = rnd.nextInt(3);
-            String restriction = limit + "\n" + timeout;
-            String query = String.format("""
-                    SELECT %s
-                    FROM postgresql.pgdb.random_data AS p,
-                         kafka.random_data_topic.random_stream AS k
-                    WHERE k.key = p.id %s
-                    %s""", select, where, restriction);
-            System.out.println(query);
+            String query = tpchQuery.genQuery();
             try {
-                List<Object> objects = runQuery(query);
+                List<Object> objects = runQuery(query, true);
                 PrintOutput.printResult(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
-            seed = rnd.nextInt();
-            rnd = new Random(seed);
         }
     }
+
     public static void runExperiment() {
         // wait for everything to start
         log.info("Starting experiment");
@@ -426,13 +347,13 @@ public class Main {
             }
         }
         TraficCaptures.startCapture();
-        InitUtil.initKafkaRandomStream();
-        InitUtil.initPostgresqlRandomData();
+        InitUtil.initPostgresqlTPCH();
+        InitUtil.initKafkaTPCH();
         executor.connect();
 
         //receiveQuery(delegationEngine);
         //joinKafkaPsql(kafka_executor, postgres_executor)
-        runRandomQuery();
+        runQueries();
 
 
         statistics.close();
@@ -445,18 +366,23 @@ public class Main {
     public static void main(String[] args) {
 
         /*
-        InitUtil.initKafkaRandomStream();
-        InitUtil.initPostgresqlRandomData();
+        InitUtil.initKafkaTPCH();
+        InitUtil.initPostgresqlTPCH();
         String sql = """
                 SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
         sql = """
-                SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id TIMEOUT 12.55197""";
+                SELECT p.L_TAX, p.L_QUANTITY, p.L_EXTENDEDPRICE, p.L_COMMENT, p.L_PARTKEY, p.L_DISCOUNT
+                FROM postgresql.pgdb.lineitem AS p,
+                     kafka.orders_topic.orders AS k
+                WHERE k.O_ORDERKEY = p.L_ORDERKEY
+                LIMIT 227
+                """;
         SqlQuerey query = new SqlQuerey(sql);
 
-        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
-        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+        final Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
+        final Table kafkaTable = new Table("kafka", "orders_topic", "orders");
         query.setJoinSide(postgresTable);
-        query.setJoinType(JoinType.JOIN);
+        query.setJoinType(JoinType.SEMIJOIN);
         //mointor(query);
         try {
 
@@ -464,6 +390,7 @@ public class Main {
         }catch (Exception e) {
             e.printStackTrace();
         }
+        statistics.close();
          */
        runExperiment();
 

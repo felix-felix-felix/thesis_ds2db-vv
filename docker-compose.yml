@@ -111,6 +111,7 @@ services:
       - kafka
     volumes:
       - ./data:/app/data
+      - ./data/kafka_data:/tmp/data
     networks:
       ds2db-network:
         aliases:

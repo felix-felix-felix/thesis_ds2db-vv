@@ -1,0 +1,71 @@
+{
+  "tableName": "orders",
+  "schemaName": "orders_topic",
+  "topicName": "orders_topic",
+  "key": {
+    "dataFormat": "raw",
+    "fields": [
+      {
+        "name": "kafka_key",
+        "type": "BIGINT",
+        "hidden": "false"
+      }
+    ]
+  },
+  "message": {
+    "dataFormat": "csv",
+    "fields": [
+      {
+        "name": "O_ORDERKEY",
+        "mapping": "0",
+        "type": "BIGINT"
+      },
+      {
+        "name": "O_CUSTKEY",
+        "mapping": "1",
+        "type": "BIGINT"
+      },
+      {
+        "name": "O_ORDERSTATUS",
+        "mapping": "2",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "O_TOTALPRICE",
+        "mapping": "3",
+        "type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "O_ORDERDATE",
+        "mapping": "4",
+        "type": "DATE"
+      },
+      {
+        "name": "O_ORDERPRIORITY",
+        "mapping": "5",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "O_CLERK",
+        "mapping": "6",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "O_SHIPPRIORITY",
+        "mapping": "7",
+        "type": "INTEGER"
+      },
+      {
+        "name": "O_COMMENT",
+        "mapping": "8",
+        "type": "VARCHAR"
+      },
+      {
+        "name": "timestamp",
+        "mapping": "9",
+        "type": "VARCHAR"
+      }
+    ]
+  }
+}
+

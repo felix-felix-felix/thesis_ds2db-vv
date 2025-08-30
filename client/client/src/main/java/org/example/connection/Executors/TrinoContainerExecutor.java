@@ -129,6 +129,7 @@ public class TrinoContainerExecutor {
     }
 
     public static void main(String[] args) {
+        /*
         String sql = """
                 SELECT\s
                     k.data,\s
@@ -147,12 +148,13 @@ public class TrinoContainerExecutor {
                            AND NOW()
                 LIMIT 10;
                 """;
-        PrintOutput.printResult(runCommand(sql));
+        PrintOutput.printResult(runCommand(sql));*/
         String query = """
-                 SELECT k.data, p.cond4, k.cond4, p.data, k.cond3, k.timestamp
-                FROM postgresql.public.random_data AS p,
-                     kafka.random_data_topic.random_stream AS k
-                WHERE k.key = p.id  AND k.cond3 = p.cond4 AND k.cond1 = p.cond3
+                SELECT p.C_ADDRESS, k.O_COMMENT, p.C_COMMENT, p.C_ACCTBAL, k.O_SHIPPRIORITY, k.O_ORDERSTATUS
+                    FROM postgresql.public.customer AS p,
+                         kafka.orders_topic.orders AS k
+                    WHERE k.O_CUSTKEY = p.C_CUSTKEY AND k.O_ORDERPRIORITY IS NOT NULL AND p.C_COMMENT IS NOT NULL
+                    LIMIT 194 
             TIMEOUT 10;
             """;
         SqlQuerey sqlQuery = new SqlQuerey(query);
@@ -160,9 +162,7 @@ public class TrinoContainerExecutor {
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         sqlQuery.setJoinSide(kafkaTable);
         sqlQuery.setJoinType(JoinType.JOIN);
-        for (int i = 0; i < 10; i++) {
             PrintOutput.printResult(execute(sqlQuery));
-        }
         log.info(query);
     }
 

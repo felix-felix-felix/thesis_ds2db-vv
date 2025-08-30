@@ -24,12 +24,14 @@ FROM openjdk:17
 WORKDIR /app
 COPY --from=builder /app/target/kafka-file-producer.jar app.jar
 COPY --from=builder /app/target/kafka-artificial-producer.jar app2.jar
+COPY --from=builder /app/target/kafka-tpch.jar app3.jar
 COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar linearroad.jar
 
 
 
 #CMD ["java", "-jar", "app.jar"]
-CMD ["java", "-jar", "app2.jar"]
+#CMD ["java", "-jar", "app2.jar"]
+CMD ["java", "-jar", "app3.jar"]
 #CMD ["java", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:-UseContainerSupport", \
   #"--add-opens", "java.base/java.lang=ALL-UNNAMED", \
   #"--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED", \

@@ -126,8 +126,12 @@ public class PostgresQueryExecutor implements QueryExecutor {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, table);
             for (int i = 0; i < variables.size(); i++) {
-                stmt.setString(i + 2, variables.get(i));
+                System.out.println(variables.get(i));
+                stmt.setString(i + 2, variables.get(i).toLowerCase());
+
             }
+            System.out.printf("Executing SQL: %s with params %s%n", sql, variables);
+
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     String column = rs.getString("column_name");

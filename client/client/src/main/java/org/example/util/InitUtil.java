@@ -163,8 +163,8 @@ public class InitUtil {
                 CREATE EXTENSION IF NOT EXISTS kafka_fdw;""");
         queries.add("""
                 CREATE SERVER IF NOT EXISTS kafka_server
-                FOREIGN DATA WRAPPER kafka_fdw\
-                OPTIONS (
+                FOREIGN DATA WRAPPER kafka_fdw
+                 OPTIONS (
                     brokers 'kafka:29092'
                 );
                 """);
@@ -179,10 +179,9 @@ public class InitUtil {
                     C_ADDRESS      VARCHAR(40),
                     C_NATIONKEY    INTEGER,
                     C_PHONE        CHAR(15),
-                    C_ACCTBAL      DECIMAL,
+                    C_ACCTBAL      DECIMAL(15,2),
                     C_MKTSEGMENT   CHAR(10),
-                    C_COMMENT      VARCHAR(117),
-                    FOREIGN KEY (C_NATIONKEY) REFERENCES NATION(N_NATIONKEY)
+                    C_COMMENT      VARCHAR(117)
                 );""");
         queries.add("""
                 CREATE TABLE LINEITEM (
@@ -190,10 +189,10 @@ public class InitUtil {
                     L_PARTKEY      INTEGER,
                     L_SUPPKEY      INTEGER,
                     L_LINENUMBER   INTEGER,
-                    L_QUANTITY     DECIMAL,
-                    L_EXTENDEDPRICE DECIMAL,
-                    L_DISCOUNT     DECIMAL,
-                    L_TAX          DECIMAL,
+                    L_QUANTITY     DECIMAL(15,2),
+                    L_EXTENDEDPRICE DECIMAL(15,2),
+                    L_DISCOUNT     DECIMAL(15,2),
+                    L_TAX          DECIMAL(15,2),
                     L_RETURNFLAG   CHAR(1),
                     L_LINESTATUS   CHAR(1),
                     L_SHIPDATE     DATE,
@@ -202,16 +201,13 @@ public class InitUtil {
                     L_SHIPINSTRUCT CHAR(25),
                     L_SHIPMODE     CHAR(10),
                     L_COMMENT      VARCHAR(44),
-                    PRIMARY KEY (L_ORDERKEY, L_LINENUMBER),
-                    FOREIGN KEY (L_ORDERKEY) REFERENCES ORDERS(O_ORDERKEY),
-                    FOREIGN KEY (L_PARTKEY, L_SUPPKEY) REFERENCES PARTSUPP(PS_PARTKEY, PS_SUPPKEY),
-                    FOREIGN KEY (L_SUPPKEY) REFERENCES SUPPLIER(S_SUPPKEY)
+                    PRIMARY KEY (L_ORDERKEY, L_LINENUMBER)
                 );""");
         queries.add("""
-                COPY CUSTOMER FROM '/tmp/data/customer.tbl'
+                COPY CUSTOMER FROM '/tmp/data/customer_cleaned.tbl'
                 WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
         queries.add("""
-                COPY LINEITEM FROM '/tmp/data/lineitem.tbl'
+                COPY LINEITEM FROM '/tmp/data/lineitem_cleaned.tbl'
                 WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
         for (String query : queries) {
             executor.execute("postgres", query);
@@ -220,10 +216,10 @@ public class InitUtil {
     public static void initKafkaTPCH() {
         List<String> queries = new ArrayList<>();
         queries.add("""
-                DROP STREAM IF EXISTS ORDERS CASCADE;""");
+                DROP STREAM IF EXISTS ORDERS;""");
         queries.add("""
                 CREATE STREAM ORDERS (
-                    O_ORDERKEY      BIGINT KEY,
+                    O_ORDERKEY      INTEGER KEY,
                     O_CUSTKEY       BIGINT,
                     O_ORDERSTATUS   VARCHAR(1),
                     O_TOTALPRICE    DECIMAL(18,2),
@@ -231,13 +227,26 @@ public class InitUtil {
                     O_ORDERPRIORITY VARCHAR(15),
                     O_CLERK         VARCHAR(15),
                     O_SHIPPRIORITY  INTEGER,
-                    O_COMMENT       VARCHAR(79)
+                    O_COMMENT       VARCHAR(79),
+                    timestamp       VARCHAR
                 ) WITH (
-                    KAFKA_TOPIC = 'orders',
-                    VALUE_FORMAT = 'JSON',
-                    PARTITIONS = 6
+                    KAFKA_TOPIC = 'orders_topic',
+                    VALUE_FORMAT = 'DELIMITED'
                 );
                 """);
-
+        for (String query : queries) {
+            executor.execute("kafka", query);
+        }
+        streamTopicTable.addTable("orders_topic", "orders");
+        streamTopicTable.addTable("orders_topic", "orders", 0, "O_ORDERKEY");
+        streamTopicTable.addTable("orders_topic", "orders", 1, "O_CUSTKEY");
+        streamTopicTable.addTable("orders_topic", "orders", 2, "O_ORDERSTATUS");
+        streamTopicTable.addTable("orders_topic", "orders", 3, "O_TOTALPRICE");
+        streamTopicTable.addTable("orders_topic", "orders", 4, "O_ORDERDATE");
+        streamTopicTable.addTable("orders_topic", "orders", 5, "O_ORDERPRIORITY");
+        streamTopicTable.addTable("orders_topic", "orders", 6, "O_CLERK");
+        streamTopicTable.addTable("orders_topic", "orders", 7, "O_SHIPPRIORITY");
+        streamTopicTable.addTable("orders_topic", "orders", 8, "O_COMMENT");
+        streamTopicTable.addTable("orders_topic", "orders", 9, "timestamp");
     }
 }
