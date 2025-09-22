@@ -1,0 +1,41 @@
+\begin{table}[h!]
+\centering
+\caption{Semi-join implementation by the delegation engine}
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+\hline
+\textbf{SQL} & \textbf{Delegation Engine} \\
+\hline
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}[language=SQL]
+-- Step 2: Select records from Source that match Target
+SELECT *
+FROM Source s
+WHERE EXISTS (
+  -- Step 1: Check for matching keys in Target
+  SELECT 1
+  FROM Target t
+  WHERE s.ID = t.ID 
+    -- Optional: add additional filter
+    AND (optional WHERE condition)
+);
+\end{lstlisting}
+\end{minipage}
+&
+\begin{minipage}[t]{\linewidth}
+\begin{lstlisting}
+(1) Register the Target table key in the Source system
+    Input: Source table, Target table, key column (ID), optional filter
+    Output: Name of the table registered in Source
+
+(2) Register the Source table with a WHERE EXISTS condition 
+    This ensures only matching rows from Source are considered
+
+(3) Perform the semi-join
+    Output: Resulting joined table with filtered rows
+\end{lstlisting}
+\end{minipage}
+\\ \hline
+\end{tabular}
+\end{table}
+Semi joins are implemented by registering the target table to the source and filtering the source on key that are present in both tables.
+The resulting set of tuples in than registered to target node and finally joined with the actual result of the target. 

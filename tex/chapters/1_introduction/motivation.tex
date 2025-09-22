@@ -1,0 +1,30 @@
+% why data is important:
+Data has become increasingly important and is relevant in decision making, performance tracking, empirical analysis, and evidence-based actions. 
+Since data is naturally produced from multiple sources \cite{harry2023xdbinaction}, it is often necessary to transfer it between systems and to integrate data from different sources.
+
+Data in modern systems typically originates from two types of sources: static sources, such as relational databases, and dynamic sources, such as real-time data streams \cite{derakhshan2013new}.
+% source
+Static data is characterized by its persistent, slowly changing nature and often represents historical or reference information (e.g., customer records, product catalogs) \cite{bornea2011semi}.
+Static data is generally stored on relational database which are managed by Database Management Systems (DBMSes) \cite{harry2023xdbinaction}.
+In contrast, dynamic data arrives continuously and changes rapidly \cite{gama2010knowledge,cuzzocrea2022scalable}, commonly representing real-time events like sensor readings, user interactions, or transaction logs. 
+It is commonly handled by Stream Processing Engines (SPEs) \cite{botan2009design}.
+
+Joining stream and batch data is required when enriching stream data with disc stored data, but also vice versa when analyzing stored data together with data from a stream source. 
+This is relevant for many tasks such as network traffic monitoring, analyzing sensor data or web log analysis \cite{naeem2019memory}.
+These joins between DBMSes and SPEs will be subsequently called batch stream joins.
+
+Batch–stream joins are a common task \cite{naeem2017multi,bornea2011semi} that requires data from both systems to be brought together at a single physical location. 
+One way to achieve this is by having a central node query both the DBMS and the SPE, then collecting and combining the results at that node. 
+We refer to this approach as centralized joining, and it reflects how a batch-stream join would be be done using a system like trino.
+
+Another way of implementing a batch-stream join would be to not send the results from both sources to a central system but by sending the result from one source to the other and aggregating the result there. 
+This approach we will call federated joining and it is similar to how federated DBMSes like XDB, Polystore or S-Store access data from multiple DBMSes.
+
+
+Transferring data from one source to another is an expensive task \cite{naeem2017multi,bornea2011semi}.
+Reducing the size of the transferred data would therefore reduce the cost of joining data from different sources.
+It is expensive to join data from different sources \cite{bornea2011semi} and it has high latency \cite{naeem2020big}. 
+Semi joins are joins that that aim to filter tuples that are not matched in the final join before sending them. 
+This is done by first sending only keys from one node, filtering the outcome of the other node and sending only matched tuples instead of all tuples to the corresponding node \cite{bernstein1981using, sharma2012analysis, tran2007semi,tran2010distributed} 
+
+Optimizing batch stream joins would therefore reduce costs among various frequent use cases. 

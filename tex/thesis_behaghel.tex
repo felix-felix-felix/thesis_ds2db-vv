@@ -37,12 +37,36 @@
 \usepackage[table]{xcolor}
 \usepackage{xcolor}
 
+\usepackage{tabularx}
+\usepackage{caption}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
 % header and footer line - no header & footer line on pages where a new chapter starts
 \pagestyle{scrheadings}
 % TU Berlin logo at header
 \chead{\includegraphics[width=1.2cm]{./img/TU-Berlin-Logo.pdf} 
 }
 
+
+\lstdefinelanguage{SQL}{
+  keywords={SELECT, FROM, WHERE, JOIN, ON, AS, INSERT, INTO, VALUES, CREATE, TABLE},
+  sensitive=false,
+  morecomment=[l]{--},
+  morestring=[b]',
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  columns=flexible,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny,
+  xleftmargin=2em,
+  frame=single,
+  captionpos=b
+}
 
 
 \begin{document}

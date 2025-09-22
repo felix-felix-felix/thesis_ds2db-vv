@@ -1,46 +1,40 @@
 \babel@toc {english}{}\relax 
 \setcounter {tocdepth}{-1}
-\contentsline {chapter}{Contents}{vi}{chapter*.4}%
+\contentsline {chapter}{Contents}{vi}{chapter*.5}%
 \setcounter {tocdepth}{3}
-\contentsline {chapter}{List of Figures}{viii}{chapter*.5}%
-\contentsline {chapter}{List of Tables}{ix}{chapter*.6}%
-\contentsline {chapter}{\nonumberline List of Abbreviations}{x}{chapter*.7}%
-\contentsline {chapter}{List of Algorithms}{xi}{chapter*.8}%
+\contentsline {chapter}{List of Figures}{viii}{chapter*.6}%
+\contentsline {chapter}{List of Tables}{ix}{chapter*.7}%
+\contentsline {chapter}{\nonumberline List of Abbreviations}{x}{chapter*.8}%
+\contentsline {chapter}{List of Algorithms}{xi}{chapter*.9}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Specify the obstacle to be overcome}{1}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Specify the motivation (Why is this problem interesting?)}{1}{section.1.2}%
-\contentsline {section}{\numberline {1.3}Specify the novelty (Was this problem already solved?)}{1}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Specify the anticipated impact (how does solving this problem impact our world?)}{2}{section.1.4}%
-\contentsline {section}{\numberline {1.5}Research Challenge}{2}{section.1.5}%
-\contentsline {section}{\numberline {1.6}Novelty }{2}{section.1.6}%
-\contentsline {section}{\numberline {1.7}Anticipated Impact }{2}{section.1.7}%
+\contentsline {section}{\numberline {1.1}Motivation}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Research Challenge}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Novelty }{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Anticipated Impact }{2}{section.1.4}%
 \contentsline {chapter}{\numberline {2}Scientific Background}{3}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Stream Batch Joins}{3}{section.2.1}%
 \contentsline {section}{\numberline {2.2}Federated Execution Environments}{3}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Semi Joins}{3}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Concept Drift}{3}{section.2.4}%
-\contentsline {chapter}{\numberline {3}Research Problem}{4}{chapter.3}%
-\contentsline {chapter}{\numberline {4}The Specific Solution Approach}{5}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Sql Parser}{5}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Statistics}{6}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Decision Module}{6}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Decision Rule}{6}{subsection.4.3.1}%
-\contentsline {section}{\numberline {4.4}Delegation Engine}{6}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Registering Table}{7}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Implementation of Semi join}{7}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Aggregation of Results}{7}{subsection.4.4.3}%
-\contentsline {chapter}{\numberline {5}Experimental (and/or Analytical) Evaluation}{8}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Experimental Setup}{8}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Design and an Interpretation of the Results (For each Experiment Class X)}{8}{section.5.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{9}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{10}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{10}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{10}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Research}{10}{section.7.3}%
-\contentsline {chapter}{Bibliography}{11}{chapter*.9}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{14}{chapter*.10}%
-\contentsline {section}{\numberline {7.1}Felix SQL}{14}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{16}{paragraph*.13}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{16}{paragraph*.15}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{18}{chapter*.18}%
-\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{18}{subsection.7.0.1}%
+\contentsline {section}{\numberline {2.3}Semi Joins}{4}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Concept Drift}{4}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Research Problem}{5}{chapter.3}%
+\contentsline {chapter}{\numberline {4}The Specific Solution Approach}{6}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Sql Parser}{6}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Statistics}{7}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Decision Module}{7}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Decision Rule}{7}{subsection.4.3.1}%
+\contentsline {section}{\numberline {4.4}Delegation Engine}{8}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Registering Table}{8}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Implementation of Semi join}{8}{subsection.4.4.2}%
+\contentsline {chapter}{\numberline {5}Experimental Evaluation}{10}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Related Work}{11}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{12}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{12}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{12}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{12}{section.7.3}%
+\contentsline {chapter}{Bibliography}{13}{chapter*.11}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{16}{chapter*.12}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{16}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{18}{paragraph*.15}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{18}{paragraph*.17}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{20}{chapter*.20}%
+\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{20}{subsection.7.0.1}%
