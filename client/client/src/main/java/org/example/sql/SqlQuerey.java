@@ -88,9 +88,6 @@ public class SqlQuerey implements Sql{
     public boolean isSemiJoin() {
         return joinType == JoinType.SEMIJOIN;
     }
-    public JoinType getJoinType() {
-        return joinType;
-    }
     public boolean isJoinSide(Table table) {
         return joinSource == table;
     }

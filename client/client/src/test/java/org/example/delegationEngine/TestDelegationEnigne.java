@@ -22,6 +22,8 @@ public class TestDelegationEnigne {
 
     /*
     if a test fails check if the query contains non utf char. these are supported by my delegation engine but not by trino. replace char with '?' and rerun the query. should work then
+
+    sometimes test fail because trino hasnt load all records yet, rerun failed queries manually to be sure thez fail
      */
 
     static Executor executor = new Executor();
