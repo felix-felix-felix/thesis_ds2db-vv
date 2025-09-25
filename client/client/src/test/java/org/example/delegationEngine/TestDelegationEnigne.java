@@ -359,7 +359,7 @@ AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 FROM postgresql.pgdb.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 LIMIT 20
     """;
         initPostgresql();
@@ -397,7 +397,7 @@ LIMIT 20
 FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 """, resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
             if (finalResultSplit.get(4).trim().equals("NULL")) {
@@ -560,7 +560,7 @@ AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 FROM postgresql.pgdb.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 LIMIT 20
     """;
         initPostgresql();
@@ -598,7 +598,7 @@ LIMIT 20
 FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 """, resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
             if (finalResultSplit.get(4).trim().equals("NULL")) {
@@ -762,7 +762,7 @@ AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 FROM postgresql.pgdb.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 LIMIT 20
     """;
         initPostgresql();
@@ -800,7 +800,7 @@ LIMIT 20
 FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 """, resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
             if (finalResultSplit.get(4).trim().equals("NULL")) {
@@ -963,7 +963,7 @@ AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 FROM postgresql.pgdb.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 LIMIT 20
     """;
         initPostgresql();
@@ -1001,7 +1001,7 @@ LIMIT 20
 FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
-AND p.book_id = 2
+AND p.author = 'Fyodor Dostoyevsky'
 AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
 """, resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
             if (finalResultSplit.get(4).trim().equals("NULL")) {
