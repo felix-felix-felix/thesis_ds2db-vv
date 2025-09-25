@@ -41,5 +41,10 @@ public class DebugQueryExecutor implements QueryExecutor {
     }
 
     @Override
+    public boolean tableExists(String table) {
+        return false;
+    }
+
+    @Override
     public void close() {}
 }

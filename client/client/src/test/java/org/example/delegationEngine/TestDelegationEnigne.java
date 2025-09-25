@@ -109,7 +109,8 @@ LIMIT 20
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         query.setJoinSide(postgresTable);
         query.setJoinType(JoinType.JOIN);
-        Object result = delegationEngine.execute(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
         List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
         for (String item : results) {
             if ( item.contains("Result List len")) {
@@ -164,7 +165,8 @@ LIMIT 20
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         query.setJoinSide(postgresTable);
         query.setJoinType(JoinType.JOIN);
-        Object result = delegationEngine.execute(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
         List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
         PrintOutput.printResult(results);
         for (String item : results) {
@@ -231,8 +233,9 @@ LIMIT 20
         final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         query.setJoinSide(postgresTable);
-        query.setJoinType(JoinType.SEMIJOIN);
-        Object result = delegationEngine.execute(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        query1.setJoinType(JoinType.SEMIJOIN);
+        Object result = delegationEngine.execute(query1);
         List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
         PrintOutput.printResult(results);
         for (String item : results) {
@@ -299,7 +302,8 @@ LIMIT 20
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         query.setJoinSide(kafkaTable);
         query.setJoinType(JoinType.JOIN);
-        Object result = delegationEngine.execute(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
         List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
         PrintOutput.printResult(results);
         for (String item : results) {
@@ -365,7 +369,8 @@ LIMIT 20
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         query.setJoinSide(kafkaTable);
         query.setJoinType(JoinType.SEMIJOIN);
-        Object result = delegationEngine.execute(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
         List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
         PrintOutput.printResult(results);
         for (String item : results) {

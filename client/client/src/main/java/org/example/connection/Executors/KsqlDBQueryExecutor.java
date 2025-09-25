@@ -277,7 +277,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             throw new RuntimeException("KSQL getKeys failed", e);
         }
     }
-
+/*requested
     @Override
     public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         if (!connected) {
@@ -322,7 +322,50 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             log.error("Failed to get datatypes for table: {}", table, e);
             throw new RuntimeException("KSQL getDatatypes failed", e);
         }
+    }*/
+@Override
+public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
+    if (!connected) {
+        connect();
     }
+    String request = String.format("""
+    {
+        "ksql": "DESCRIBE %s;",
+        "streamsProperties": {}
+    }
+    """, table);
+
+    HttpPost post = new HttpPost(ksqlUrl + "/ksql");
+    post.setHeader("Content-Type", "application/json");
+    post.setEntity(new StringEntity(request, StandardCharsets.UTF_8));
+
+    try (CloseableHttpResponse response = httpClient.execute(post)) {
+        JsonNode root = objectMapper.readTree(response.getEntity().getContent());
+
+        JsonNode fields = root.get(0)
+                .get("sourceDescription")
+                .get("fields");
+
+        List<Pair<String, String>> result = new ArrayList<>();
+        for (JsonNode field : fields) {
+            String name = field.get("name").asText();
+            String type = field.get("schema").get("type").asText();
+
+            // only keep if in requested variables
+            if (variables == null || variables.isEmpty() ||
+                    variables.stream().anyMatch(v -> v.equalsIgnoreCase(name))) {
+                result.add(new Pair<>(name, type));
+            }
+        }
+
+        return result;
+
+    } catch (IOException e) {
+        log.error("Failed to get datatypes for table: {}", table, e);
+        throw new RuntimeException("KSQL getDatatypes failed", e);
+    }
+}
+
     public List<Map<String, Object>> registerKafkaConnector(String connectorName, String connectorJson) throws ExecutionException {
         if (!connected) {
             connect();
@@ -386,7 +429,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
 
                 var topics = client.listTopics().get();
                 availableTopics = topics.stream().map(TopicInfo::getName).collect(Collectors.toSet());
-                //System.out.println("Available topics: " + availableTopics);
+                log.debug("Available topics: " + availableTopics);
             return availableTopics.contains(name);
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Failed to check topic existence for: " + name, e);
@@ -434,6 +477,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
     "connection.password": "%s",
     "table.whitelist": "%s",
     "mode": "%s",
+    "query": "SELECT id FROM random_data WHERE cond1 = 1",
     "incrementing.column.name": "%s",
     "topic.prefix": "%s",
     "poll.interval.ms": "%s",

@@ -1,9 +1,11 @@
 package org.example;
 
 
+import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.TrinoContainerExecutor;
+import org.example.decisionModule.DecisionModule;
 import org.example.delegationEngine.DelegationEngine;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
@@ -32,11 +34,13 @@ import org.slf4j.LoggerFactory;
 | `JSON_SR`   | Yes          | Yes                    | Yes            | Combines JSON + schema mgmt   |
  */
 public class Main {
+    static Config config = new Config();
     private static final Logger log = LoggerFactory.getLogger(Main.class);
     static StreamTopicTable streamTopicTable = new StreamTopicTable();
     static Executor executor = new Executor();
     static InitUtil initUtil = new InitUtil(executor, streamTopicTable);
     static Statistics statistics = new Statistics(executor);
+    static DecisionModule decisionModule = new DecisionModule(statistics, streamTopicTable);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
    /*
     public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
@@ -180,63 +184,51 @@ public class Main {
         scanner.close();
     }
     public static void mointor(SqlQuerey sqlQuerey) {
-        ColumnStats statLeft;
-        ColumnStats statRight;
-        String systemLeft = sqlQuerey.getJoin().getLeftSource().getSystem();
-        String tableLeft = sqlQuerey.getJoin().getLeftSource().getName();
-        if (sqlQuerey.getJoin().getLeftSource().isStream()) {
-           Integer varLeft = streamTopicTable.getColumn(tableLeft, sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix());
-           if (varLeft == null) {
-               log.debug(sqlQuerey.getJoin().getLeftVar().toString());
-           }
-            tableLeft = sqlQuerey.getJoin().getLeftSource().isStream() ? streamTopicTable.getTopic(tableLeft) : tableLeft;
-            //log.info("Monitorin Join key " + systemLeft + " " + tableLeft + " " + varLeft );
-            statLeft = statistics.getStat(systemLeft, tableLeft, varLeft);
-        } else {
-            String varLeft = sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix();
-            //log.info("Monitorin Join key " + systemLeft + " " + tableLeft + " " + varLeft );
-            statLeft = statistics.getStat(systemLeft, tableLeft, varLeft);
-        }
-        String systemRight = sqlQuerey.getJoin().getRightSource().getSystem();
-        String tableRight = sqlQuerey.getJoin().getRightSource().getName();
-        if (sqlQuerey.getJoin().getRightSource().isStream()) {
-            Integer varRight = streamTopicTable.getColumn(tableRight, sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix());
-            tableRight = sqlQuerey.getJoin().getRightSource().isStream() ? streamTopicTable.getTopic(tableRight) : tableRight;
-            log.info(String.format("Monitoring Join key %s %s %d", systemRight, tableRight, varRight));
-            statRight = statistics.getStat(systemRight, tableRight, varRight);
-        } else {
-            String varRight = sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
-            log.info(String.format("Monitoring Join key %s %s %s", systemRight, tableRight, varRight));
-            statRight = statistics.getStat(systemRight, tableRight, varRight);
-        }
-        try {
+        ColumnStats statStream;
+        Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
+        String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
+        statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
+        statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
 
-            Map<String, Integer> valDistLeft = statLeft.getValueDistribution();
-            Map<String, Integer> valDistRight = statRight.getValueDistribution();
+        ColumnStats statTable;
+        Table table =  sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightSource() : sqlQuerey.getJoin().getLeftSource();
+        String tableVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix() : sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix();
+        statistics.requestStat(table.getSystem(), table.getName(), tableVar);
+        statTable = statistics.getStat(table.getSystem(), table.getName(), tableVar);
 
-            int sumLeft = valDistLeft.values().stream().mapToInt(Integer::intValue).sum();
-            int sumRight = valDistRight.values().stream().mapToInt(Integer::intValue).sum();
+        if (statStream != null && statTable != null) {
+            try {
+                Map<String, Integer> valDistStream = statStream.getValueDistribution();
+                Map<String, Integer> valDistTable = statTable.getValueDistribution();
 
-            Set<String> onlyLeft = new HashSet<>(valDistLeft.keySet());
-            onlyLeft.removeAll(valDistRight.keySet());
-            int sumOnlyLeft = onlyLeft.stream().mapToInt(valDistLeft::get).sum();
+                int sumStream = valDistStream.values().stream().mapToInt(Integer::intValue).sum();
+                int sumTable = valDistTable.values().stream().mapToInt(Integer::intValue).sum();
 
-            Set<String> onlyRight = new HashSet<>(valDistRight.keySet());
-            onlyRight.removeAll(valDistLeft.keySet());
-            int sumOnlyRight = onlyRight.stream().mapToInt(valDistRight::get).sum();
+                Set<String> onlyStream = new HashSet<>(valDistStream.keySet());
+                onlyStream.removeAll(valDistTable.keySet());
+                int sumOnlyStream = onlyStream.stream().mapToInt(valDistStream::get).sum();
 
-            log.info(String.format("collected stat for\n%s\n%s\nsumL %s, onlyL %s, sumR %s, onlyR %s", statLeft, statRight, sumLeft, sumOnlyLeft, sumRight, sumOnlyRight));
-        } catch (Exception e) {
+                Set<String> onlyTable = new HashSet<>(valDistTable.keySet());
+                onlyTable.removeAll(valDistStream.keySet());
+                int sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum();
 
-            log.error(e.getMessage() + (tableRight == null ? systemRight + " table ist null" : "" ) + " " + (tableLeft == null ? systemLeft + " table ist null " : "") + statistics.getUniversalStat().toString());
+                log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumStream, sumOnlyStream, sumTable, sumOnlyTable));
+                log.info(String.format("stat left %s", statStream));
+                log.info(String.format("stat right %s", statTable));
+            } catch (Exception e) {
+                log.error(e.getMessage() + statistics.getUniversalStat().toString());
+            }
+        }else {
+            log.info(String.format("stat not ready yet stream %s.%s.key[%s] table %s.%s.%s",stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar), table.getSystem(), table.getName(), tableVar) + statistics.getUniversalStat().toString());
         }
     }
 
     public static List<Object> runQuery(String query) throws Exception {
-        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
-        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+
         log.info("Executing query {}", query);
         List<Object> output = new ArrayList<>();
+        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
+        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
         log.info("Joining on side postgres with join type regular join " + query);
         SqlQuerey sqlQuerey1 = new SqlQuerey(query);
         sqlQuerey1.setJoinSide(postgresTable);
@@ -270,6 +262,16 @@ public class Main {
         System.out.println("Output = " + result4);
         // PrintOutput.printResult(result4);
         output.add(result4);
+        /*
+        SqlQuerey sqlQuerey = new SqlQuerey(query);
+        sqlQuerey = decisionModule.decide(sqlQuerey);
+        if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
+            log.error(String.format("SQL query %s failed to set join type or side", query));
+        } else {
+            Object out = delegationEngine.execute(sqlQuerey);
+        }
+
+        */
         return output;
     }
 
@@ -278,43 +280,48 @@ public class Main {
         CompletableFuture<Object> delegationFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = delegationEngine.execute(query);
+                SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+                Object res = delegationEngine.execute(query1);
                 long duration = System.currentTimeMillis() - start;
                 log.info("delegationEngine execution took " + duration + " ms");
                 return res;
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                log.error(e.getMessage());
             }
+            return null;
         });
 
+        /*
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = TrinoContainerExecutor.execute(trinoQuery.replace("pgdb", "public"));
+                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")));
                 long duration = System.currentTimeMillis() - start;
                 log.info("TrinoContainerExecutor execution took " + duration + " ms");
                 return res;
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                log.error(e.getMessage());
             }
+            return null;
         });
 
         CompletableFuture.allOf(delegationFuture, trinoFuture).join();
-
+*/
         Object resultDelegation = delegationFuture.get();
-        Object resultTrino = trinoFuture.get();
+        //Object resultTrino = trinoFuture.get();
         log.info("Both executions completed.");
         if (resultDelegation != null) {
             PrintOutput.printResult(resultDelegation);
         } else {
             log.error("resultDelegation is null");
         }
+        /*
         if (resultTrino != null) {
             PrintOutput.printResult(resultTrino);
         } else {
             log.error("resultTrino is null");
         }
-
+*/
         return resultDelegation;
     }
     public static void runRandomQuery() {
@@ -367,7 +374,7 @@ public class Main {
         Random rnd = new Random(seed);
         Duration duration = Duration.ofHours(4);
 
-        duration = Duration.ofMinutes(20);
+        //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             Collections.shuffle(selectPool, rnd);
@@ -390,14 +397,7 @@ public class Main {
             String limit = "LIMIT " + rnd.nextInt(500);
             String timeout = "TIMEOUT " + rnd.nextFloat(60.0f);
             int lim = rnd.nextInt(3);
-            String restriction = "";
-            if (lim == 0) {
-                restriction = limit;
-            } else if (lim == 1) {
-                restriction = timeout;
-            } else if (lim == 2) {
-                restriction = limit + "\n" + timeout;
-            }
+            String restriction = limit + "\n" + timeout;
             String query = String.format("""
                     SELECT %s
                     FROM postgresql.pgdb.random_data AS p,
@@ -409,7 +409,7 @@ public class Main {
                 List<Object> objects = runQuery(query);
                 PrintOutput.printResult(objects);
             } catch (Exception e) {
-                e.printStackTrace();
+                log.error(e.getMessage());
             }
             seed = rnd.nextInt();
             rnd = new Random(seed);
@@ -418,13 +418,14 @@ public class Main {
     public static void runExperiment() {
         // wait for everything to start
         log.info("Starting experiment");
-        /*
-        try {
-            Duration duration = Duration.ofMinutes(1);
-            Thread.sleep(duration.toMillis());
-        }catch (InterruptedException e) {
-            e.printStackTrace();
-        }*/
+        if (!config.isInIdea()){
+            try {
+                Duration duration = Duration.ofMinutes(1);
+                Thread.sleep(duration.toMillis());
+            } catch (Exception e) {
+                log.error(e.getMessage());
+            }
+        }
         TraficCaptures.startCapture();
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
@@ -434,27 +435,62 @@ public class Main {
         //joinKafkaPsql(kafka_executor, postgres_executor)
         runRandomQuery();
 
+
         statistics.close();
         executor.close();
         TraficCaptures.stopCapture();
     }
 
-
-
     public static void main(String[] args) {
+
         /*
         InitUtil.initKafkaRandomStream();
         InitUtil.initPostgresqlRandomData();
         String sql = """
-                SELECT k.id
-                    FROM postgresql.pgdb.random_data AS p,
-                         kafka.random_data_topic.random_stream AS k
-                    WHERE k.key = p.id""";
+                SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
+        sql = """
+                SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id TIMEOUT 12.55197""";
         SqlQuerey query = new SqlQuerey(sql);
-        mointor(query);
 
+        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
+        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.JOIN);
+        //mointor(query);
+        try {
+
+            PrintOutput.printResult(delegationEngine.execute(query));
+        }catch (Exception e) {
+            e.printStackTrace();
+        }
          */
-        runExperiment();
+      // runExperiment();
 
+        InitUtil.initKafka();
+        InitUtil.initPostgresql();
+        String sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.published_year < 0
+OR p.published_year > 1900
+AND k.linenumber > 309
+LIMIT 20
+    """;
+        executor.connect();
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        SqlQuerey query = new SqlQuerey(sql);
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.JOIN);
+        query = delegationEngine.executeSubqueries(query).join();
+        System.out.println(query.toString());
+        try {
+            Object result = delegationEngine.execute(query);
+            PrintOutput.printResult(result);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

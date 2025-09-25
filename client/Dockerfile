@@ -8,7 +8,7 @@ WORKDIR /build
 
 COPY client/client /build
 RUN mkdir -p /build/config
-COPY client/config/logback.xml /build/config/logback.xml
+COPY client/config/logback.xml /build/src/main/resources/logback.xml
 # Copy only the flink-stream-app project
 #COPY client/jars/flink-stream-app /build
 
@@ -25,6 +25,7 @@ RUN apk add --no-cache \
     net-tools \
     jq \
     bash \
+    docker-cli \
     openjdk21
 
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk \
@@ -54,5 +55,5 @@ RUN printf '#!/bin/bash\nexec java -jar /workspace/client.jar "$@"\n' > /usr/loc
     chmod +x /usr/local/bin/sql
 
 
-#ENTRYPOINT ["java", "-jar", "/workspace/client.jar"]
+ENTRYPOINT ["java", "-jar", "/workspace/client.jar"]
 

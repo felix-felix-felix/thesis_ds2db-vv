@@ -59,6 +59,7 @@ public class KafkaStat {
             monitorCol(topic, pos);
         }
     }
+
     public void unmonitorCol(String topic) {
         if (!this.monitored.containsKey(topic)) {
             return;
@@ -95,6 +96,7 @@ public class KafkaStat {
         private final String topic;
         private volatile boolean monitoring = false;
         private final List<Integer> positions = Collections.synchronizedList(new ArrayList<>());
+        private final List<List<String>> buffer = Collections.synchronizedList(new ArrayList<>());
         public boolean conceptDrift;
         private double driftThreshold = 0.1;
         private Duration pollDuration;
@@ -146,7 +148,7 @@ public class KafkaStat {
         }
 
         private void collectStats() {
-            log.info("Collecting stats for {} positions {}", this.topic, this.positions);
+            //log.info("Collecting stats for {} positions {}", this.topic, this.positions);
             //System.out.println("Collecting stats, key positions: " + keyPositions);
             List<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions)
                     .collect(Collectors.toList());

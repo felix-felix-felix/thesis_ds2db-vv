@@ -55,7 +55,7 @@ public class PostgresStat {
                 }
             }
         } catch (Exception e){
-        log.error("Failed to collect stats for {}.{}: {}", table, col, e.getMessage(), e);
+            log.error("Failed to collect stats for {}.{}: {}", table, col, e.getMessage(), e);
         }
     }
 
@@ -159,4 +159,5 @@ public class PostgresStat {
     public void close() {
 
     }
+
 }
