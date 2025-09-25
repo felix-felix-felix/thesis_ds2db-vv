@@ -351,6 +351,812 @@ AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
         }
     }
 
+
+    @Test
+    public void testQueryMultiColPostgresJoinA() throws Exception {
+        String sql = """
+    SELECT k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+
+    @Test
+    public void testQueryMultiColPostgresJoinB() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+    @Test
+    public void testQueryMultiColPostgresJoinC() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text'
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text'
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+    @Test
+    public void testQueryMultiColPostgresSemiJoinA() throws Exception {
+        String sql = """
+    SELECT k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT k.timestamp, k.line, k.timestamp
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+
+    @Test
+    public void testQueryMultiColPostgresSemiJoinB() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+    @Test
+    public void testQueryMultiColPostgresSemiJoinC() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+
+    @Test
+    public void testQueryMultiColKafkaJoinA() throws Exception {
+        String sql = """
+    SELECT k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT k.timestamp, k.line, k.timestamp
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+
+    @Test
+    public void testQueryMultiColKafkaJoinB() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+    @Test
+    public void testQueryMultiColKafkaJoinC() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text'
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.JOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text'
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+    @Test
+    public void testQueryMultiColKafkaSemiJoinA() throws Exception {
+        String sql = """
+    SELECT k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
+
+    @Test
+    public void testQueryMultiColKafkaSemiJoinB() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, p.published_year
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.book_id = 2
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+    @Test
+    public void testQueryMultiColKafkaSemiJoinC() throws Exception {
+        String sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text' 
+LIMIT 20
+    """;
+        initPostgresql();
+        initKafka();
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        Object result = delegationEngine.execute(query1);
+        List<String> results = List.of(PrintOutput.toStringResult(result).split("\n"));
+        PrintOutput.printResult(results);
+        for (String item : results) {
+            if ( item.contains("Result List len")) {
+                continue;
+            }
+            List<String> resultSplit = List.of(item.split("\\|"));
+            List<String> finalResultSplit = resultSplit;
+            if(resultSplit.size() < 5){
+                continue;
+            }
+            resultSplit = resultSplit.stream()
+                    .map(String::trim)
+                    .map(s-> {
+                        if (s.matches("[0-9.]+")){
+                            return s;
+                        } else {
+                            return "'" + s + "'";
+                        }
+                    }).collect(Collectors.toList());
+            List<String> trinoResult;
+            String trinoQuery = String.format("""
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.public.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.genre 'Historical Text'
+AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+            if (finalResultSplit.get(4).trim().equals("NULL")) {
+                continue;
+            } else {
+                System.out.println("trino query" +trinoQuery);
+                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
+            }
+            PrintOutput.printResult(trinoResult);
+            List<String> trinoResultList = trinoResult;
+            assertTrue(!trinoResultList.isEmpty());
+            System.out.println("final result split" + finalResultSplit);
+            System.out.println("trino result list" + trinoResultList);
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(0).trim())) || (finalResultSplit.get(0).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(1).trim())) || (finalResultSplit.get(1).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(2).trim())) || (finalResultSplit.get(2).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(3).trim())) || (finalResultSplit.get(3).contains(s))).anyMatch(Boolean::booleanValue));
+            assertTrue(trinoResultList.stream().map(s -> s.contains((finalResultSplit.get(4).trim())) || (finalResultSplit.get(4).contains(s))).anyMatch(Boolean::booleanValue));
+        }
+    }
+
     @Test
     public void testSimpleQueryMultiColKafkaSemiJoin() throws Exception {
         String sql = """
