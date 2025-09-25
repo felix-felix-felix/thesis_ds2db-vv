@@ -1,5 +1,6 @@
 package org.example.sql;
 
+import org.example.conf.Config;
 import org.example.connection.Executors.QueryExecutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static com.google.common.primitives.Ints.min;
 
 
 /**
@@ -43,6 +46,7 @@ import java.util.stream.Collectors;
  */
 public class SqlQuerey implements Sql{
     private static final Logger log = LoggerFactory.getLogger(SqlQuerey.class);
+    private final Config config = new Config();
     private final String sqlQuery;
     private final List<Variable> select  = new ArrayList<>();
     private List<Table> from = new ArrayList<>();
@@ -199,7 +203,7 @@ public class SqlQuerey implements Sql{
         return subquery;
     }
     public Integer getLimit() {
-        return limit;
+        return limit == null ? config.getMaxTimeOut() : min(limit, config.getMaxTimeOut());
     }
     public Float getTimeout() {
         return timeout;
