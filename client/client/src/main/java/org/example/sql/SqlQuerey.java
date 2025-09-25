@@ -1,5 +1,6 @@
 package org.example.sql;
 
+import org.example.conf.Config;
 import org.example.connection.Executors.QueryExecutor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static com.google.common.primitives.Ints.min;
 
 
 /**
@@ -43,6 +46,7 @@ import java.util.stream.Collectors;
  */
 public class SqlQuerey implements Sql{
     private static final Logger log = LoggerFactory.getLogger(SqlQuerey.class);
+    private final Config config = new Config();
     private final String sqlQuery;
     private final List<Variable> select  = new ArrayList<>();
     private List<Table> from = new ArrayList<>();
@@ -51,7 +55,7 @@ public class SqlQuerey implements Sql{
     private final List<Variable> groupBy = new ArrayList<>();
     private final List<Variable> orderBy = new ArrayList<>();
     private Integer limit;
-    private final List<Subquery> subquery = new ArrayList<>();
+    private List<Subquery> subquery = new ArrayList<>();
     private Table joinSource;
     private Table joinTarget;
     private JoinType joinType;
@@ -141,8 +145,28 @@ public class SqlQuerey implements Sql{
                 .orElse("");
     }
 
+
+    public void replaceTableName(Table table, String newTableName) {
+        from = from.stream().map(s->s.equals(table) ? new Table(s.getSystem(),  s.getDb(), newTableName, s.getAlias()) : s).toList();
+        subquery = subquery.stream().map(s-> s.getSource().equals(table) ?  s.setSource(new Table(s.getSource().getSystem(),  s.getSource().getDb(), newTableName, s.getSource().getAlias())) : s).toList();
+        join.leftSource = join.leftSource.equals(table) ? new Table(join.leftSource.getSystem(), join.leftSource.getDb(), newTableName, join.leftSource.getAlias()) : join.leftSource;
+        join.rightSource = join.rightSource.equals(table) ? new Table(join.rightSource.getSystem(), join.rightSource.getDb(), newTableName, join.rightSource.getAlias()) : join.rightSource;
+        if(joinSource != null) {
+            joinSource = joinSource.equals(table) ? new Table(joinSource.getSystem(), joinSource.getDb(), newTableName, joinSource.getAlias()) : joinSource;
+        }
+        if(joinTarget != null) {
+            joinTarget = joinTarget.equals(table) ? new Table(joinTarget.getSystem(), joinTarget.getDb(), newTableName, joinTarget.getAlias()) : joinTarget;
+
+        }
+
+    }
     public void replaceTableName(String tableName, String newTableName) {
         from = from.stream().map(s->s.getName().equals(tableName) ? new Table(s.getSystem(),  s.getDb(), newTableName, s.getAlias()) : s).toList();
+        subquery = subquery.stream().map(s-> s.getSource().getName().equals(tableName) ?  s.setSource(new Table(s.getSource().getSystem(),  s.getSource().getDb(), newTableName, s.getSource().getAlias())) : s).toList();
+        join.leftSource = join.leftSource.getName().equals(tableName) ? new Table(join.leftSource.getSystem(), join.leftSource.getDb(), newTableName, join.leftSource.getAlias()) : join.leftSource;
+        join.rightSource = join.rightSource.getName().equals(tableName) ? new Table(join.rightSource.getSystem(), join.rightSource.getDb(), newTableName, join.rightSource.getAlias()) : join.rightSource;
+        joinSource = joinSource.getName().equals(tableName) ? new Table(joinSource.getSystem(), joinSource.getDb(), newTableName, joinSource.getAlias()) : joinSource;
+        joinTarget = joinTarget.getName().equals(tableName) ? new Table(joinTarget.getSystem(), joinTarget.getDb(), newTableName, joinTarget.getAlias()) : joinTarget;
     }
     public Join getJoin() {
         return join;
@@ -168,6 +192,7 @@ public class SqlQuerey implements Sql{
     public Conditions getWhere() {
         return where;
     }
+    public String getWhereExsits() { return where.toString(); }
     public List<Variable> getGroupBy() {
         return groupBy;
     }
@@ -178,7 +203,7 @@ public class SqlQuerey implements Sql{
         return subquery;
     }
     public Integer getLimit() {
-        return limit;
+        return limit == null ? config.getMaxTimeOut() : min(limit, config.getMaxTimeOut());
     }
     public Float getTimeout() {
         return timeout;

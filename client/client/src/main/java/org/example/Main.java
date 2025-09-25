@@ -277,10 +277,12 @@ public class Main {
 
     public static Object execute(SqlQuerey query, String trinoQuery) throws Exception {
         // Start both executions in parallel
+        SqlQuerey finalQuery = query;
         CompletableFuture<Object> delegationFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = delegationEngine.execute(query);
+                SqlQuerey finalQuery2 = delegationEngine.executeSubqueries(finalQuery).join();
+                Object res = delegationEngine.execute(finalQuery2);
                 long duration = System.currentTimeMillis() - start;
                 log.info("delegationEngine execution took " + duration + " ms");
                 return res;

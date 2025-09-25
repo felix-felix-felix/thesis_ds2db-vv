@@ -1,13 +1,16 @@
 package org.example.connection.Executors;
 
 import org.example.conf.Config;
-import org.example.util.Logger;
+import org.example.sql.Sql;
+import org.example.util.HashUtil;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 public class PostgresQueryExecutor implements QueryExecutor {
@@ -93,6 +96,9 @@ public class PostgresQueryExecutor implements QueryExecutor {
         """;
 
         List<String> keys = new ArrayList<>();
+        if (!connected) {
+            connect();
+        }
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, table);
             try (ResultSet rs = stmt.executeQuery()) {
@@ -141,6 +147,11 @@ public class PostgresQueryExecutor implements QueryExecutor {
         }
 
         return datatypes;
+    }
+
+    @Override
+    public boolean tableExists(String table) {
+        return false;
     }
 
 
