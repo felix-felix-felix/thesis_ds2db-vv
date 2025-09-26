@@ -270,7 +270,7 @@ public class DelegationEngine {
                     }
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s%s;",
+                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s %s;",
                             name, select, selectWithAlias, from, alias, where
                     );
 
