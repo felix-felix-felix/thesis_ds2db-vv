@@ -482,7 +482,7 @@ LIMIT 20
         final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
         final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
         SqlQuerey query = new SqlQuerey(sql);
-        query.setJoinSide(postgresTable);
+        query.setJoinSide(kafkaTable);
         query.setJoinType(JoinType.JOIN);
         query = delegationEngine.executeSubqueries(query).join();
         System.out.println(query.toString());
