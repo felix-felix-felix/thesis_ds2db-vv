@@ -233,7 +233,7 @@ public class Main {
         SqlQuerey sqlQuerey1 = new SqlQuerey(query);
         sqlQuerey1.setJoinSide(postgresTable);
         sqlQuerey1.setJoinType(JoinType.JOIN);
-        mointor(sqlQuerey1);
+        //mointor(sqlQuerey1);
         Object result1 = execute(sqlQuerey1, query);
         //PrintOutput.printResult(result1);
         output.add(result1);
@@ -241,7 +241,7 @@ public class Main {
         SqlQuerey sqlQuerey2 = new SqlQuerey(query);
         sqlQuerey2.setJoinSide(postgresTable);
         sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
-        mointor(sqlQuerey2);
+        //mointor(sqlQuerey2);
         Object result2 = execute(sqlQuerey2, query);
         //PrintOutput.printResult(result2);
         output.add(result2);
@@ -249,7 +249,7 @@ public class Main {
         SqlQuerey sqlQuerey3 = new SqlQuerey(query);
         sqlQuerey3.setJoinSide(kafkaTable);
         sqlQuerey3.setJoinType(JoinType.JOIN);
-        mointor(sqlQuerey3);
+        //mointor(sqlQuerey3);
         Object result3 = execute(sqlQuerey3, query);
         //PrintOutput.printResult(result3);
         output.add(result3);
@@ -257,7 +257,7 @@ public class Main {
         SqlQuerey sqlQuerey4 = new SqlQuerey(query);
         sqlQuerey4.setJoinSide(kafkaTable);
         sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
-        mointor(sqlQuerey4);
+        //mointor(sqlQuerey4);
         Object result4 = execute(sqlQuerey4, query);
         System.out.println("Output = " + result4);
         // PrintOutput.printResult(result4);
@@ -278,18 +278,34 @@ public class Main {
     public static Object execute(SqlQuerey query, String trinoQuery) throws Exception {
         // Start both executions in parallel
         SqlQuerey finalQuery = query;
+
         CompletableFuture<Object> delegationFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                SqlQuerey finalQuery2 = delegationEngine.executeSubqueries(finalQuery).join();
-                Object res = delegationEngine.execute(finalQuery2);
-                long duration = System.currentTimeMillis() - start;
-                log.info("delegationEngine execution took " + duration + " ms");
-                return res;
+                // execute parrallel subqueries and collect stat
+                CompletableFuture<SqlQuerey> queryFuture =
+                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(finalQuery).join());
+                CompletableFuture<Void> monitorFuture =
+                        CompletableFuture.runAsync(() -> mointor(finalQuery));
+
+                return CompletableFuture.allOf(queryFuture, monitorFuture)
+                        .thenApply(v -> {
+                            SqlQuerey sqlQuerey = queryFuture.join();
+                            try {
+                                Object res = delegationEngine.execute(sqlQuerey);
+                                long duration = System.currentTimeMillis() - start;
+                                log.info("delegationEngine execution took " + duration + " ms");
+                                return res;
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                            return null;
+                        })
+                        .join();
             } catch (Exception e) {
-                log.error(e.getMessage());
+                log.error("Delegation execution failed: {}", e.getMessage(), e);
+                return null;
             }
-            return null;
         });
 
         /*
