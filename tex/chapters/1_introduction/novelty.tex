@@ -1,0 +1,8 @@
+
+
+%Various join strategies among datastreams and databases are discussed in literature \cite{Aslam2024EfficientSJ,10031095,naeem2017multi,naeem2020big}. 
+%Most are focusing on joining either on stream side or database side \cite{botan2009design,derakhshan2013new,jeon2019distributed,naeem2019memory,naeem2020big}.
+%Also joins between batch and stream data are rarely investigate in an decentralized, federated setting.
+
+Research on federated database systems typically either focuses on federated DBMSes alone \cite{harry2023xdb,karimov2019polybench} or treats DBMSes and SPEs together only via data wrappers \cite{botan2009design} rather than direct JDBC/ODBC connections.
+Moreover, work on optimizing batch–stream joins commonly assumes a single fixed join site, either enriching the stream \cite{derakhshan2013new} or presenting the stream to a DBMS \cite{botan2009design,naeem2020big}, rather than dynamically deciding, case by case, whether to perform the join on the stream side or the disk side.

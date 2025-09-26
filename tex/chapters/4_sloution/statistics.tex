@@ -1,0 +1,16 @@
+The statistics model is designed to retrieve table statistics from DBMSes and SPEs. 
+Monitoring static data sources on DBMSes is done by running the ANALYZE command and then retrieving statistics via a SELECT query. 
+The ANALYZE command is only executed if statistics from this table have not been requested recently.
+
+For stream monitoring, a background worker is started that, at a specific pull interval, continuously fetches stream data into a buffer. 
+When statistics are requested, they are calculated on the stream data currently available in the buffer.
+
+The statistics module for stream processing engines also monitors whether concept drift occurs. 
+If concept drift is detected, the pull frequency and the size of each data interval pulled are increased. 
+If the concept is stable, the pull interval and frequency are decreased.
+
+Concept drift is monitored using a method similar to moving average. 
+For every buffered batch an average is calculated and then compared to the average of the last batch.
+Concept drift is detected if the absoulut difference between the two averages is higher than a fixed threshold.
+This method is chosen because the higher uncertainty and reduced accuracy compared to other methods of drift detection is an acceptable trade-off for lower computational cost.
+Furthermore the memory intensity of the moving avg method as window based method is irrelavent because the data in the window would be buffered anyways for calculating statistics.

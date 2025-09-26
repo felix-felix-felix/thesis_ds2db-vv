@@ -9,62 +9,37 @@
 %\end{itemize}
 
 
-\section{ Specify the obstacle to be overcome}
-Data is commonly available from two type of sources: static sources (databases) or dynamic sources (datastreams). 
-In data analysis often data from these two different sources is analyzed together, therefore joining static and dynamic sources is a common task.
-Joining requires bringing the data from different sources together in one location. 
-This can be achieved by sending data from one source to another or from both sources to a third system.
-Transferring data from one source to another is an expensive task \cite{naeem2017multi,bornea2011semi}.
-Reducing the size of the transferred data would therefore reduce the cost of joining data from different sources.
-    %Joins between datastreams and databases we will call semi-stream joins.
-
-\section{ Specify the motivation (Why is this problem interesting?) }
-
-Joining stream and batch data is required when enriching stream data with disc stored data, but also vice versa when analyzing stored data together with data from a stream source. 
-The problem at hand therefore is a common task \cite{naeem2017multi,bornea2011semi}. 
-It is expensive to join data from different sources \cite{bornea2011semi} and it has high latency \cite{naeem2020big}. 
-Optimizing batch stream joins would therefore reduce costs among various frequent use cases. 
-Yet there has been little work on this problem, especially in a decentralized setting where the join location is decided on a case by case optimization criterion. % source ?
-
-\section{ Specify the novelty (Was this problem already solved?) }
-
-Various join strategies among datastreams and databases are discussed in literature \cite{Aslam2024EfficientSJ,10031095,naeem2017multi,naeem2020big}. 
-Most are focusing on joining either on stream side or database side \cite{botan2009design,derakhshan2013new,jeon2019distributed,naeem2019memory,naeem2020big}.
-Also joins between batch and stream data are rarely investigate in an decentralized, federated setting.
-
-\section{ Specify the anticipated impact (how does solving this problem impact our world?) }
-
-It contributes to the optimization of joins between databases and datastreams in terms of execution time and amount of data transferred.
 
 
 %This chapter should include the following sections.
 
-%\section{Motivation\label{sec:moti}}
+\section{Motivation\label{sec:moti}}
 %This section should 
 %\begin{itemize}
  %   \item answer the question - why is this problem interesting? 
  %   \item offer examples illustrating the problem.
 %\end{itemize}
-
-
+\input{chapters/1_introduction/motivation.tex}
 \section{Research Challenge\label{sec:objective}}
 %This section should answer the question -
 %\begin{itemize}
  %   \item what is the obstacle to be overcome?
 %\end{itemize}
-
+\input{chapters/1_introduction/research_challange.tex}
+    %Joins between datastreams and databases we will call semi-stream joins.
 \section{Novelty \label{sec:scope}}
 %This section should answer the question -
 %\begin{itemize}
   %  \item was this problem already solved?
 %\end{itemize}
-
+\input{chapters/1_introduction/novelty.tex}
 \section{Anticipated Impact \label{sec:outline}}
 %This section should answer the question -
 %\begin{itemize}
  %   \item how does solving this problem impact our world?
 %\end{itemize}
 
+\input{chapters/1_introduction/anticipated_impact.tex}
 %Conclude this subsection with an image describing 'the big picture'. How does your solution fit into a larger environment? You may also add another image with the overall structure of your component.
 
 %'Figure \ref{fig:intro} shows Component X as part of ...' 

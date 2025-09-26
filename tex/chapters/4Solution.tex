@@ -8,8 +8,9 @@ Our proposed solution is a client designed for executing join queries in a feder
 The client receive querie parses them, splits them into subqueries and delegates the execution.
 
 The client consists out of three major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
-In a query execution the quarry is first parsed, then execution load is estimated and finally from the query derived sub queries are routed to target data notes. 
-The final query result will be retrieved directly from a date or not.
+In a query execution the quarry is first parsed, then execution load is estimated and finally from the query derived sub queries are deligated and the result send to target data nodes.
+The node where a subquery is executed and then send to the data node will be called source or source node and the node where a subquery is executed and then merged with an incomming result will be called target node. 
+The final query result will be retrieved directly from a data node.
 \section{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
 FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
@@ -24,14 +25,7 @@ In addition to the subqueries, the parser also develops a aggregation query with
 Aggregation SELECT contains all columns in the requested output. 
 Aggregation WHERE contains conditions where one side of the clause is from target node and other is from source node. 
 \section{Statistics}
-The statistics model is designed to retrieve table statistics from DBMSes and SPEs. Monitoring static data sources on DBMSes is done by running the ANALYZE command and then retrieving statistics via a SELECT query. The ANALYZE command is only executed if statistics from this table have not been requested recently.
-
-For stream monitoring, a background worker is started that, at a specific pull interval, continuously fetches stream data into a buffer. When statistics are requested, they are calculated on the stream data currently available in the buffer.
-
-The statistics module for stream processing engines also monitors whether concept drift occurs. If concept drift is detected, the pull frequency and the size of each data interval pulled are increased. If the concept is stable, the pull interval and frequency are decreased.
-
-Concept drift is monitored using a simple moving average. This method is chosen because the higher uncertainty and reduced accuracy compared to other methods of drift detection is an acceptable trade-off for lower computational cost.
-
+\input{chapters/4_sloution/statistics.tex}
 \section{Decision Module}
 The decision module operates in the following way. 
 It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
@@ -40,13 +34,7 @@ Target node refers to the node on which the join will be executed and the final 
 \subsection{Decision Rule}
 here more Details
 \section{Delegation Engine} 
-The delegation engine operates in the following way. It takes the query that is already parsed by the SQL query parser. It uses the source site subquery, executes it on one data node and registers the result via JDBC or adjust-kafka-fdw to the target data node. Then on the target data node the final join including the target data node subquery and the aggregation query is combined and executed creating the final result set. In case of semi-join first the target node subquery gets executed on the target node. Then the result of the subquery is registered to the source node. In the source node the subquery is modified in order to filter for relations that match the keys in the target node and then the subquery result of the source node is again registered to the target node and finally executed on the target node.
-\subsection{Registering Table }
-here more Details
-\subsection{Implementation of Semi join}
-here more Details
-\subsection{Aggregation of Results}
-here more Details
+\input{chapters/4_sloution/delegation_engine.tex}
 %... should include the following:
 %\begin{itemize}
 %\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),

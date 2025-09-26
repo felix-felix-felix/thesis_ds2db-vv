@@ -21,14 +21,40 @@
 %This section is intended to give an introduction about relevant terms, technologies and standards in the field of X. You do not have to explain common technologies such as HTML or XML. 
 
 \section{Stream Batch Joins}
+Stream batch joins are operations that combine static and non static data.
+These joins are also known in literature as semi-stream joins \cite{naeem2019memory}. 
+Here the non static data stream data is considered to be continously incomming \cite{naeem2019memory,derakhshan2016towards} while the static data is considered to be slowly changing \cite{naeem2019memory}. 
+Stream batch joins can either enrich a stream with records stored in a DBMSes \cite{derakhshan2013new} or or augment static batch data with newly arriving records from an SPE \cite{naeem2020big}.
+subsequently we will refer to stream batch joins that enrich a stream with static records a SPE sided joins and stream batch joins that augment static batch data as DBMS sided joins.
 
+DBMS sided stream batch joins \textit{here i dont konw how much detail is needed as i use the adjust fdw }
+
+SPE sided stream batch joins match incoming tuples from the SPE with corresponding records stored in a DBMS \cite{derakhshan2013new,derakhshan2016towards}.
+Here stream tuples can be matched either individually or batch wise .
+For batch wise joins to the stream first a window operation is a applied and the the entire window is matched \cite{derakhshan2016towards,bornea2011semi}. 
+Experimental findings seem  to suggest that batch wise approaches exceed per tuple based approaches in performance \cite{derakhshan2016towards}.
 \section{ Federated Execution Environments}
 Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
 Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
 More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
-We will focus our investigation on federated batch stream joins in a decentralized setting.
-Semi joins are joins aiming to reduce the tuples transferred by filtering out tuples that do not match \cite{tran2007semi, tran2010distributed}.
-For optimizing batch stream joins we will investigate the feasibility of semi-joins.
 \section{ Semi Joins }
+Semi joins are joins aiming to reduce the tuples transferred by filtering out tuples that do not match \cite{tran2007semi, tran2010distributed}.
+It has been demonstarted that semi joins are viable for improving performance and reducing overall data transfer when joining DBMSes with DBMSEs \cite{bernstein1981using} or when joining SPEs with SPEs \cite{tran2007semi,tran2010distributed}
+\section{Concept Drift}
+A data stream is a sequence of data points that arrive continuously and are not known in advance. 
+Such streams are inherently non-stationary, evolving over time \cite{gama2010knowledge}, and may originate from multiple sources, often containing noise. 
+We define a stream as balanced when the distribution of data points across classes is approximately equal, and as unbalanced when this condition does not hold \cite{palli2022}.
+\textbf{Concept drift} refers to a change in the undelying data distribution.
+Detecting such drift is important to appropriately estimate the distribution of a data stream \cite{gama2010knowledge}, which in turn can be leveraged to optimize join decisions \cite{tran2010distributed,derakhshan2016towards}.
+A variety of methods for drift detection have been proposed, most of which  are ether statistical, window based or machine learning methods \cite{gama2010knowledge}.
+In general statistical methods tend do be less percise in accurately detecting concept drift but also computationally cheaper \cite{palli2022,baena2006early}. 
+On the other side window based methods consume more memory but have been demonstrated to outperform some statistical drift detection methods \cite{AbdulRazakM2024ASO}.
 
- \section{Concept Drift}
+Moving Average is a Window-based method, using windows of fixed size. 
+The Moving Average monitors the average value of the observed window, a moving view of the data stream. 
+It compares the average of the current window with the average of the previous window. If the average of the current window is different from the average of the previous window, it signals a change.
+The Moving Average is a simple method and does require storing all data points inside the moving windows in memory. 
+Also, the size of the window already makes a strong assumption on the rate and speed of changes in the data
+distribution \cite{klinkenberg2000detecting}.
+
+% note my method is not adwin but adapts window size if uncertainty is higher, make theory introduce moving avg and than expplainnwhy fixed size creates more certainty
