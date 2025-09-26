@@ -244,6 +244,10 @@ public class DelegationEngine {
                             .map(Object::toString)
                             .collect(Collectors.joining(", "));
                     String from = sql.getFrom().getFirst().getName();
+                    String alias = sql.getFrom().getFirst().getAlias();
+                    String selectWithAlias = sql.getSelect().stream()
+                            .map(s->alias + "." + s)
+                            .collect(Collectors.joining(", "));
                     String primaryKey = executor.getExecutor("postgres").getKeys(from).get(0);
 
                     String varsNameAndDataTypesPsql = executor.getExecutor("postgres")
@@ -256,14 +260,18 @@ public class DelegationEngine {
                             .map(s -> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)
                             .collect(Collectors.joining(", "));
 
-                    String where = (sql.getWhereExsits() + sql.getWhere().toString()).isEmpty()
-                            ? sql.getWhereExsits()
-                            : ((sql.getWhereExsits().isEmpty()) ? " WHERE " : " " + sql.getWhereExsits() ) + sql.getWhere().toString();
-
+                    String where = sql.getWhereExsits();
+                    if (sql.getWhere() != null && !sql.getWhere().toString().isEmpty()){
+                        if (where != null && !where.isEmpty()){
+                            where += " AND " + sql.getWhere();
+                        } else {
+                            where += " WHERE " + sql.getWhere();
+                        }
+                    }
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s FROM %s%s;",
-                            name, select, select, from, where
+                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s%s;",
+                            name, select, selectWithAlias, from, alias, where
                     );
 
                     return executor.executeAsync("postgres", createSql)
@@ -284,9 +292,9 @@ public class DelegationEngine {
 
 
     private String registerPostgresqlToKafka(Sql sourceQuery) {
-        return registerPostgresqlToKafka(sourceQuery, false);
+        return registerPostgresqlToKafka(sourceQuery, false, true);
     }
-    private String registerPostgresqlToKafka(Sql sourceQuery, boolean selective) {
+    private String registerPostgresqlToKafka(Sql sourceQuery, boolean selective, boolean stream) {
         String table = null;
 
         String name = sourceQuery.getFrom().getFirst().getName();
@@ -364,13 +372,21 @@ public class DelegationEngine {
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
 
-        String kafkaCreate = String.format("""
+        String kafkaCreate = stream
+                ? String.format("""
                 CREATE STREAM %s (
                 %s
                 ) WITH (
                 KAFKA_TOPIC = '%s%s',
                 VALUE_FORMAT = '%s'
-                );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, partitions);
+                );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, partitions)
+                : String.format("""
+                CREATE TABLE %s (
+                %s
+                ) WITH (
+                KAFKA_TOPIC = '%s%s',
+                VALUE_FORMAT = '%s'
+                );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, partitions);
 
         while (!executor.getKsqlDBQueryExecutor().topicExists(config.getJdbc().getTopicPrefix() + name)){
             try {
@@ -386,10 +402,10 @@ public class DelegationEngine {
     }
 
 
-    private String registerTable(Sql sql, String source, String target, boolean selective) {
+    private String registerTable(Sql sql, String source, String target, boolean selective, boolean stream) {
         if ("postgresql".equals(source) && "kafka".equals(target)) {
             log.info("registering PostgreSQL select query result as table in Kafka");
-            return registerPostgresqlToKafka(sql, selective);
+            return registerPostgresqlToKafka(sql, selective, stream);
         } else if ("kafka".equals(source) && "postgresql".equals(target)) {
             log.info("registering Kafka select query result as table in PostgreSQL");
             return registerKafkaToPostgresql(sql, selective).join();
@@ -429,7 +445,7 @@ public class DelegationEngine {
             }
         }
 
-        String table = registerTable(registerKeys, target.getSystem(), source.getSystem(), true);
+        String table = registerTable(registerKeys, target.getSystem(), source.getSystem(), true, false);
         log.debug("sended key {} from {} to {} as table {}", key_source, target.getName(), source.getName(), table);
         Table finalSource = source;
         Subquery subquery2 = sql.getSubquery().stream()
@@ -445,14 +461,14 @@ public class DelegationEngine {
                 registerTable = new Subquery(source, subquery2.getSelect(), subquery2.getWhere(), limit);
             } else {
                 registerTable = new Subquery(source, subquery2.getSelect(), subquery2.getWhere());
-                source = new Table(source.getSystem(), source.getDb(), table, target.getAlias());
  }
+            target = new Table(target.getSystem(), target.getDb(), table, target.getAlias());
             createTable = new SemiJoinTable(source, target, key_source, key_target, subquery2.getSelect(),subquery2.getWhere());
         }
 
         String table2 = registerSemiJoin(createTable).join();
         sql.replaceTableName(source.getName(), table2);
-        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false);
+        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false, true);
         if (table == null) {
             throw new RuntimeException("register foreign key to other table failed");
         }
@@ -509,7 +525,7 @@ public class DelegationEngine {
                     .findFirst()
                     .orElse(null);
 
-            tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false);
+            tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
         }
         if (tableName == null || tableName.isEmpty()) {
             throw new RuntimeException("Send tables failed");
@@ -528,7 +544,7 @@ public class DelegationEngine {
         }
         //where = "WHERE bs.book_id = bm.book_id";
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String join = "JOIN " + fromSource + (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
+        String join = "JOIN " + fromSource +  (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit().toString();
         String sql = String.format("""
                     SELECT %s

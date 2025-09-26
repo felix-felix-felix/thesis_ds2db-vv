@@ -62,8 +62,8 @@ public class SemiJoinTable implements Sql {
     public String getWhereExsits() {
         switch (source.getSystem()) {
             case "kafka" -> {
-                return String.format("JOIN %s AS %s WITHIN %s MILLISECONDS ON %s.%s = %s.%s", target.getName() ,target.getAlias(),
-                        config.getJdbc().getPollInterval(),
+                return String.format("JOIN %s AS %s ON %s.%s = %s.%s",
+                        target.getName() ,target.getAlias(),
                         target.getAlias(), targetKey,
                         source.getAlias(), sourceKey);
             }

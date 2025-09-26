@@ -21,7 +21,22 @@ import static org.junit.jupiter.api.Assertions.*;
 public class TestDelegationEnigne {
 
     /*
-    if a test fails check if the query contains non utf char. these are supported by my delegation engine but not by trino. replace char with '?' and rerun the query. should work then
+    if a test fails check if the query contains non utf char. these are supported by my delegation engine but not by trino. replace char with '?' and rerun the query. should work then. or run it in trino container:
+            docker exec -it trino trino
+            trino> SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+            -> FROM postgresql.public.books_meta AS p,
+            ->      kafka.book_stream_output_topic.book_stream AS k
+            -> WHERE p.book_id = k.book_id
+            -> AND p.genre = 'Historical Text'
+            -> AND  p.genre = 'Historical Text' AND p.title  = 'The History of Herodotus ? Volume 1' AND k.linenumber = 9711 AND  k.timestamp = '2025-09-26T08:24:26.522845794Z';
+            ->
+            genre      |                title                | linenumber |           timestamp            |                                   line                                >
+            -----------------+-------------------------------------+------------+--------------------------------+----------------------------------------------------------------------->
+            Historical Text | The History of Herodotus <E2><80><94> Volume 1 |       9711 | 2025-09-26T08:24:26.522845794Z | 78. Now the Magians happened both of them to be there withi>
+            (1 row)
+
+Query 20250926_082509_00008_acq58, FINISHED, 1 node
+
 
     sometimes test fail because trino hasnt load all records yet, rerun failed queries manually to be sure thez fail
      */
