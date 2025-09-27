@@ -113,3 +113,6 @@ This query would then first be parsed into two subqueries and an aggregation que
    WHERE p.book_id = k.book_id
    LIMIT 20;
 \end{lstlisting}
+After parsing the deleagtion engine would imeideatly send the two subqueries to their desegnated nodes while the statitics module would simeltaneously request statitics on the expected result.
+when the statistics are fetched and the decision module decides on joinside and jointype. 
+when joinside and jointype is known the output get registered to the 
