@@ -308,11 +308,10 @@ public class Main {
             }
         });
 
-        /*
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")));
+                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino());
                 long duration = System.currentTimeMillis() - start;
                 log.info("TrinoContainerExecutor execution took " + duration + " ms");
                 return res;
@@ -323,7 +322,6 @@ public class Main {
         });
 
         CompletableFuture.allOf(delegationFuture, trinoFuture).join();
-*/
         Object resultDelegation = delegationFuture.get();
         //Object resultTrino = trinoFuture.get();
         log.info("Both executions completed.");

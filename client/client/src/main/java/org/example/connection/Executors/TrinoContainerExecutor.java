@@ -17,6 +17,7 @@ public class TrinoContainerExecutor {
 
     public static List<String> execute(String query) {
 
+        log.info("TrinoContainerExecutor executing:  " + query);
         List<String> command = new ArrayList<>();
         command.add("docker");
         command.add("exec");
@@ -55,13 +56,19 @@ public class TrinoContainerExecutor {
 
     public static void main(String[] args) {
         String query = """
-            SELECT *
-            FROM postgres.public.books_meta AS psql
-            JOIN kafka.default.book_stream AS kafka
-              ON psql.book_id = kafka.book_id
-            LIMIT 10;
+                SELECT p.id, k.cond3, k.timestamp, k.cond1
+                FROM postgresql.public.random_data AS p,
+                     kafka.random_data_topic.random_stream AS k
+                WHERE k.key = p.id  AND k.cond1 = p.cond1 AND p.cond4 = 0 AND k.cond4 = 1
+                LIMIT 151
             """;
-        execute(query);
+       long start = System.currentTimeMillis();
+        List<String> out = execute(query);
+        long end = System.currentTimeMillis();
+        for (String s : out) {
+            System.out.println(s);
+        }
+        System.out.println(end - start);
         log.info(query);
     }
 

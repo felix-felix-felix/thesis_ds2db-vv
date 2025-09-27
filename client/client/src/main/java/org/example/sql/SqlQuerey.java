@@ -414,6 +414,17 @@ public class SqlQuerey implements Sql{
             this.timeout = Float.parseFloat(matcher.group(1));
         }
     }
+    public String toStringTrino() {
+        String select = String.join(", ", getSelectNames(true));
+      String from = this.join.leftSource.toString();
+      String join = this.join.toString();
+      String where = this.where == null ? "" : " WHERE " + getWhere(true);
+      String groupBy = this.groupBy.isEmpty() ? "" : " GROUP BY " + this.groupBy.stream().map(Variable::toString).collect(Collectors.joining(", "));
+      String orderBy = this.orderBy.isEmpty() ? "" : " ORDER BY " + this.orderBy.stream().map(Variable::toString).collect(Collectors.joining(", "));
+      String limit = this.limit == null ? "" : " LIMIT " + this.limit;
+      String query = String.format("SELECT %s FROM %s %s%s%s%s%s;", select, from, join, where, groupBy, orderBy, limit);
+      return query;
+    }
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -424,7 +435,7 @@ public class SqlQuerey implements Sql{
         for (Table t : from) sb.append("  ").append(t).append("\n");
 
         if (join != null) {
-            sb.append("JOIN\n  ").append(join).append("\n");
+            sb.append("\n  ").append(join).append("\n");
         }
 
         if (where != null) {
