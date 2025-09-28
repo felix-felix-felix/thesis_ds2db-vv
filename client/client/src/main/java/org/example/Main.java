@@ -481,7 +481,28 @@ public class Main {
             e.printStackTrace();
         }
          */
-       runExperiment();
-
+        //InitUtil.initKafka();
+        //InitUtil.initPostgresql();
+        String sql = """
+                SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+AND p.published_year < 0
+OR p.published_year > 1900
+LIMIT 20""";
+        SqlQuerey query = new SqlQuerey(sql);
+        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.JOIN);
+        DelegationEngine delegationEngine = new DelegationEngine();
+        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
+        try {
+            delegationEngine.execute(query1);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        //runExperiment();
     }
 }

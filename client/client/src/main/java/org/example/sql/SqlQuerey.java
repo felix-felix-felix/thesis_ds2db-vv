@@ -62,18 +62,18 @@ public class SqlQuerey implements Sql{
     private Float timeout;
 
 
-    public void setJoinSide(Table source) {
+    public void setJoinSide(Table target) {
         try {
             assert from.size() == 2;
         } catch (Exception e) {
             log.error("Failed to set join side, from does not contain two tables", e);
             return;
         }
-        joinSource = from.stream().filter(s-> s.equals(source)).findFirst().orElse(null);
+        joinTarget = from.stream().filter(s-> s.equals(target)).findFirst().orElse(null);
         if (from.size() > 1) {
-            joinTarget = from.stream().filter(s-> !s.equals(source)).findFirst().orElse(null);
+            joinSource = from.stream().filter(s-> !s.equals(target)).findFirst().orElse(null);
         } else {
-            joinTarget = join.leftSource == joinSource ? join.rightSource : join.leftSource;
+            joinSource = join.leftSource == joinSource ? join.rightSource : join.leftSource;
         }
         assert joinSource != null && joinTarget != null;
     }
