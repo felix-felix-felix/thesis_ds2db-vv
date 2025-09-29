@@ -265,7 +265,9 @@ public class Main {
             output.add(result4);
         } else {
             SqlQuerey sqlQuerey = new SqlQuerey(query);
-            sqlQuerey = decisionModule.decide(sqlQuerey);
+            Pair<Table, JoinType> decision = decisionModule.decide(sqlQuerey);
+            sqlQuerey.setJoinSide(decision.getFirst());
+            sqlQuerey.setJoinType(decision.getSecond());
             if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
                 log.error(String.format("SQL query %s failed to set join type or side", query));
             } else {
@@ -275,25 +277,46 @@ public class Main {
         return output;
     }
 
+
     public static Object execute(SqlQuerey query, String trinoQuery) throws Exception {
         // Start both executions in parallel
+        SqlQuerey finalQuery = query;
         CompletableFuture<Object> delegationFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = delegationEngine.execute(query);
-                long duration = System.currentTimeMillis() - start;
-                log.info("delegationEngine execution took " + duration + " ms");
-                return res;
+                // execute parrallel subqueries and collect stat
+                CompletableFuture<SqlQuerey> queryFuture =
+                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(finalQuery).join());
+                CompletableFuture<Pair<Table, JoinType>> decisionFuture =
+                        CompletableFuture.supplyAsync(() -> decisionModule.decide(finalQuery));
+
+                return CompletableFuture.allOf(queryFuture, decisionFuture)
+                        .thenApply(v -> {
+                            SqlQuerey sqlQuerey = queryFuture.join();
+                            Pair<Table, JoinType> decision = decisionFuture.join();
+                            sqlQuerey.setJoinSide(decision.getFirst());
+                            sqlQuerey.setJoinType(decision.getSecond());
+                            try {
+                                Object res = delegationEngine.execute(sqlQuerey);
+                                long duration = System.currentTimeMillis() - start;
+                                log.info("delegationEngine execution took " + duration + " ms");
+                                return res;
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                            return null;
+                        })
+                        .join();
             } catch (Exception e) {
-                log.error(e.getMessage());
+                log.error("Delegation execution failed: {}", e.getMessage(), e);
+                return null;
             }
-            return null;
         });
 
         CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
             long start = System.currentTimeMillis();
             try {
-                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")));
+                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino());
                 long duration = System.currentTimeMillis() - start;
                 log.info("TrinoContainerExecutor execution took " + duration + " ms");
                 return res;
@@ -305,20 +328,23 @@ public class Main {
 
         CompletableFuture.allOf(delegationFuture, trinoFuture).join();
         Object resultDelegation = delegationFuture.get();
-        Object resultTrino = trinoFuture.get();
+        //Object resultTrino = trinoFuture.get();
         log.info("Both executions completed.");
         if (resultDelegation != null) {
             PrintOutput.printResult(resultDelegation);
         } else {
             log.error("resultDelegation is null");
         }
+        /*
         if (resultTrino != null) {
             PrintOutput.printResult(resultTrino);
         } else {
             log.error("resultTrino is null");
         }
+*/
         return resultDelegation;
     }
+
     public static void runQueries() {
         Duration duration = Duration.ofHours(4);
         TPCHQuery tpchQuery = new TPCHQuery(42);

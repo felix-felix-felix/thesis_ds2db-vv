@@ -634,4 +634,8 @@ public class SqlQuerey implements Sql{
         System.out.println(sqlQuerey.getFrom().get(0).getSystem());
         System.out.println(sqlQuerey.getFrom().get(1));
     }
+
+    public Object getJoinType() {
+        return joinType;
+    }
 }

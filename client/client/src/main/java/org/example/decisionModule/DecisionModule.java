@@ -6,6 +6,7 @@ import org.example.sql.SqlQuerey;
 import org.example.sql.Table;
 import org.example.stat.Statistics;
 import org.example.stat.collectors.ColumnStats;
+import org.example.util.Pair;
 import org.example.util.TraficCaptures;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +26,10 @@ public class DecisionModule {
         this.streamTopicTable = streamTopicTable;
     }
 
-    public static SqlQuerey decide(SqlQuerey sqlQuerey) {
+    public static Pair<Table, JoinType> decide(SqlQuerey sqlQuerey) {
+        Table targetTable = null;
+        JoinType joinType = null;
+
         ColumnStats statStream;
         Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
         String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
@@ -55,26 +59,25 @@ public class DecisionModule {
                 int sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum();
 
                 if (sumStream > sumTable) {
-                    sqlQuerey.setJoinSide(stream);
+                    targetTable = stream;
                 } else {
-                    sqlQuerey.setJoinSide(table);
+                    targetTable = table;
                 }
                 if (sumOnlyTable + sumOnlyStream > (sumStream + sumTable) / 2) {
-                    sqlQuerey.setJoinType(JoinType.SEMIJOIN);
+                    joinType = JoinType.SEMIJOIN;
                 } else {
-                    sqlQuerey.setJoinType(JoinType.JOIN);
+                    joinType = JoinType.JOIN;
                 }
                 log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumStream, sumOnlyStream, sumTable, sumOnlyTable));
                 log.info(String.format("stat left %s", statStream));
                 log.info(String.format("stat right %s", statTable));
-                return sqlQuerey;
+                return new Pair<>(targetTable, joinType);
             } catch (Exception e) {
                 log.error(e.getMessage() + statistics.getUniversalStat().toString());
             }
         }else {
             log.info(String.format("stat not ready yet stream %s.%s.key[%s] table %s.%s.%s",stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar), table.getSystem(), table.getName(), tableVar) + statistics.getUniversalStat().toString());
         }
-        return sqlQuerey;
+        return new Pair<>(targetTable, joinType);
     }
-
 }
