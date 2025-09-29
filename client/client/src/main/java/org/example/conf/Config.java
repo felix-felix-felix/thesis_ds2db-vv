@@ -102,7 +102,7 @@ public class Config {
             this.topic = getenv().getOrDefault("KSQL_TOPIC", "events");
             this.format = getenv().getOrDefault("KSQL_FORMAT", "JSON");
             this.partition = Integer.parseInt(getenv().getOrDefault("KSQL_PARTITION", "1"));
-            this.offset = getenv().getOrDefault("KSQL_OFFSET", "latest");
+            this.offset = getenv().getOrDefault("KSQL_OFFSET", "earliest");
         }
 
         public String getHost() { return host; }
