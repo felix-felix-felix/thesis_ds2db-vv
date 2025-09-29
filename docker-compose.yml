@@ -32,11 +32,11 @@ services:
       POSTGRES_PASSWORD: "postgres"
       KAFKA_HOST: "kafka"
       KAFKA_PORT: "29092"
-      KAFKA_TOPIC: "random_data_topic"
+      KAFKA_TOPIC: "book_stream_output_topic"
       KSQL_HOST: "ksql"
       KSQL_PORT: "8088"
-      KSQL_TOPIC: "random_data_topic"
-      KSQL_FORMAT: "JSON"
+      KSQL_TOPIC: "book_stream_output_topic"
+      KSQL_FORMAT: "json"
       KSQL_PARTITIONS: "1"
       KSQL_OFFSET: "latest"
       KAFKA_CONNECT_HOST: "kafka-connect"
@@ -44,7 +44,7 @@ services:
       KAFKA_SCHEMA_REG_HOST: "schema-registry"
       KAFKA_SCHEMA_REG_PORT: "8081"
       JDBC_TOPIC_PREFIX: "jdbc-"
-      JDBC_POLL_INTERVAL_MS: "5000"
+      JDBC_POLL_INTERVAL_MS: "10"
       JDBC_CONNECT_MODE: "bulk"
       KAFKA_FDW_FORMAT: "stream"
       KAFKA_FDW_BATCH_SIZE: "100"
@@ -267,8 +267,7 @@ services:
       - postgres
       - trino
     restart: unless-stopped
-   
-       
+    
 volumes:
   postgres_data:
 

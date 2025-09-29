@@ -30,7 +30,7 @@ public class Join {
     }
      @Override
      public String toString() {
-         return "JOIN " + rightSource + " ON " + leftSource.getAlias() + "." + leftVar +
-                 " = " + rightSource.getAlias() + "." + rightVar;
+         return " JOIN " + rightSource + " ON " + leftSource.getAlias() + "." + leftVar +
+                 " = " + rightSource.getAlias() + "." + rightVar + " ";
      }
 }

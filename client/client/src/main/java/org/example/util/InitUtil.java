@@ -86,6 +86,7 @@ public class InitUtil {
     }
 
     public static void initPostgresql() {
+        /*
         try (ResultSet rs = (ResultSet) executor.execute("postgres",
                 "SELECT current_database(), current_schema(), inet_server_addr(), inet_server_port(), now()")) {
             while (rs.next()) {
@@ -101,7 +102,7 @@ public class InitUtil {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
+*/
         executor.execute("postgres", "CREATE EXTENSION IF NOT EXISTS kafka_fdw;\n");
         executor.execute("postgres", "CREATE SERVER IF NOT EXISTS kafka_server\n" +
                 "FOREIGN DATA WRAPPER kafka_fdw\n" +

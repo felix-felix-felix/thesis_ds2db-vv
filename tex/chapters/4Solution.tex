@@ -1,17 +1,16 @@
 \chapter{The Specific Solution Approach }
 
-
-Solution approach
-
+\section{Architecture}
 
 Our proposed solution is a client designed for executing join queries in a federated environment between two Data nodes where one not is an SPE and the other is an DBMSes.
 The client receive querie parses them, splits them into subqueries and delegates the execution.
+\subsection{Overview}
 
-The client consists out of three major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
-In a query execution the quarry is first parsed, then execution load is estimated and finally from the query derived sub queries are deligated and the result send to target data nodes.
+The client consists out of four major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
+In a query execution the query is first parsed, then simeltaneously the 
 The node where a subquery is executed and then send to the data node will be called source or source node and the node where a subquery is executed and then merged with an incomming result will be called target node. 
 The final query result will be retrieved directly from a data node.
-\section{Sql Parser}
+\subsection{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
 FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
 
@@ -24,16 +23,16 @@ These subqueries can be executed on one data node individually.
 In addition to the subqueries, the parser also develops a aggregation query with SELECT ,WHERE and JOIN statement, in which conditions and variables that include both systems are included. 
 Aggregation SELECT contains all columns in the requested output. 
 Aggregation WHERE contains conditions where one side of the clause is from target node and other is from source node. 
-\section{Statistics}
+\subsection{Statistics}
 \input{chapters/4_sloution/statistics.tex}
-\section{Decision Module}
+\subsection{Decision Module}
 The decision module operates in the following way. 
 It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
 Source node refers to the node where the data is fetched and then sent to the target node. 
 Target node refers to the node on which the join will be executed and the final result will be aggregated.
-\subsection{Decision Rule}
+\subsubsection{Decision Rule}
 here more Details
-\section{Delegation Engine} 
+\subsection{Delegation Engine} 
 \input{chapters/4_sloution/delegation_engine.tex}
 %... should include the following:
 %\begin{itemize}
@@ -81,3 +80,39 @@ here more Details
  %\caption{Splitting a Session\cite{TraubGCBKRM20}.}
  %%\label{alg:algorithm1}
 %\end{algorithm}
+
+\section{Workflow}
+In the folowing section we will exemplivy the workings of the client by providing an example query routing. Lets a ssume a user wants to request an example query.
+\begin{lstlisting}[language=SQL]
+   SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+   FROM postgresql.pgdb.books_meta AS p,
+      kafka.book_stream_output_topic.book_stream AS k
+   WHERE p.book_id = k.book_id
+   AND p.published_year < 0
+   OR p.published_year > 1900
+   LIMIT 20;
+\end{lstlisting}
+This query would then first be parsed into two subqueries and an aggregation query.
+\begin{lstlisting}
+   -- subquery stream 
+   CREATE STREAM stream AS 
+      SELECT k.book_id, k.linenumber, k.timestamp, k.line
+      FROM kafka.book_stream_output_topic.book_stream AS k;
+
+   -- subquery table 
+   CREATE TABLE table AS 
+      SELECT p.book_id, p.genre, p.title,
+      FROM postgresql.pgdb.books_meta AS p
+      WHERE  p.published_year < 0
+      OR p.published_year > 1900;
+
+   -- aggregation query 
+   SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+   FROM table AS p,
+        stream AS k
+   WHERE p.book_id = k.book_id
+   LIMIT 20;
+\end{lstlisting}
+After parsing the deleagtion engine would imeideatly send the two subqueries to their desegnated nodes while the statitics module would simeltaneously request statitics on the expected result.
+when the statistics are fetched and the decision module decides on joinside and jointype. 
+when joinside and jointype is known the output get registered to the 

@@ -12,6 +12,7 @@ public class Subquery implements Sql {
     private Float timeout;
     private Integer limit ;
     private Conditions conditions = null;
+    private String whereExsits = "";
     public Subquery(Table source, List<Variable> variables, Conditions conditions) {
         this.source = source;
         this.variables = variables;
@@ -58,12 +59,16 @@ public class Subquery implements Sql {
     public Table getSource() {
         return source;
     }
+    public Subquery setSource(Table source) { this.source = source;
+    return this; }
     public List<Variable> getVariables() {
         return variables;
     }
     public Conditions getWhere() {
         return conditions;
     }
+    public String getWhereExsits() { return whereExsits; }
+    public void setWhereExsits(String whereExsits) { this.whereExsits = whereExsits; }
     public Float getTimeout() {
         return timeout;
     }

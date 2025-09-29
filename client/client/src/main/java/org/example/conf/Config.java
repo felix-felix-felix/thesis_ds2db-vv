@@ -5,6 +5,8 @@ import static java.lang.System.*;
 public class Config {
 
     private boolean inIdea = false;
+    private final int nameLength = 15;
+    private final int maxTimeOut;
     private final PostgresConfig postgres;
     private final KafkaConfig kafka;
     private final KsqlDbConfig ksql;
@@ -15,7 +17,8 @@ public class Config {
     private final SnifferConfig sniffer;
 
     public Config() {
-        this.inIdea = System.getenv("EXECUTION_ENV") == null;
+        this.inIdea = getenv().getOrDefault("EXECUTION_ENV", "idea").equalsIgnoreCase("idea");
+        this.maxTimeOut = Integer.parseInt(getenv().getOrDefault("MAX_TIMEOUT", String.valueOf(600)));
         this.postgres = new PostgresConfig();
         this.ksql = new KsqlDbConfig();
         this.kafka = new KafkaConfig();
@@ -29,6 +32,9 @@ public class Config {
     public boolean isInIdea() {
         return inIdea;
     }
+    public int getMaxTimeOut() { return maxTimeOut;}
+    public int getNameLength() { return nameLength; }
+
     public PostgresConfig getPostgres() { return postgres; }
     public KsqlDbConfig getKsql() { return ksql; }
     public KafkaConfig getKafka() { return kafka; }
@@ -42,6 +48,7 @@ public class Config {
         private final String connectorName;
         private final String host;
         private final String port;
+        private final String internalPort;
         private final String db;
         private final String user;
         private final String password;
@@ -50,6 +57,7 @@ public class Config {
             this.connectorName = getenv().getOrDefault("CONNECTOR_NAME", "jdbc_postgres_source");
             this.host = getenv().getOrDefault("POSTGRES_HOST", "localhost");
             this.port = getenv().getOrDefault("POSTGRES_PORT", "5433");
+            this.internalPort = getenv().getOrDefault("POSTGRES_PORT", "5432");
             this.db = getenv().getOrDefault("POSTGRES_DB", "pgdb");
             this.user = getenv().getOrDefault("POSTGRES_USER", "postgres");
             this.password = getenv().getOrDefault("POSTGRES_PASSWORD", "postgres");
@@ -58,6 +66,7 @@ public class Config {
         public String getConnectorName() { return connectorName; }
         public String getHost() { return host; }
         public String getPort() { return port; }
+        public String getInternalPort() { return internalPort; }
         public String getDb() { return db; }
         public String getUser() { return user; }
         public String getPassword() { return password; }
@@ -93,7 +102,7 @@ public class Config {
             this.topic = getenv().getOrDefault("KSQL_TOPIC", "events");
             this.format = getenv().getOrDefault("KSQL_FORMAT", "JSON");
             this.partition = Integer.parseInt(getenv().getOrDefault("KSQL_PARTITION", "1"));
-            this.offset = getenv().getOrDefault("KSQL_OFFSET", "latest");
+            this.offset = getenv().getOrDefault("KSQL_OFFSET", "earliest");
         }
 
         public String getHost() { return host; }
@@ -138,7 +147,7 @@ public class Config {
         private JdbcConfig() {
             this.connectionMode = getenv().getOrDefault("JDBC_CONNECT_MODE", "bulk");
             this.topicPrefix = getenv().getOrDefault("JDBC_TOPIC_PREFIX", "jdbc-");
-            this.pollInterval = Integer.parseInt(getenv().getOrDefault("JDBC_POLL_INTERVAL_MS", "5000"));
+            this.pollInterval = Integer.parseInt(getenv().getOrDefault("JDBC_POLL_INTERVAL_MS", "50"));
         }
 
         public String getConnectionMode() { return connectionMode; }
@@ -153,7 +162,7 @@ public class Config {
         private final Integer bufferDelay;
 
         private KafkaFdwConfig() {
-            this.format = getenv().getOrDefault("KAFKA_FDW_FORMAT", "csv");
+            this.format = getenv().getOrDefault("KAFKA_FDW_FORMAT", "JSON");
             this.topicPrefix = getenv().getOrDefault("KAFKA_FDW_TOPIC_PREFIX", "stream");
             this.batchSize = Integer.parseInt(getenv().getOrDefault("KAFKA_FDW_BATCH_SIZE", "100"));
             this.bufferDelay = Integer.parseInt(getenv().getOrDefault("KAFKA_FDW_BUFFER_DELAY", "10"));

@@ -10,6 +10,7 @@ public interface Sql {
     List<String> getSelectAlias();
     List<Table> getFrom();
     Conditions getWhere();
+    String getWhereExsits();
     Float getTimeout();
     Integer getLimit();
     String toString();
