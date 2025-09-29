@@ -42,93 +42,93 @@ public class Main {
     static Statistics statistics = new Statistics(executor);
     static DecisionModule decisionModule = new DecisionModule(statistics, streamTopicTable);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
-   /*
-    public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
-        Map<String, QueryExecutor> map = new HashMap<>();
-        map.put("kafka", kafka_executor);
-        map.put("postgresql", postgres_executor);
-        DelegationEngine delegationEngine = new DelegationEngine(map);
-        String createSql = "SELECT\n" +
-                "  bs.tuple_id,\n" +
-                "  bs.book_id,\n" +
-                "  bs.author,\n" +
-                "  bs.title,\n" +
-                "  bs.linenumber,\n" +
-                "  bs.line,\n" +
-                "  bm.genre,\n" +
-                "  bm.published_year\n" +
-                "FROM kafka.book_stream_output_topic.book_stream AS bs,\n" +
-                "postgresql.pgdb.books_meta AS bm\n" +
-                "WHERE bs.book_id = bm.book_id\n" +
-                "LIMIT 5;";
+    /*
+     public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
+         Map<String, QueryExecutor> map = new HashMap<>();
+         map.put("kafka", kafka_executor);
+         map.put("postgresql", postgres_executor);
+         DelegationEngine delegationEngine = new DelegationEngine(map);
+         String createSql = "SELECT\n" +
+                 "  bs.tuple_id,\n" +
+                 "  bs.book_id,\n" +
+                 "  bs.author,\n" +
+                 "  bs.title,\n" +
+                 "  bs.linenumber,\n" +
+                 "  bs.line,\n" +
+                 "  bm.genre,\n" +
+                 "  bm.published_year\n" +
+                 "FROM kafka.book_stream_output_topic.book_stream AS bs,\n" +
+                 "postgresql.pgdb.books_meta AS bm\n" +
+                 "WHERE bs.book_id = bm.book_id\n" +
+                 "LIMIT 5;";
 
-        SqlQuerey sqlQuerey = new SqlQuerey(createSql);
+         SqlQuerey sqlQuerey = new SqlQuerey(createSql);
 
-        List<Object> resultObjs = new ArrayList<>();
-        try {
-            resultObjs = delegationEngine.execute(createSql);
+         List<Object> resultObjs = new ArrayList<>();
+         try {
+             resultObjs = delegationEngine.execute(createSql);
+          } catch (Exception e) {
+             throw new RuntimeException(e);
+         }
+         for (Object obj : resultObjs) {
+             if (obj instanceof ResultSet) {
+                 try {
+                     assert ((ResultSet) obj).getRow() == 5;
+                 } catch (SQLException e) {
+                     throw new RuntimeException(e);
+                 }
+             }
+             if (obj instanceof BatchedQueryResult) {
+                 try {
+                     assert ((BatchedQueryResult) obj).get().size() == 5;
+                 }catch (Exception e) {
+                     throw new RuntimeException(e);
+                 }
+             }
+             PrintOutput.printResult(obj);
+         }
+     SELECT bs.tuple_id, bs.book_id, bs.author, bs.title, bs.linenumber, bs.line,bm.genre, bm.published_year FROM kafka.book_stream_output_topic.book_stream AS bs, postgresql.pgdb.books_meta AS bm WHERE bs.book_id = bm.book_id TIMEOUT 60.0;
+                 String sql = """
+                 SELECT bs.tuple_id,
+                 bs.book_id,
+                 bs.author,
+                 bs.title,
+                 bs.linenumber,
+                 bs.line,
+                 bm.genre,
+                 bm.published_year
+                 FROM kafka.book_stream_output_topic.book_stream AS bs,
+                 postgresql.pgdb.books_meta AS bm
+                 WHERE bs.book_id = bm.book_id
+                 TIMEOUT 60.0;""";
+
+         List<Object>  resultObjs2 = new ArrayList<>();
+         try {
+             resultObjs2 = delegationEngine.execute(sql);
          } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        for (Object obj : resultObjs) {
-            if (obj instanceof ResultSet) {
-                try {
-                    assert ((ResultSet) obj).getRow() == 5;
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof BatchedQueryResult) {
-                try {
-                    assert ((BatchedQueryResult) obj).get().size() == 5;
-                }catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            PrintOutput.printResult(obj);
-        }
-    SELECT bs.tuple_id, bs.book_id, bs.author, bs.title, bs.linenumber, bs.line,bm.genre, bm.published_year FROM kafka.book_stream_output_topic.book_stream AS bs, postgresql.pgdb.books_meta AS bm WHERE bs.book_id = bm.book_id TIMEOUT 60.0;
-                String sql = """
-                SELECT bs.tuple_id,
-                bs.book_id,
-                bs.author,
-                bs.title,
-                bs.linenumber,
-                bs.line,
-                bm.genre,
-                bm.published_year
-                FROM kafka.book_stream_output_topic.book_stream AS bs,
-                postgresql.pgdb.books_meta AS bm
-                WHERE bs.book_id = bm.book_id
-                TIMEOUT 60.0;""";
-
-        List<Object>  resultObjs2 = new ArrayList<>();
-        try {
-            resultObjs2 = delegationEngine.execute(sql);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        for (Object obj : resultObjs2) {
-            if (obj instanceof ResultSet) {
-                try {
-                    assert ((ResultSet) obj).getRow() > 0;
-                 } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof BatchedQueryResult) {
-                try {
-                    assert ((BatchedQueryResult) obj).get().size() > 0;
-                }catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof List<?>) {
-                assert ((List<?>) obj).size() > 0;
-            }
-            PrintOutput.printResult(obj);
-        }
-    }*/
+             throw new RuntimeException(e);
+         }
+         for (Object obj : resultObjs2) {
+             if (obj instanceof ResultSet) {
+                 try {
+                     assert ((ResultSet) obj).getRow() > 0;
+                  } catch (Exception e) {
+                     throw new RuntimeException(e);
+                 }
+             }
+             if (obj instanceof BatchedQueryResult) {
+                 try {
+                     assert ((BatchedQueryResult) obj).get().size() > 0;
+                 }catch (Exception e) {
+                     throw new RuntimeException(e);
+                 }
+             }
+             if (obj instanceof List<?>) {
+                 assert ((List<?>) obj).size() > 0;
+             }
+             PrintOutput.printResult(obj);
+         }
+     }*/
     public static void runTestScripts() {
         int n = 2;
         String[] scripts = new String[n];
@@ -288,7 +288,8 @@ public class Main {
                 CompletableFuture<Void> monitorFuture =
                         CompletableFuture.runAsync(() -> mointor(finalQuery));
 
-                return CompletableFuture.allOf(queryFuture, monitorFuture)
+                return CompletableFuture.allOf(queryFuture)
+                //return CompletableFuture.allOf(queryFuture, monitorFuture)
                         .thenApply(v -> {
                             SqlQuerey sqlQuerey = queryFuture.join();
                             try {
@@ -481,28 +482,7 @@ public class Main {
             e.printStackTrace();
         }
          */
-        //InitUtil.initKafka();
-        //InitUtil.initPostgresql();
-        String sql = """
-                SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
-FROM postgresql.pgdb.books_meta AS p,
-     kafka.book_stream_output_topic.book_stream AS k
-WHERE p.book_id = k.book_id
-AND p.published_year < 0
-OR p.published_year > 1900
-LIMIT 20""";
-        SqlQuerey query = new SqlQuerey(sql);
-        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
-        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
-        query.setJoinSide(kafkaTable);
-        query.setJoinType(JoinType.JOIN);
-        DelegationEngine delegationEngine = new DelegationEngine();
-        SqlQuerey query1 = delegationEngine.executeSubqueries(query).join();
-        try {
-            delegationEngine.execute(query1);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        //runExperiment();
+        runExperiment();
+
     }
 }
