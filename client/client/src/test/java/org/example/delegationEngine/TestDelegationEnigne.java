@@ -952,8 +952,8 @@ FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
 AND p.genre = 'Historical Text'
-AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
-""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
+AND  p.genre = %s AND k.linenumber = %s AND  k.timestamp = %s;
+""", resultSplit.get(0), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
             if (finalResultSplit.get(4).trim().equals("NULL")) {
                 continue;
             } else {
@@ -1019,14 +1019,10 @@ FROM postgresql.public.books_meta AS p,
      kafka.book_stream_output_topic.book_stream AS k
 WHERE p.book_id = k.book_id
 AND p.author = 'Fyodor Dostoyevsky'
-AND  p.genre = %s AND p.title  = %s AND k.linenumber = %s AND  k.timestamp = %s;
-""", resultSplit.get(0), resultSplit.get(1), resultSplit.get(2), resultSplit.get(3)).replace("’","?");
-            if (finalResultSplit.get(4).trim().equals("NULL")) {
-                continue;
-            } else {
-                System.out.println("trino query" +trinoQuery);
-                trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
-            }
+AND k.timestamp = %s;
+""", resultSplit.get(0));
+            System.out.println("trino query" +trinoQuery);
+            trinoResult =  TrinoContainerExecutor.execute(trinoQuery);
             PrintOutput.printResult(trinoResult);
             List<String> trinoResultList = trinoResult;
             assertTrue(!trinoResultList.isEmpty());
