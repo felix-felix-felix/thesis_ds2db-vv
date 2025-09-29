@@ -479,18 +479,29 @@ AND k.linenumber > 309
 LIMIT 20
     """;
         executor.connect();
-        final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
-        final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
-        SqlQuerey query = new SqlQuerey(sql);
-        query.setJoinSide(kafkaTable);
-        query.setJoinType(JoinType.JOIN);
-        query = delegationEngine.executeSubqueries(query).join();
-        System.out.println(query.toString());
-        try {
-            Object result = delegationEngine.execute(query);
-            PrintOutput.printResult(result);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        List<Long> times = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
+            final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+            SqlQuerey query = new SqlQuerey(sql);
+            query.setJoinSide(kafkaTable);
+            query.setJoinType(JoinType.JOIN);
+            long startTime = System.currentTimeMillis();
+            query = delegationEngine.executeSubqueries(query).join();
+            System.out.println(query.toString());
+            try {
+                Object result = delegationEngine.execute(query);
+                //PrintOutput.printResult(result);
+                PrintOutput.logResultSize(result);
+                long endTime = System.currentTimeMillis();
+                System.out.println(endTime - startTime);
+                times.add(endTime - startTime);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
+        long sum = times.stream().mapToLong(Long::longValue).sum();
+        float mean = sum / 100;
+        System.out.println(mean);
     }
 }

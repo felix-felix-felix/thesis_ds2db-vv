@@ -9,9 +9,7 @@ import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
@@ -43,7 +41,6 @@ public class PostgresQueryExecutor implements QueryExecutor {
                     hikariConfig.setUsername(user);
                     hikariConfig.setPassword(password);
 
-                    // Optional tuning
                     hikariConfig.setMaximumPoolSize(10);
                     hikariConfig.setAutoCommit(true);
 
@@ -70,7 +67,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
     }
 
     @Override
-    public ResultSet execute(String sql)  {
+    public List<Map<String, Object>> execute(String sql)  {
         log.info("Executing query: {}", sql);
         try {
             return query(sql, false);
@@ -81,7 +78,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
     }
 
     @Override
-    public ResultSet execute(String sql, Float timeout)  {
+    public List<Map<String, Object>> execute(String sql, Float timeout)  {
         return execute(sql);
     }
 
@@ -159,45 +156,63 @@ public class PostgresQueryExecutor implements QueryExecutor {
     }
 
 
+    public List<Map<String, Object>> query(String sql, boolean print) throws SQLException {
+        List<Map<String, Object>> results = new ArrayList<>();
 
-    public ResultSet query(String sql, boolean print) throws SQLException {
         try (Connection conn = getConnection();
-        Statement stmt = conn.createStatement(
-                ResultSet.TYPE_SCROLL_INSENSITIVE,
-                ResultSet.CONCUR_READ_ONLY
-        )) {
-            ResultSet rs = null;
+             Statement stmt = conn.createStatement(
+                     ResultSet.TYPE_SCROLL_INSENSITIVE,
+                     ResultSet.CONCUR_READ_ONLY
+             )) {
+
             sql = sql.trim();
+
             if (sql.toUpperCase().startsWith("SELECT")) {
                 for (int i = 0; i < 10; i++) {
-                    rs = stmt.executeQuery(sql);
-                    if (rs.next()) break;
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException e) {
-                        log.error(e.getMessage());
+                    try (ResultSet rs = stmt.executeQuery(sql)) {
+                        if (rs.next()) {
+                            ResultSetMetaData meta = rs.getMetaData();
+                            int columnCount = meta.getColumnCount();
+
+                            do {
+                                Map<String, Object> row = new LinkedHashMap<>();
+                                for (int j = 1; j <= columnCount; j++) {
+                                    row.put(meta.getColumnLabel(j), rs.getObject(j));
+                                }
+                                results.add(row);
+                            } while (rs.next());
+
+                            break;
+                        }
                     }
 
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        log.error("Interrupted while retrying query", e);
+                        Thread.currentThread().interrupt();
+                    }
                 }
+
                 if (print) {
-                    ResultSetMetaData meta = rs.getMetaData();
-                    int columnCount = meta.getColumnCount();
-                    while (rs.next()) {
-                        for (int i = 1; i <= columnCount; i++) {
-                            System.out.print(meta.getColumnLabel(i) + ": " + rs.getString(i) + "\t");
-                        }
+                    for (Map<String, Object> row : results) {
+                        row.forEach((k, v) -> System.out.print(k + ": " + v + "\t"));
                         System.out.println();
                     }
                 }
+
             } else {
                 executeUpdate(sql);
             }
-            return rs;
+
         } catch (SQLException e) {
-            log.error(e.getMessage());
+            log.error("SQL Error: {}", e.getMessage(), e);
+            throw e;
         }
-        return null;
+
+        return results;
     }
+
 
     public int executeUpdate(String sql) throws SQLException {
         try (Connection connection = getConnection();

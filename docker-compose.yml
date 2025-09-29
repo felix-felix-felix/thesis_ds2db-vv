@@ -40,7 +40,7 @@ services:
       KAFKA_SCHEMA_REG_HOST: "schema-registry"
       KAFKA_SCHEMA_REG_PORT: "8081"
       JDBC_TOPIC_PREFIX: "jdbc-"
-      JDBC_POLL_INTERVAL_MS: "5000"
+      JDBC_POLL_INTERVAL_MS: "10"
       JDBC_CONNECT_MODE: "bulk"
       KAFKA_FDW_FORMAT: "stream"
       KAFKA_FDW_BATCH_SIZE: "100"
