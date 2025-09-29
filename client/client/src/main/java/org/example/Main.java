@@ -476,7 +476,7 @@ WHERE p.book_id = k.book_id
 AND p.published_year < 0
 OR p.published_year > 1900
 AND k.linenumber > 309
-LIMIT 20
+LIMIT 200
     """;
         executor.connect();
         List<Long> times = new ArrayList<>();

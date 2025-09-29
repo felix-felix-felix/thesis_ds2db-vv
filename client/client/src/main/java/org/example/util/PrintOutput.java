@@ -154,8 +154,9 @@ public class PrintOutput {
                 if (!rowList.isEmpty()) {
                     rows = rowList.size();
                     for (Row r : rowList) {
-                        columns += 1;
+                        columns = 0;
                         for (Object v : r.values().getList()) {
+                            columns += 1;
                             if (v != null) totalBytes += v.toString().getBytes(StandardCharsets.UTF_8).length;
                         }
                     }
@@ -167,8 +168,9 @@ public class PrintOutput {
                 if (!list.isEmpty() && list.get(0) instanceof Row) {
                     rows = list.size();
                     for (Row r : (List<Row>) list) {
-                        columns += 1;
+                        columns = 0;
                         for (Object v : r.values().getList()) {
+                            columns += 1;
                             if (v != null) totalBytes += v.toString().getBytes(StandardCharsets.UTF_8).length;
                         }
                     }
