@@ -423,7 +423,7 @@ public class Main {
             System.out.println(query);
             try {
                 List<Object> objects = runQuery(query);
-                PrintOutput.printResult(objects);
+                PrintOutput.logResultSize(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
