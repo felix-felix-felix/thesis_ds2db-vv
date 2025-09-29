@@ -466,8 +466,8 @@ public class Main {
          */
       // runExperiment();
 
-        InitUtil.initKafka();
-        InitUtil.initPostgresql();
+        //InitUtil.initKafka();
+        //InitUtil.initPostgresql();
         String sql = """
     SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
 FROM postgresql.pgdb.books_meta AS p,
@@ -484,8 +484,8 @@ LIMIT 200
             final Table postgresTable = new Table("postgresql", "pgdb", "books_meta");
             final Table kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
             SqlQuerey query = new SqlQuerey(sql);
-            query.setJoinSide(kafkaTable);
-            query.setJoinType(JoinType.JOIN);
+            query.setJoinSide(postgresTable);
+            query.setJoinType(JoinType.SEMIJOIN);
             long startTime = System.currentTimeMillis();
             query = delegationEngine.executeSubqueries(query).join();
             System.out.println(query.toString());

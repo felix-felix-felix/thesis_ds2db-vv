@@ -402,6 +402,9 @@ public class DelegationEngine {
         String primery_key = executor.getExecutor("postgres").getKeys(name).get(0);
         String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " +DataTypeMap.kafkaTypeToKsqlCompatible( DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
         String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
+        if (varsNameAndDataTypesWithPrimeryKey.endsWith("PRIMARY KEY")) {
+            varsNameAndDataTypesWithPrimeryKey = varsNameAndDataTypesWithPrimeryKey + ", other INT";
+        }
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
 
@@ -414,7 +417,7 @@ public class DelegationEngine {
                 VALUE_FORMAT = '%s'
                 );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, valueFormat, partitions)
                 : String.format("""
-                CREATE TABLE %s (
+                CREATE SOURCE TABLE %s (
                 %s
                 ) WITH (
                 KAFKA_TOPIC = '%s%s',
