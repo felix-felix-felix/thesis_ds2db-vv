@@ -54,4 +54,8 @@ public class TraficCaptures {
         }
         return 0;
     }
+    public static void main(String[] args) {
+        TraficCaptures tc = new TraficCaptures();
+        tc.stopCapture();
+    }
 }

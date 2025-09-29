@@ -33,31 +33,37 @@ public class PostgresStat {
         String schema = "public";
         log.info("Collecting stats for {}.{}", table, col);
 
-        String sql = String.format("""
+        String sql = """
         SELECT a.attname, a.attnum
         FROM pg_attribute a
         JOIN pg_class c ON a.attrelid = c.oid
         JOIN pg_namespace n ON c.relnamespace = n.oid
-        WHERE c.relname = '%s' AND n.nspname = '%s'
+        WHERE c.relname = ? AND n.nspname = ?
         ORDER BY a.attnum
-    """, table, schema);
+        """;
 
+        try (Connection conn = executor.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try  {
-            ResultSet rs = executor.execute(sql);
-            while (rs.next()) {
-                String columnName = rs.getString("attname");
-                int attnum = rs.getInt("attnum");
+            ps.setString(1, table);
+            ps.setString(2, schema);
 
-                if (columnName.equalsIgnoreCase(col)) {
-                    collectStats(table, Collections.singletonList(attnum - 1));
-                    return;
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String columnName = rs.getString("attname");
+                    int attnum = rs.getInt("attnum");
+
+                    if (columnName.equalsIgnoreCase(col)) {
+                        collectStats(table, Collections.singletonList(attnum - 1));
+                        return;
+                    }
                 }
             }
-        } catch (Exception e){
+        } catch (SQLException e) {
             log.error("Failed to collect stats for {}.{}: {}", table, col, e.getMessage(), e);
         }
     }
+
 
 
     public void collectStats(String table, List<Integer> keyPositions) {
@@ -89,7 +95,8 @@ public class PostgresStat {
 
             String sql = "SELECT attname, avg_width, null_frac, n_distinct, most_common_vals " +
                     "FROM pg_stats WHERE tablename = ? AND schemaname = ?";
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            try (Connection conn2 = executor.getConnection();
+                    PreparedStatement ps = conn2.prepareStatement(sql)) {
                 ps.setString(1, table);
                 ps.setString(2, schema);
                 //log.debug("sql: {}", ps);
@@ -119,7 +126,8 @@ public class PostgresStat {
         """, column, schema, table, column);
 
                         Map<String, Integer> freqMap = new HashMap<>();
-                        try (Statement freqStmt = conn.createStatement();
+                        try (Connection conn3 = executor.getConnection();
+                             Statement freqStmt = conn3.createStatement();
                              ResultSet rs2 = freqStmt.executeQuery(sql2)) {
                             while (rs2.next()) {
                                 String val = rs2.getString(1);

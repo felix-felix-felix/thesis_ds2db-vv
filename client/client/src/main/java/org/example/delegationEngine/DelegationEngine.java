@@ -270,7 +270,7 @@ public class DelegationEngine {
                     }
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s%s;",
+                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s %s;",
                             name, select, selectWithAlias, from, alias, where
                     );
 
@@ -328,6 +328,39 @@ public class DelegationEngine {
         } else {
             query = "\"table.whitelist\": \"" + name + "\",";
         }
+
+        String connectorJson1 = String.format("""
+    {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:postgresql://%s:%s/%s",
+    "connection.user": "%s",
+    "connection.password": "%s",
+    "table.whitelist": "%s",
+    "mode": "%s",
+    "incrementing.column.name": "%s",
+    "topic.prefix": "%s",
+    "poll.interval.ms": "%s",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false",
+    "transforms":"createKey,extractInt",
+    "transforms.createKey.type":"org.apache.kafka.connect.transforms.ValueToKey",
+    "transforms.createKey.fields":"%s",
+    "transforms.extractInt.type":"org.apache.kafka.connect.transforms.ExtractField$Key",
+    "transforms.extractInt.field":"%s"
+  }""",
+                host, port, database,
+                user, password,
+                name,
+                mode,
+                primaryKey,
+                topicPrefix,
+                pollInterval,
+                primaryKey,
+                primaryKey
+        );
+
         String connectorJson = String.format("""
     {
     "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
@@ -340,12 +373,15 @@ public class DelegationEngine {
     "poll.interval.ms": "%s",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
     "key.converter.schemas.enable": true,
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
     "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter.schemas.enable": false,
-    "topic.name.format": "${table}",
-    "transforms": "ExtractKey",
-    "transforms.ExtractKey.type": "org.apache.kafka.connect.transforms.ValueToKey",
-    "transforms.ExtractKey.fields": "%s"
+    "value.converter.schemas.enable": "false",
+    "transforms":"createKey,extractInt",
+    "transforms.createKey.type":"org.apache.kafka.connect.transforms.ValueToKey",
+    "transforms.createKey.fields":"%s",
+    "transforms.extractInt.type":"org.apache.kafka.connect.transforms.ExtractField$Key",
+    "transforms.extractInt.field":"%s"
     }""",
                 //connectorName,  // %s 1 - Connector name
                 host, port, database,  // %s 2-4 - PostgreSQL host, port, DB name
@@ -355,6 +391,7 @@ public class DelegationEngine {
                 mode,  // %s 8 - bulk/incrementing/etc.
                 topicPrefix + (selective ? name : ""),  // %s 9 - Kafka topic prefix
                 pollInterval,  // %s 10 - Poll interval in ms
+                primaryKey,
                 primaryKey
         );
 
@@ -367,26 +404,28 @@ public class DelegationEngine {
         }
 
         String primery_key = executor.getExecutor("postgres").getKeys(name).get(0);
-        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " + DataTypeMap.psqlDataTypeToKafka(s.getSecond())).collect(Collectors.joining(", "));
+        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " +DataTypeMap.kafkaTypeToKsqlCompatible( DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
         String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
         String valueFormat = config.getKsql().getFormat();
         Integer partitions = config.getKsql().getPartition();
 
         String kafkaCreate = stream
                 ? String.format("""
-                CREATE STREAM %s (
+                CREATE SOURCE TABLE %s (
                 %s
                 ) WITH (
                 KAFKA_TOPIC = '%s%s',
-                VALUE_FORMAT = '%s'
-                );""", name, varsNameAndDataTypes, topicPrefix, name, valueFormat, partitions)
+                VALUE_FORMAT = '%s',
+                KEY_FORMAT = '%s'
+                );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, valueFormat, partitions)
                 : String.format("""
                 CREATE TABLE %s (
                 %s
                 ) WITH (
                 KAFKA_TOPIC = '%s%s',
-                VALUE_FORMAT = '%s'
-                );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, partitions);
+                VALUE_FORMAT = '%s',
+                KEY_FORMAT = '%s'
+                );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, valueFormat, partitions);
 
         while (!executor.getKsqlDBQueryExecutor().topicExists(config.getJdbc().getTopicPrefix() + name)){
             try {
@@ -544,7 +583,7 @@ public class DelegationEngine {
         }
         //where = "WHERE bs.book_id = bm.book_id";
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String join = "JOIN " + fromSource +  (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
+        String join = "JOIN " + fromSource + /* (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +*/ " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit().toString();
         String sql = String.format("""
                     SELECT %s

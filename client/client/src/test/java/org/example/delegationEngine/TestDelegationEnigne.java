@@ -80,6 +80,8 @@ Query 20250926_082509_00008_acq58, FINISHED, 1 node
         //PrintOutput.printResult(out);
     }
     public static void initPostgresql() {
+
+        /*
         try (ResultSet rs = (ResultSet) executor.execute("postgres",
                 "SELECT current_database(), current_schema(), inet_server_addr(), inet_server_port(), now()")) {
             while (rs.next()) {
@@ -95,7 +97,7 @@ Query 20250926_082509_00008_acq58, FINISHED, 1 node
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-
+*/
         executor.execute("postgres", "CREATE EXTENSION IF NOT EXISTS kafka_fdw;\n");
         executor.execute("postgres", "CREATE SERVER IF NOT EXISTS kafka_server\n" +
                 "FOREIGN DATA WRAPPER kafka_fdw\n" +

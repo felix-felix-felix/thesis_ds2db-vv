@@ -17,7 +17,7 @@ public class Config {
     private final SnifferConfig sniffer;
 
     public Config() {
-        this.inIdea = System.getenv("EXECUTION_ENV") == null;
+        this.inIdea = getenv().getOrDefault("EXECUTION_ENV", "idea").equalsIgnoreCase("idea");
         this.maxTimeOut = Integer.parseInt(getenv().getOrDefault("MAX_TIMEOUT", String.valueOf(600)));
         this.postgres = new PostgresConfig();
         this.ksql = new KsqlDbConfig();
@@ -34,6 +34,7 @@ public class Config {
     }
     public int getMaxTimeOut() { return maxTimeOut;}
     public int getNameLength() { return nameLength; }
+
     public PostgresConfig getPostgres() { return postgres; }
     public KsqlDbConfig getKsql() { return ksql; }
     public KafkaConfig getKafka() { return kafka; }

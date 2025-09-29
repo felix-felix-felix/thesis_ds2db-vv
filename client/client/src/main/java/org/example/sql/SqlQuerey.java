@@ -62,18 +62,18 @@ public class SqlQuerey implements Sql{
     private Float timeout;
 
 
-    public void setJoinSide(Table source) {
+    public void setJoinSide(Table target) {
         try {
             assert from.size() == 2;
         } catch (Exception e) {
             log.error("Failed to set join side, from does not contain two tables", e);
             return;
         }
-        joinSource = from.stream().filter(s-> s.equals(source)).findFirst().orElse(null);
+        joinTarget = from.stream().filter(s-> s.equals(target)).findFirst().orElse(null);
         if (from.size() > 1) {
-            joinTarget = from.stream().filter(s-> !s.equals(source)).findFirst().orElse(null);
+            joinSource = from.stream().filter(s-> !s.equals(target)).findFirst().orElse(null);
         } else {
-            joinTarget = join.leftSource == joinSource ? join.rightSource : join.leftSource;
+            joinSource = join.leftSource == joinSource ? join.rightSource : join.leftSource;
         }
         assert joinSource != null && joinTarget != null;
     }
@@ -414,6 +414,17 @@ public class SqlQuerey implements Sql{
             this.timeout = Float.parseFloat(matcher.group(1));
         }
     }
+    public String toStringTrino() {
+        String select = String.join(", ", getSelectNames(true));
+      String from = this.join.leftSource.toString();
+      String join = this.join.toString();
+      String where = this.where == null ? "" : " WHERE " + getWhere(true);
+      String groupBy = this.groupBy.isEmpty() ? "" : " GROUP BY " + this.groupBy.stream().map(Variable::toString).collect(Collectors.joining(", "));
+      String orderBy = this.orderBy.isEmpty() ? "" : " ORDER BY " + this.orderBy.stream().map(Variable::toString).collect(Collectors.joining(", "));
+      String limit = this.limit == null ? "" : " LIMIT " + this.limit;
+      String query = String.format("SELECT %s FROM %s %s%s%s%s%s;", select, from, join, where, groupBy, orderBy, limit);
+      return query;
+    }
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -424,7 +435,7 @@ public class SqlQuerey implements Sql{
         for (Table t : from) sb.append("  ").append(t).append("\n");
 
         if (join != null) {
-            sb.append("JOIN\n  ").append(join).append("\n");
+            sb.append("\n  ").append(join).append("\n");
         }
 
         if (where != null) {

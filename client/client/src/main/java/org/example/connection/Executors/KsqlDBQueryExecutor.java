@@ -117,7 +117,7 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         try {
             String upperSql = sql.trim().toUpperCase(Locale.ROOT);
             if (upperSql.startsWith("SELECT") || upperSql.startsWith("PRINT")) {
-                return executeStreamingQuery(sql, timeout);
+                return executeStreamingQueryWithHardTimeout(sql, timeout);
             } else {
                 return executeStatement(sql);
             }
