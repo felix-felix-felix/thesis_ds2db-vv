@@ -288,7 +288,7 @@ public class Main {
                 CompletableFuture<Void> monitorFuture =
                         CompletableFuture.runAsync(() -> mointor(finalQuery));
 
-                return CompletableFuture.allOf(queryFuture)
+                return CompletableFuture.allOf(queryFuture, monitorFuture)
                 //return CompletableFuture.allOf(queryFuture, monitorFuture)
                         .thenApply(v -> {
                             SqlQuerey sqlQuerey = queryFuture.join();
@@ -296,6 +296,7 @@ public class Main {
                                 Object res = delegationEngine.execute(sqlQuerey);
                                 long duration = System.currentTimeMillis() - start;
                                 log.info("delegationEngine execution took " + duration + " ms");
+                                PrintOutput.logResultSize(res);
                                 return res;
                             } catch (Exception e) {
                                 e.printStackTrace();
@@ -423,7 +424,6 @@ public class Main {
             System.out.println(query);
             try {
                 List<Object> objects = runQuery(query);
-                PrintOutput.logResultSize(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
