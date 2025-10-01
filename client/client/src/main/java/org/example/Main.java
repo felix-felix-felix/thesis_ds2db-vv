@@ -43,113 +43,31 @@ public class Main {
     static Statistics statistics = new Statistics(executor);
     static DecisionModule decisionModule = new DecisionModule(statistics, streamTopicTable);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
-   /*
-    public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
-        Map<String, QueryExecutor> map = new HashMap<>();
-        map.put("kafka", kafka_executor);
-        map.put("postgresql", postgres_executor);
-        DelegationEngine delegationEngine = new DelegationEngine(map);
-        String createSql = "SELECT\n" +
-                "  bs.tuple_id,\n" +
-                "  bs.book_id,\n" +
-                "  bs.author,\n" +
-                "  bs.title,\n" +
-                "  bs.linenumber,\n" +
-                "  bs.line,\n" +
-                "  bm.genre,\n" +
-                "  bm.published_year\n" +
-                "FROM kafka.book_stream_output_topic.book_stream AS bs,\n" +
-                "postgresql.pgdb.books_meta AS bm\n" +
-                "WHERE bs.book_id = bm.book_id\n" +
-                "LIMIT 5;";
 
-        SqlQuerey sqlQuerey = new SqlQuerey(createSql);
-
-        List<Object> resultObjs = new ArrayList<>();
-        try {
-            resultObjs = delegationEngine.execute(createSql);
-         } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        for (Object obj : resultObjs) {
-            if (obj instanceof ResultSet) {
-                try {
-                    assert ((ResultSet) obj).getRow() == 5;
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof BatchedQueryResult) {
-                try {
-                    assert ((BatchedQueryResult) obj).get().size() == 5;
-                }catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            PrintOutput.printResult(obj);
-        }
-    SELECT bs.tuple_id, bs.book_id, bs.author, bs.title, bs.linenumber, bs.line,bm.genre, bm.published_year FROM kafka.book_stream_output_topic.book_stream AS bs, postgresql.pgdb.books_meta AS bm WHERE bs.book_id = bm.book_id TIMEOUT 60.0;
-                String sql = """
-                SELECT bs.tuple_id,
-                bs.book_id,
-                bs.author,
-                bs.title,
-                bs.linenumber,
-                bs.line,
-                bm.genre,
-                bm.published_year
-                FROM kafka.book_stream_output_topic.book_stream AS bs,
-                postgresql.pgdb.books_meta AS bm
-                WHERE bs.book_id = bm.book_id
-                TIMEOUT 60.0;""";
-
-        List<Object>  resultObjs2 = new ArrayList<>();
-        try {
-            resultObjs2 = delegationEngine.execute(sql);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        for (Object obj : resultObjs2) {
-            if (obj instanceof ResultSet) {
-                try {
-                    assert ((ResultSet) obj).getRow() > 0;
-                 } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof BatchedQueryResult) {
-                try {
-                    assert ((BatchedQueryResult) obj).get().size() > 0;
-                }catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
-            if (obj instanceof List<?>) {
-                assert ((List<?>) obj).size() > 0;
-            }
-            PrintOutput.printResult(obj);
-        }
-    }*/
     public static void runTestScripts() {
-        int n = 2;
-        String[] scripts = new String[n];
-        for (int i = 0; i < n; i++) {
-            try {
-                scripts[i] =  FileUtil.fileToString("/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/testQuery" +(i<9 ? "0" : "") +  (i + 1) + ".sql");
-            } catch (Exception e) {
-                throw new RuntimeException(e);
+        try {
+            String path = config.isInIdea() ? "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql" : "/scripts/queries.sql";
+            String scriptsTxt =  FileUtil.fileToString(path);
+            List<String> scripts = new ArrayList<>();
+            scripts = List.of(scriptsTxt.split(";"));
+            scripts = scripts.subList(0, scripts.size() - 1);
+            for (String script : scripts) {
+                Object resultObjs;
+                System.out.println(script);
+                SqlQuerey sqlQuery = new SqlQuerey(script);
+                System.out.println(sqlQuery.toString());
+                try {
+                    resultObjs = execute(new SqlQuerey(script));
+
+                    PrintOutput.logResultSize(resultObjs);
+                    PrintOutput.printResult(resultObjs);
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                }
+                break;
             }
-        }
-        for (String script : scripts) {
-            List<Object> resultObjs = new ArrayList<>();
-            try {
-                resultObjs = runQuery(script, false);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-            for (Object obj : resultObjs) {
-                PrintOutput.printResult(obj);
-            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
         }
     }
     public static void receiveQuery() {
@@ -169,115 +87,23 @@ public class Main {
             try {
                 SqlQuerey sqlQuerey = new SqlQuerey(query);
                 log.info("SQL query successfully parsed: " + sqlQuerey);
+                try {
+                    Object res = execute(sqlQuerey);
+                    PrintOutput.printResult(res);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             } catch (Exception e) {
                 System.out.println(e.getMessage());
                 continue;
             }
-            try {
-                List<Object> objs = runQuery(query, true);
-                for (Object obj : objs) {
-                    PrintOutput.printResult(obj);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
         scanner.close();
     }
-    public static void mointor(SqlQuerey sqlQuerey) {
-        ColumnStats statStream;
-        Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
-        String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
-        statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
-        statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
 
-        ColumnStats statTable;
-        Table table =  sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightSource() : sqlQuerey.getJoin().getLeftSource();
-        String tableVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix() : sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix();
-        statistics.requestStat(table.getSystem(), table.getName(), tableVar);
-        statTable = statistics.getStat(table.getSystem(), table.getName(), tableVar);
-
-        if (statStream != null && statTable != null) {
-            try {
-                Map<String, Integer> valDistStream = statStream.getValueDistribution();
-                Map<String, Integer> valDistTable = statTable.getValueDistribution();
-
-                int sumStream = valDistStream.values().stream().mapToInt(Integer::intValue).sum();
-                int sumTable = valDistTable.values().stream().mapToInt(Integer::intValue).sum();
-
-                Set<String> onlyStream = new HashSet<>(valDistStream.keySet());
-                onlyStream.removeAll(valDistTable.keySet());
-                int sumOnlyStream = onlyStream.stream().mapToInt(valDistStream::get).sum();
-
-                Set<String> onlyTable = new HashSet<>(valDistTable.keySet());
-                onlyTable.removeAll(valDistStream.keySet());
-                int sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum();
-
-                log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumStream, sumOnlyStream, sumTable, sumOnlyTable));
-                log.info(String.format("stat left %s", statStream));
-                log.info(String.format("stat right %s", statTable));
-            } catch (Exception e) {
-                log.error(e.getMessage() + statistics.getUniversalStat().toString());
-            }
-        }else {
-            log.info(String.format("stat not ready yet stream %s.%s.key[%s] table %s.%s.%s",stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar), table.getSystem(), table.getName(), tableVar) + statistics.getUniversalStat().toString());
-        }
+    public static Object execute(SqlQuerey query) throws Exception {
+        return execute(query, query.toStringTrino());
     }
-
-    public static List<Object> runQuery(String query, boolean best) throws Exception {
-        log.info("Executing query {}", query);
-        List<Object> output = new ArrayList<>();
-        if (!best) {
-            final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
-            final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
-            log.info("Joining on side postgres with join type regular join " + query);
-            SqlQuerey sqlQuerey1 = new SqlQuerey(query);
-            sqlQuerey1.setJoinSide(postgresTable);
-            sqlQuerey1.setJoinType(JoinType.JOIN);
-            mointor(sqlQuerey1);
-            Object result1 = execute(sqlQuerey1, query);
-            //PrintOutput.printResult(result1);
-            output.add(result1);
-            log.info("Joining on side postgres with join type semi join " + query);
-            SqlQuerey sqlQuerey2 = new SqlQuerey(query);
-            sqlQuerey2.setJoinSide(postgresTable);
-            sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
-            mointor(sqlQuerey2);
-            Object result2 = execute(sqlQuerey2, query);
-            //PrintOutput.printResult(result2);
-            output.add(result2);
-            log.info("Joining on side kafka with join type regular join " + query);
-            SqlQuerey sqlQuerey3 = new SqlQuerey(query);
-            sqlQuerey3.setJoinSide(kafkaTable);
-            sqlQuerey3.setJoinType(JoinType.JOIN);
-            mointor(sqlQuerey3);
-            Object result3 = execute(sqlQuerey3, query);
-            //PrintOutput.printResult(result3);
-            output.add(result3);
-            log.info("Joining on side kafka with join type semi join " + query);
-            SqlQuerey sqlQuerey4 = new SqlQuerey(query);
-            sqlQuerey4.setJoinSide(kafkaTable);
-            sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
-            mointor(sqlQuerey4);
-            Object result4 = execute(sqlQuerey4, query);
-            System.out.println("Output = " + result4);
-            // PrintOutput.printResult(result4);
-            output.add(result4);
-        } else {
-            SqlQuerey sqlQuerey = new SqlQuerey(query);
-            Pair<Table, JoinType> decision = decisionModule.decide(sqlQuerey);
-            sqlQuerey.setJoinSide(decision.getFirst());
-            sqlQuerey.setJoinType(decision.getSecond());
-            if (sqlQuerey.getJoinSource() == null || sqlQuerey.getJoinType() == null) {
-                log.error(String.format("SQL query %s failed to set join type or side", query));
-            } else {
-                Object out = delegationEngine.execute(sqlQuerey);
-            }
-        }
-        return output;
-    }
-
-
     public static Object execute(SqlQuerey query, String trinoQuery) throws Exception {
         // Start both executions in parallel
         SqlQuerey finalQuery = query;
@@ -285,26 +111,41 @@ public class Main {
             long start = System.currentTimeMillis();
             try {
                 // execute parrallel subqueries and collect stat
-                CompletableFuture<SqlQuerey> queryFuture =
-                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(finalQuery).join());
+                CompletableFuture<List<Pair<Table, CompletableFuture<String>>>> queryFuture =
+                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(finalQuery));
+
                 CompletableFuture<Pair<Table, JoinType>> decisionFuture =
                         CompletableFuture.supplyAsync(() -> decisionModule.decide(finalQuery));
 
                 return CompletableFuture.allOf(queryFuture, decisionFuture)
                         .thenApply(v -> {
-                            SqlQuerey sqlQuerey = queryFuture.join();
+                            List<Pair<Table, CompletableFuture<String>>> subqueries = queryFuture.join();
                             Pair<Table, JoinType> decision = decisionFuture.join();
-                            sqlQuerey.setJoinSide(decision.getFirst());
-                            sqlQuerey.setJoinType(decision.getSecond());
-                            try {
-                                Object res = delegationEngine.execute(sqlQuerey);
-                                long duration = System.currentTimeMillis() - start;
-                                log.info("delegationEngine execution took " + duration + " ms");
-                                return res;
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                            return null;
+                            finalQuery.setJoinSide(decision.getFirst());
+                            finalQuery.setJoinType(decision.getSecond());
+                            log.info("Joining on side {} with join type {} {}", decision.getFirst().getSystem(), decision.getSecond(), query.toString());
+
+                            CompletableFuture<Void> allNamesFuture = CompletableFuture.allOf(
+                                    subqueries.stream().map(Pair::getSecond).toArray(CompletableFuture[]::new)
+                            );
+
+                            return allNamesFuture.thenApply(x -> {
+                                subqueries.forEach(p -> {
+                                    String name = p.getSecond().join();
+                                    finalQuery.replaceTableName(p.getFirst(), name);
+                                });
+
+                                try {
+                                    Object res = delegationEngine.execute(query);
+                                    long duration = System.currentTimeMillis() - start;
+                                    log.info("delegationEngine execution took {} ms", duration);
+                                    PrintOutput.logResultSize(res);
+                                    return res;
+                                } catch (Exception e) {
+                                    log.error("Delegation execution failed", e);
+                                    return null;
+                                }
+                            });
                         })
                         .join();
             } catch (Exception e) {
@@ -353,7 +194,7 @@ public class Main {
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             String query = tpchQuery.genQuery();
             try {
-                List<Object> objects = runQuery(query, true);
+                Object objects = execute(new SqlQuerey(query), query);
                 PrintOutput.printResult(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
@@ -379,7 +220,8 @@ public class Main {
 
         //receiveQuery(delegationEngine);
         //joinKafkaPsql(kafka_executor, postgres_executor)
-        runQueries();
+        //runQueries();
+        runTestScripts();
 
 
         statistics.close();
@@ -394,31 +236,35 @@ public class Main {
         /*
         InitUtil.initKafkaTPCH();
         InitUtil.initPostgresqlTPCH();
+        statistics.close();
+
         String sql = """
                 SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
         sql = """
-                SELECT p.L_TAX, p.L_QUANTITY, p.L_EXTENDEDPRICE, p.L_COMMENT, p.L_PARTKEY, p.L_DISCOUNT
+                SELECT p.L_TAX, p.L_QUANTITY, p.L_EXTENDEDPRICE, p.L_COMMENT, p.L_PARTKEY, p.L_DISCOUNT, k.O_TOTALPRICE
                 FROM postgresql.pgdb.lineitem AS p,
-                     kafka.orders_topic.orders AS k
-                WHERE k.O_ORDERKEY = p.L_ORDERKEY
+                    kafka.orders_topic.orders AS k
+                WHERE p.L_ORDERKEY = k.O_ORDERKEY
                 LIMIT 227
                 """;
         SqlQuerey query = new SqlQuerey(sql);
-
+        System.out.println(query);
         final Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
         final Table kafkaTable = new Table("kafka", "orders_topic", "orders");
         query.setJoinSide(postgresTable);
         query.setJoinType(JoinType.SEMIJOIN);
-        //mointor(query);
+        SqlQuerey query1 = delegationEngine.executeSubqueries1(query).join();
         try {
-
-            PrintOutput.printResult(delegationEngine.execute(query));
+            Object res = delegationEngine.execute(query1);
+            PrintOutput.logResultSize(res);
+            PrintOutput.printResult(res);
         }catch (Exception e) {
             e.printStackTrace();
         }
-        statistics.close();
+
          */
-       runExperiment();
+        //runTestScripts();
+       //runExperiment();
 
     }
 }

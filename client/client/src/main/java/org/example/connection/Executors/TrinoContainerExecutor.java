@@ -47,7 +47,7 @@ public class TrinoContainerExecutor {
             }
 
             int exitCode = process.waitFor();
-            log.info("Exit code: " + exitCode);
+            log.info("Exit code: " + exitCode + ( exitCode == 0 ? "" : " " + output) );
         } catch (Exception e) {
             log.error(e.getMessage());
         }

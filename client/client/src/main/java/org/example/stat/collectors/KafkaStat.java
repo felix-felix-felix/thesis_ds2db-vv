@@ -107,6 +107,7 @@ public class KafkaStat {
         private final float maxPollRate = 10.0f;
         private final float adjustmentFactor = 0.9f;
         private final ExecutorService monitorPool = Executors.newCachedThreadPool();
+        private boolean debug = false;
 
         KafkaTopicStat(UniversalStat universalStat, String topic, KafkaConsumer kafkaConsumer) {
             this.universalStat = universalStat;
@@ -180,21 +181,22 @@ public class KafkaStat {
                     }
                 }
             });
-
-            log.info("Collected stats for {} positions {} records len {}", this.topic, this.positions, records.size());
+            if(debug) {
+                log.info("Collected stats for {} positions {} records len {}", this.topic, this.positions, records.size());
+            }
             for (Integer pos : numericValues.keySet()) {
-                log.debug(pos + " " + numericValues.get(pos));
+                //log.debug(pos + " " + numericValues.get(pos));
             }
             for (Integer pos : frequencyMap.keySet()) {
                 for (String val : frequencyMap.get(pos).keySet()) {
-                   log.debug(pos + " " + val +" "+ frequencyMap.get(pos).get(val));
+                   //log.debug(pos + " " + val +" "+ frequencyMap.get(pos).get(val));
                 }
             }
             List<Integer> actual_pos = new ArrayList<>();
             actual_pos.addAll(nullCount.keySet());
             actual_pos.addAll(numericValues.keySet());
             actual_pos.addAll(frequencyMap.keySet());
-            log.debug("Actual positions {}", actual_pos);
+            //log.debug("Actual positions {}", actual_pos);
             for (int pos : actual_pos) {
                 List<Double> nums = numericValues.getOrDefault(pos, new ArrayList<>());
                 Map<String, Integer> freqs = frequencyMap.getOrDefault(pos, new HashMap<>());
@@ -243,7 +245,7 @@ public class KafkaStat {
                     for (Pair<String, ColumnStats> statsPair : stats) {
                         String name = statsPair.getFirst();
                         ColumnStats stat = statsPair.getSecond();
-                        log.info(stat.toString());
+                        //log.info(stat.toString());
                         if (stat.avg != null) {
                             double currentAvg = stat.getAvg();
 
@@ -252,10 +254,12 @@ public class KafkaStat {
                                 double relativeChange = Math.abs(currentAvg - previousAvg) / (previousAvg == 0 ? 1 : previousAvg);
                                 if (relativeChange > driftThreshold) {
                                     conceptDrift = true;
-                                    log.warn(String.format(
-                                            "Concept drift detected at %s: previous=%.2f, current=%.2f",
-                                            name, previousAvg, currentAvg
-                                    ));
+                                    if(debug) {
+                                        log.warn(String.format(
+                                                "Concept drift detected at %s: previous=%.2f, current=%.2f",
+                                                name, previousAvg, currentAvg
+                                        ));
+                                    }
                                 }
                             }
 
@@ -293,9 +297,10 @@ public class KafkaStat {
                 );
                 pollDuration = Duration.ofMillis(newDuration);
 
-                log.warn(String.format("Concept drift: pollRate=%.2fs, pollDuration=%dms",
-                        pollRate, pollDuration.toMillis()));
-
+                if(debug) {
+                    log.warn(String.format("Concept drift: pollRate=%.2fs, pollDuration=%dms",
+                            pollRate, pollDuration.toMillis()));
+                }
             } else {
                 pollRate = Math.min(maxPollRate, pollRate / adjustmentFactor);
 
@@ -305,8 +310,10 @@ public class KafkaStat {
                 );
                 pollDuration = Duration.ofMillis(newDuration);
 
-                log.info(String.format("Stable: pollRate=%.2fs, pollDuration=%dms",
-                        pollRate, pollDuration.toMillis()));
+                    if(debug) {
+                        log.info(String.format("Stable: pollRate=%.2fs, pollDuration=%dms",
+                                pollRate, pollDuration.toMillis()));
+                    }
             }
         }
     }

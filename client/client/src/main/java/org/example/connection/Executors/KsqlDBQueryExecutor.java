@@ -426,7 +426,6 @@ public List<Pair<String, String>> getDatatypes(String table, List<String> variab
 
     public boolean topicExists(String name) {
         try {
-
                 var topics = client.listTopics().get();
                 availableTopics = topics.stream().map(TopicInfo::getName).collect(Collectors.toSet());
                 log.debug("Available topics: " + availableTopics);

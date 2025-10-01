@@ -174,8 +174,8 @@ public class SqlQuerey implements Sql{
     public String getWhere(boolean withPrefix) {
         if (withPrefix) {
             StringBuilder where = new StringBuilder();
-            List<Condition> conditions = getWhere().getConditions();
-            List<String> andOrs = getWhere().getAndOrs();
+            List<Condition> conditions = getWhere() != null ? getWhere().getConditions() : List.of();
+            List<String> andOrs = getWhere() != null ? getWhere().getAndOrs() : List.of();
             for (int i = 0; i < conditions.size(); i++) {
                 Condition condition = conditions.get(i);
                 String leftVar = condition.getLeftVar().getName();
@@ -279,6 +279,9 @@ public class SqlQuerey implements Sql{
             Table leftTable = from.getFirst();
 
             join = new Join(leftTable, leftVar, rightTable, rightVar);
+            if (!from.contains(rightTable)) {
+                from.add(rightTable);
+            }
         }
     }
     /*
@@ -502,8 +505,16 @@ public class SqlQuerey implements Sql{
                 }
 
                 this.join = new Join(leftTable, left, rightTable, right);
+                //where.remove(cond);
                 log.info("Implicit join converted to explicit JOIN: " + this.join);
-                return;
+            }
+        }
+        if (join != null) {
+            if (!from.contains(join.getLeftSource())) {
+                from.add(join.getLeftSource());
+            }
+            if (!from.contains(join.getRightSource())) {
+                from.add(join.getRightSource());
             }
         }
     }
@@ -542,6 +553,15 @@ public class SqlQuerey implements Sql{
                         vars.add(cond.getRightVar());
                     }
                 }
+                /*
+                if (join != null) {
+                    if (!vars.contains(join.leftVar)) {
+                        vars.add(join.leftVar);
+                    }
+                    if (!vars.contains(join.rightVar)) {
+                        vars.add(join.rightVar);
+                    }
+                }*/
             }
 
             if (limit != null && timeout != null) {
@@ -574,7 +594,7 @@ public class SqlQuerey implements Sql{
             extractWhere();
             log.info(where != null ? "Where statement: " + where : "No Where statement");
             parseWhereJoin();
-            log.info("Disambiguated Join and Where statement: " + where + " and " + join);
+            log.info("Disambiguated Join and Where statement: from " + from + " where " + where + " and join" + join);
             extractGroupBy();
             log.info(!groupBy.isEmpty()? "Group by statement: " + groupBy: "No Group by statement");
             extractOrderBy();

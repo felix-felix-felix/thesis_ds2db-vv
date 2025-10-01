@@ -39,6 +39,9 @@ public class Conditions{
     public List<Condition> getConditions() {
         return conditions;
     }
+    public void remove(Condition c) {
+        conditions.remove(c);
+    }
     public List<String> getAndOrs() {
         return andOrs;
     }

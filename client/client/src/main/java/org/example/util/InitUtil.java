@@ -220,25 +220,27 @@ public class InitUtil {
                 DROP STREAM IF EXISTS ORDERS;""");
         queries.add("""
                 CREATE STREAM ORDERS (
-                    O_ORDERKEY      INTEGER KEY,
+                    O_ORDERKEY      INTEGER,
                     O_CUSTKEY       BIGINT,
-                    O_ORDERSTATUS   VARCHAR(1),
-                    O_TOTALPRICE    DECIMAL(18,2),
-                    O_ORDERDATE     DATE,
-                    O_ORDERPRIORITY VARCHAR(15),
-                    O_CLERK         VARCHAR(15),
+                    O_ORDERSTATUS   VARCHAR,
+                    O_TOTALPRICE    DOUBLE,
+                    O_ORDERDATE     VARCHAR,
+                    O_ORDERPRIORITY VARCHAR,
+                    O_CLERK         VARCHAR,
                     O_SHIPPRIORITY  INTEGER,
-                    O_COMMENT       VARCHAR(79),
-                    timestamp       VARCHAR
+                    O_COMMENT       VARCHAR,
+                    TS              BIGINT
                 ) WITH (
                     KAFKA_TOPIC = 'orders_topic',
                     VALUE_FORMAT = 'DELIMITED'
                 );
+                
                 """);
         for (String query : queries) {
             executor.execute("kafka", query);
         }
         streamTopicTable.addTable("orders_topic", "orders");
+
         streamTopicTable.addTable("orders_topic", "orders", 0, "O_ORDERKEY");
         streamTopicTable.addTable("orders_topic", "orders", 1, "O_CUSTKEY");
         streamTopicTable.addTable("orders_topic", "orders", 2, "O_ORDERSTATUS");
@@ -249,5 +251,16 @@ public class InitUtil {
         streamTopicTable.addTable("orders_topic", "orders", 7, "O_SHIPPRIORITY");
         streamTopicTable.addTable("orders_topic", "orders", 8, "O_COMMENT");
         streamTopicTable.addTable("orders_topic", "orders", 9, "timestamp");
+        streamTopicTable.addTable("orders_topic", "orders", 0, "o_orderkey");
+        streamTopicTable.addTable("orders_topic", "orders", 1, "o_custkey");
+        streamTopicTable.addTable("orders_topic", "orders", 2, "o_orderstatus");
+        streamTopicTable.addTable("orders_topic", "orders", 3, "o_totalprice");
+        streamTopicTable.addTable("orders_topic", "orders", 4, "o_orderdate");
+        streamTopicTable.addTable("orders_topic", "orders", 5, "o_orderpriority");
+        streamTopicTable.addTable("orders_topic", "orders", 6, "o_clerk");
+        streamTopicTable.addTable("orders_topic", "orders", 7, "o_shippriority");
+        streamTopicTable.addTable("orders_topic", "orders", 8, "o_comment");
+        streamTopicTable.addTable("orders_topic", "orders", 9, "timestamp");
+
     }
 }

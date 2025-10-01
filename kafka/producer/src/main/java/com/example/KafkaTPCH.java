@@ -44,9 +44,16 @@ public class KafkaTPCH {
 
                 String value = String.format(
                         "%s,%s,\"%s\",%s,\"%s\",\"%s\",\"%s\",%s,\"%s\",%s",
-                        fields[0], fields[1], fields[2], fields[3],
-                        fields[4], fields[5], fields[6], fields[7], fields[8].replace("\"", "\\\""),
-                        System.currentTimeMillis()
+                        fields[0],                  // O_ORDERKEY
+                        fields[1],                  // O_CUSTKEY
+                        fields[2],                  // O_ORDERSTATUS
+                        fields[3],                  // O_TOTALPRICE
+                        fields[4],                  // O_ORDERDATE
+                        fields[5],                  // O_ORDERPRIORITY
+                        fields[6],                  // O_CLERK
+                        fields[7],                  // O_SHIPPRIORITY
+                        fields[8].replace(",", " "),// O_COMMENT (remove/replace commas)
+                        System.currentTimeMillis()  // TIMESTAMP
                 );
 
                 ProducerRecord<String, String> record = new ProducerRecord<>(TOPIC, key, value);

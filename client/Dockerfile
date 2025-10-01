@@ -36,6 +36,7 @@ RUN mkdir -p /scripts /scripts/psql /scripts/flink /workspace
 
 # Copy scripts from host
 COPY client/scripts /scripts
+COPY client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql /scripts/queries.sql 
 
 # Make shell scripts executable
 RUN chmod +x /scripts/*.sh

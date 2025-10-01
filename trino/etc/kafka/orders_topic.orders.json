@@ -33,7 +33,7 @@
       {
         "name": "O_TOTALPRICE",
         "mapping": "3",
-        "type": "DECIMAL(18,2)"
+        "type": "DOUBLE"
       },
       {
         "name": "O_ORDERDATE",

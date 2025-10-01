@@ -10,9 +10,7 @@ import org.example.util.Pair;
 import org.example.util.TraficCaptures;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 
 public class DecisionModule {
@@ -33,6 +31,7 @@ public class DecisionModule {
         ColumnStats statStream;
         Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
         String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
+        log.debug("requesting stats for {} {}-{} {}-{}", stream.getSystem(), stream.getName(), streamTopicTable.getTopic(stream.getName()), streamVar, streamTopicTable.getColumn(stream.getName(),streamVar));
         statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
         statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
 
@@ -78,6 +77,20 @@ public class DecisionModule {
         }else {
             log.info(String.format("stat not ready yet stream %s.%s.key[%s] table %s.%s.%s",stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar), table.getSystem(), table.getName(), tableVar) + statistics.getUniversalStat().toString());
         }
+
+        List<Table> randomTableList = new ArrayList<>();
+        randomTableList.add(stream);
+        randomTableList.add(table);
+
+        List<JoinType> randomJoinTypeList = new ArrayList<>();
+        randomJoinTypeList.add(JoinType.SEMIJOIN);
+        randomJoinTypeList.add(JoinType.JOIN);
+
+        Random rand = new Random();
+
+        targetTable = randomTableList.get(rand.nextInt(randomTableList.size()));
+        joinType = randomJoinTypeList.get(rand.nextInt(randomJoinTypeList.size()));
+
         return new Pair<>(targetTable, joinType);
     }
 }
