@@ -112,6 +112,21 @@ public class PostgresQueryExecutor implements QueryExecutor {
         return keys;
     }
 
+    @Override
+    public int tableCount(String table) {
+        String sql = "SELECT COUNT(*) FROM " + table;
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return -1;
+    }
 
     @Override
     public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {

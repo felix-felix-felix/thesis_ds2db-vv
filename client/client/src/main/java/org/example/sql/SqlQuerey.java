@@ -192,6 +192,11 @@ public class SqlQuerey implements Sql{
     public Conditions getWhere() {
         return where;
     }
+
+    @Override
+    public void setWhere(Conditions conditions) {
+    }
+
     public String getWhereExsits() { return where.toString(); }
     public List<Variable> getGroupBy() {
         return groupBy;
@@ -464,6 +469,11 @@ public class SqlQuerey implements Sql{
     @Override
     public void execute(QueryExecutor queryExecutor) throws Exception {
         throw new RuntimeException(" not implemented yet");
+    }
+
+    @Override
+    public void setWhere(Object o) {
+
     }
 
     private boolean isVariableFromTable(Variable var, Table table) {

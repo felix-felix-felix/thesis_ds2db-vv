@@ -46,7 +46,7 @@ public class DelegationEngine {
         return types.get(rand.nextInt(types.size()));
     }
 
-    private CompletableFuture<String> createStreamKafka(Sql sql) {
+    private CompletableFuture<String> createStreamKafka(Sql sql, boolean distinct) {
         return CompletableFuture.supplyAsync(() -> {
             String name = "stream_" + HashUtil.hashString("kafka" + sql.toString() + System.nanoTime());
             return name.substring(0, config.getNameLength());
@@ -55,7 +55,7 @@ public class DelegationEngine {
             String sourceStreamWithAlias =
                     stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + stream.getAlias();
             String sourceStream = stream.getName();
-
+            String dist = distinct ? "DISTINCT " : "";
             String vars = sql.getSelect().stream()
                     .map(s -> s.getAlias() == null ? s.getName() : s.getName() + " AS " + s.getAlias())
                     .collect(Collectors.joining(", "));
@@ -141,7 +141,7 @@ public class DelegationEngine {
                   %s,
                   %s.ROWTIME AS event_ts
                 FROM %s
-                %s %s EMIT CHANGES;""", name, name, partitions, vars, stream.getAlias(), sourceStreamWithAlias, where, limit);
+                %s EMIT CHANGES;""", name, name, partitions, vars, stream.getAlias(), sourceStreamWithAlias, where);
 
             try {
                 executor.executeAsync("kafka", ksqlSelectResultTable)
@@ -228,7 +228,7 @@ public class DelegationEngine {
         }, executor.getAsyncPool());
     }
 
-    public CompletableFuture<String> createTablePostgres(Sql sql) {
+    public CompletableFuture<String> createTablePostgres(Sql sql, boolean distinct) {
         return CompletableFuture.supplyAsync(() -> {
                     String name = "table_" + HashUtil.hashString("postgresql" + sql.toString() + System.nanoTime());
                     return name.substring(0, config.getNameLength());
@@ -240,6 +240,7 @@ public class DelegationEngine {
                         return CompletableFuture.completedFuture(name);
                     }
                     log.info("Creating table {}", name);
+                    String dist = distinct ? "DISTINCT " : "";
                     String select = sql.getSelect().stream()
                             .map(Object::toString)
                             .collect(Collectors.joining(", "));
@@ -283,8 +284,8 @@ public class DelegationEngine {
                     }
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s %s;",
-                            name, select, selectWithAlias, from, alias, where
+                            "INSERT INTO %s (%s) SELECT %s%s FROM %s AS %s %s;",
+                            name, select, dist, selectWithAlias, from, alias, where
                     );
 
                     return executor.executeAsync("postgres", createSql)
@@ -336,17 +337,10 @@ public class DelegationEngine {
         if (selective) {
             String alias = sourceQuery.getFrom().getFirst().getAlias();
             List<String> selectList = sourceQuery.getSelect().stream().map(s -> s.getName()).collect(Collectors.toList());
-            if (!selectList.contains(primaryKey) && !stream) {
-                selectList.add(primaryKey);
-            }
             String select = selectList.stream().collect(Collectors.joining(", "));
-            String where = sourceQuery.getWhereExsits();
-            String limit = "LIMIT " + sourceQuery.getLimit().toString();
-            if (where != null && !where.isEmpty()) {
-                query = "\n\"query\":\"select distinct " + select + " from " + name + " " + alias + " " + where + ";\",";
-            } else {
-                query = "\n\"query\":\"select distinct " + select + " from " + name + " " + alias + ";\",";
-            }
+            sourceQuery.setWhere(null);
+            name = createTablePostgres(sourceQuery, true).join();
+            query = "\n\"query\":\"select " + select + " from " + name + " " + alias + ";\",";
         } else {
             query = "\"table.whitelist\": \"" + name + "\",";
         }
@@ -542,20 +536,20 @@ public class DelegationEngine {
     public CompletableFuture<String> registerSemiJoin(SemiJoinTable sql) {
         log.debug("registering source {} SemiJoin {}",  sql.getSource(), sql);
         return switch (sql.getSource()) {
-            case "postgresql" -> createTablePostgres(sql);
-            case "postgres" -> createTablePostgres(sql);
-            case "kafka" -> createStreamKafka(sql);
+            case "postgresql" -> createTablePostgres(sql, true);
+            case "postgres" -> createTablePostgres(sql, true);
+            case "kafka" -> createStreamKafka(sql, true);
             default -> null;
         };
     }
     public List<Pair<Table, CompletableFuture<String>>> executeSubqueries(SqlQuerey sql) {
         return sql.getSubquery().stream()
                 .map(s -> switch (s.getSource().getSystem()) {
-                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s));
-                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s));
+                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
+                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
                     default          -> throw new IllegalStateException(
                             "Unexpected value: " + s.getSource().getSystem());
                 })
@@ -565,11 +559,11 @@ public class DelegationEngine {
     public CompletableFuture<SqlQuerey> executeSubqueries1(SqlQuerey sql) {
         List<Pair<Table, CompletableFuture<String>>> futures = sql.getSubquery().stream()
                 .map(s -> switch (s.getSource().getSystem()) {
-                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s));
-                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s));
+                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
+                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
                     default          -> throw new IllegalStateException(
                             "Unexpected value: " + s.getSource().getSystem());
                 })

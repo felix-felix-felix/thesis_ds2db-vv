@@ -135,6 +135,7 @@ public class Main {
                                     finalQuery.replaceTableName(p.getFirst(), name);
                                 });
 
+
                                 try {
                                     Object res = delegationEngine.execute(query);
                                     long duration = System.currentTimeMillis() - start;
@@ -236,6 +237,9 @@ public class Main {
         /*
         InitUtil.initKafkaTPCH();
         InitUtil.initPostgresqlTPCH();
+         */
+        InitUtil.initKafka();
+        InitUtil.initPostgresql();
         statistics.close();
 
         String sql = """
@@ -247,11 +251,20 @@ public class Main {
                 WHERE p.L_ORDERKEY = k.O_ORDERKEY
                 LIMIT 227
                 """;
+        sql = """
+    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
+FROM postgresql.pgdb.books_meta AS p,
+     kafka.book_stream_output_topic.book_stream AS k
+WHERE p.book_id = k.book_id
+LIMIT 20
+    """;
         SqlQuerey query = new SqlQuerey(sql);
         System.out.println(query);
-        final Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
-        final Table kafkaTable = new Table("kafka", "orders_topic", "orders");
-        query.setJoinSide(postgresTable);
+        Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
+        Table kafkaTable = new Table("kafka", "orders_topic", "orders");
+        postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
         query.setJoinType(JoinType.SEMIJOIN);
         SqlQuerey query1 = delegationEngine.executeSubqueries1(query).join();
         try {
@@ -262,7 +275,6 @@ public class Main {
             e.printStackTrace();
         }
 
-         */
         //runTestScripts();
        //runExperiment();
 

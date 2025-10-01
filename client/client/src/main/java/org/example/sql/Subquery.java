@@ -56,6 +56,12 @@ public class Subquery implements Sql {
         queryExecutor.execute(this.toString());
     }
 
+    @Override
+    public void setWhere(Object o) {
+
+    }
+
+
     public Table getSource() {
         return source;
     }
@@ -66,6 +72,10 @@ public class Subquery implements Sql {
     }
     public Conditions getWhere() {
         return conditions;
+    }
+    @Override
+    public void setWhere(Conditions conditions) {
+        this.conditions = conditions;
     }
     public String getWhereExsits() { return whereExsits; }
     public void setWhereExsits(String whereExsits) { this.whereExsits = whereExsits; }

@@ -29,9 +29,9 @@ COPY --from=builder /linearroad/target/kafka-linearroad-1.0-SNAPSHOT.jar linearr
 
 
 
-#CMD ["java", "-jar", "app.jar"]
+CMD ["java", "-jar", "app.jar"]
 #CMD ["java", "-jar", "app2.jar"]
-CMD ["java", "-jar", "app3.jar"]
+#CMD ["java", "-jar", "app3.jar"]
 #CMD ["java", "-XX:+IgnoreUnrecognizedVMOptions", "-XX:-UseContainerSupport", \
   #"--add-opens", "java.base/java.lang=ALL-UNNAMED", \
   #"--add-opens", "java.base/java.lang.invoke=ALL-UNNAMED", \
