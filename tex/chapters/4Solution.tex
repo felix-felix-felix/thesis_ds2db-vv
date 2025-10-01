@@ -2,14 +2,34 @@
 
 \section{Architecture}
 
-Our proposed solution is a client designed for executing join queries in a federated environment between two Data nodes where one not is an SPE and the other is an DBMSes.
-The client receive querie parses them, splits them into subqueries and delegates the execution.
-\subsection{Overview}
+Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.  
+The client can receive a query via console input or read queries from a provided script.  
+It then fetches the result and presents it to the user.  
 
-The client consists out of four major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
-In a query execution the query is first parsed, then simeltaneously the 
-The node where a subquery is executed and then send to the data node will be called source or source node and the node where a subquery is executed and then merged with an incomming result will be called target node. 
-The final query result will be retrieved directly from a data node.
+\subsection{Overview}
+The client consists of four major components: a SQL parser, a statistics monitor, a decision-making unit, and a delegation engine.  
+The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.  
+Connectors are not accessed directly by the user but are instead utilized by the statistics monitor or the delegation engine.  
+
+\subsection{Decision Module}
+\subsubsection{Statistics}
+\input{chapters/4_sloution/statistics.tex}
+The decision module operates in the following way. 
+It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
+Source node refers to the node where the data is fetched and then sent to the target node. 
+Target node refers to the node on which the join will be executed and the final result will be aggregated.
+\subsubsection{Decision Rule}
+here more Details
+\subsection{Delegation Engine} 
+\input{chapters/4_sloution/delegation_engine.tex}
+\subsection{Connectors}
+Connectors provide access to the underlying nodes.  
+Nodes can either be a DBMS or an SPE.  
+All connectors must be able to execute SQL in the dialect of the underlying node as well as support a set of core operations: establishing and closing connections, executing queries with or without timeouts, retrieving metadata such as keys and datatypes, and checking for table existence or size.  
+
+The interface is designed to be extensible so that additional connectors can be added with minimal effort.  
+At the current stage, implementations exist for PostgreSQL (DBMS) and Kafka (SPE).  
+
 \subsection{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
 FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
@@ -23,17 +43,6 @@ These subqueries can be executed on one data node individually.
 In addition to the subqueries, the parser also develops a aggregation query with SELECT ,WHERE and JOIN statement, in which conditions and variables that include both systems are included. 
 Aggregation SELECT contains all columns in the requested output. 
 Aggregation WHERE contains conditions where one side of the clause is from target node and other is from source node. 
-\subsection{Statistics}
-\input{chapters/4_sloution/statistics.tex}
-\subsection{Decision Module}
-The decision module operates in the following way. 
-It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
-Source node refers to the node where the data is fetched and then sent to the target node. 
-Target node refers to the node on which the join will be executed and the final result will be aggregated.
-\subsubsection{Decision Rule}
-here more Details
-\subsection{Delegation Engine} 
-\input{chapters/4_sloution/delegation_engine.tex}
 %... should include the following:
 %\begin{itemize}
 %\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),
@@ -115,4 +124,6 @@ This query would then first be parsed into two subqueries and an aggregation que
 \end{lstlisting}
 After parsing the deleagtion engine would imeideatly send the two subqueries to their desegnated nodes while the statitics module would simeltaneously request statitics on the expected result.
 when the statistics are fetched and the decision module decides on joinside and jointype. 
-when joinside and jointype is known the output get registered to the 
+Depending on joinside and jointype the aggregation of the results is delegated.
+Nodes register their results in a peer to peer manner via jdbc connections. 
+When the result is regisitered the final result is fetched from the node where the result is available. 

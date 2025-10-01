@@ -23,7 +23,7 @@ public class Executor {
 
 
     private final ExecutorService asyncPool = Executors.newFixedThreadPool(
-            Math.max(4, Runtime.getRuntime().availableProcessors())
+            Math.max(8, Runtime.getRuntime().availableProcessors())
     );
 
     public Executor() {

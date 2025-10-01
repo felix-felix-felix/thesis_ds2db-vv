@@ -2,6 +2,7 @@ package org.example.sql;
 
 import org.example.conf.Config;
 import org.example.connection.Executors.QueryExecutor;
+import org.example.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -526,6 +527,8 @@ public class SqlQuerey implements Sql{
             if (!from.contains(join.getRightSource())) {
                 from.add(join.getRightSource());
             }
+            Condition joinCond = new Condition(join.getLeftVar(), join.getRightVar(), "=");
+            if (!conditions.contains(joinCond)) conditions.add(joinCond);
         }
     }
 
@@ -563,17 +566,20 @@ public class SqlQuerey implements Sql{
                         vars.add(cond.getRightVar());
                     }
                 }
-                /*
-                if (join != null) {
-                    if (!vars.contains(join.leftVar)) {
-                        vars.add(join.leftVar);
-                    }
-                    if (!vars.contains(join.rightVar)) {
-                        vars.add(join.rightVar);
-                    }
-                }*/
             }
 
+            log.info("join " + join.getLeftSource() + " " + join.getRightSource() + " " + matchedCond);
+            if (join != null) {
+                boolean leftIsFromTable = join.getLeftSource().equals(table);
+                boolean rightIsFromTable = join.getRightSource().equals(table);
+                log.debug("left is join {} right: {}", leftIsFromTable, rightIsFromTable);
+                if (!vars.contains(join.getLeftVar()) && leftIsFromTable) {
+                    vars.add(join.getLeftVar());
+                }
+                if (!vars.contains(join.getRightVar()) && rightIsFromTable ) {
+                    vars.add(join.getRightVar());
+                }
+            }
             if (limit != null && timeout != null) {
                 subquery.add(new Subquery(table, vars, matchedCond, limit, timeout));
             } else if (timeout != null) {
@@ -655,14 +661,18 @@ public class SqlQuerey implements Sql{
 
 
     public static void main(String[] args) {
-        String sql = "SELECT a.id AS aid, b.name as bname FROM kafka.sales.orders AS a, postgres.pgdb.products AS b WHERE a.product_id = b.id AND a.volume > 30 AND b.name != 'name1'";
-        SqlQuerey sqlQuerey = new SqlQuerey(sql);
-        System.out.println(sql);
-        System.out.println(sqlQuerey);
-        System.out.println(sqlQuerey.getFrom().getFirst().getName());
-        System.out.println(sqlQuerey.getFrom().get(0).getDb());
-        System.out.println(sqlQuerey.getFrom().get(0).getSystem());
-        System.out.println(sqlQuerey.getFrom().get(1));
+         String path =  "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql";
+         try {
+             String scriptsTxt =  FileUtil.fileToString(path);
+             List<String> scripts = new ArrayList<>();
+             scripts = List.of(scriptsTxt.split(";"));
+             scripts = scripts.subList(0, scripts.size() - 1);
+             for (String script : scripts) {
+                 SqlQuerey query = new SqlQuerey(script);
+             }
+         } catch (Exception e) {
+             System.err.println("Failed to parse SQL: " + e.getMessage());
+         }
     }
 
     public Object getJoinType() {

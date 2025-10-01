@@ -31,6 +31,9 @@ public class DecisionModule {
         ColumnStats statStream;
         Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
         String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
+        String streamSystem = stream.getSystem();
+        String streamTopic = streamTopicTable.getTopic(streamVar);
+        Integer streamPosition = streamTopicTable.getColumn(streamSystem, streamVar);
         log.debug("requesting stats for {} {}-{} {}-{}", stream.getSystem(), stream.getName(), streamTopicTable.getTopic(stream.getName()), streamVar, streamTopicTable.getColumn(stream.getName(),streamVar));
         statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
         statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));

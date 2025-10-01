@@ -253,7 +253,7 @@ public class DelegationEngine {
                     String primaryKey;
                     String varsNameAndDataTypesPsql;
                     String varsNameAndDataTypesWithPK;
-                    if (primaryKeys.size() == 1) {
+                    if (primaryKeys.size() == 1 || sql.getSelect().size() == 1 || distinct) {
                         primaryKey = primaryKeys.get(0);
                         varsNameAndDataTypesPsql = executor.getExecutor("postgres")
                                 .getDatatypes(from, sql.getSelectNames(false))
@@ -263,9 +263,13 @@ public class DelegationEngine {
                         varsNameAndDataTypesWithPK = Arrays.stream(varsNameAndDataTypesPsql.split(", "))
                                 .map(s -> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)
                                 .collect(Collectors.joining(", "));
-                    }else {
+                        if (!varsNameAndDataTypesWithPK.contains("PRIMARY KEY")) {
+                            varsNameAndDataTypesWithPK = varsNameAndDataTypesWithPK + " PRIMARY KEY";
+                        }
+                    } else {
                         primaryKey = ", PRIMARY KEY (" + primaryKeys.stream().collect(Collectors.joining(", ")) + ")";
                         List<String> selectNames = sql.getSelectNames(false);
+                        log.debug("Select names : " + selectNames);
                         varsNameAndDataTypesPsql = executor.getExecutor("postgres")
                                 .getDatatypes(from, selectNames)
                                 .stream()
@@ -273,6 +277,9 @@ public class DelegationEngine {
                                 .collect(Collectors.joining(", "));
                         varsNameAndDataTypesWithPK = varsNameAndDataTypesPsql + (primaryKeys.stream().map(pk -> selectNames.contains(pk)).allMatch(Boolean::booleanValue) ? primaryKey : ", id SERIAL PRIMARY KEY");
                     }
+                    log.debug("Select : " + select);
+                    log.debug("From : " + from);
+                    log.debug("Select with alias " + selectWithAlias);
                     log.debug("varsNameAndDataTypesWithPK : " + varsNameAndDataTypesWithPK);
                     String where = sql.getWhereExsits();
                     if (sql.getWhere() != null && !sql.getWhere().toString().isEmpty()){
@@ -292,15 +299,18 @@ public class DelegationEngine {
                             .thenApply(result -> {
                                 log.info("Created table {} in PostgreSQL", name);
 
-                                executor.executeAsync("postgres", insertSql)
-                                        .thenAccept(v -> log.info("Data inserted into {}", name))
-                                        .exceptionally(e -> {
-                                            log.error("Insert failed for {}", name, e);
-                                            return null;
-                                        });
+                                CompletableFuture.runAsync(() -> {
+                                    executor.executeAsync("postgres", insertSql)
+                                            .thenAccept(v -> log.info("Data inserted into {}", name))
+                                            .exceptionally(e -> {
+                                                log.error("Insert failed for {}", name, e);
+                                                return null;
+                                            });
+                                });
 
                                 return name;
                             });
+
                 });
     }
 
@@ -339,8 +349,10 @@ public class DelegationEngine {
             List<String> selectList = sourceQuery.getSelect().stream().map(s -> s.getName()).collect(Collectors.toList());
             String select = selectList.stream().collect(Collectors.joining(", "));
             sourceQuery.setWhere(null);
-            name = createTablePostgres(sourceQuery, true).join();
-            query = "\n\"query\":\"select " + select + " from " + name + " " + alias + ";\",";
+            //name = createTablePostgres(sourceQuery, true).join();
+            //primaryKey = executor.getExecutor("postgres").getKeys(name).stream().findFirst().get();
+            query = "\n\"query\":\"select distinct " + select + " from " + name + " " + alias + ";\",";
+            primaryKey  = sourceQuery.getSelect().getFirst().getNameWithoutPrefix();
         } else {
             query = "\"table.whitelist\": \"" + name + "\",";
         }
@@ -420,7 +432,8 @@ public class DelegationEngine {
             selectList.add(primaryKey);
         }
         String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, selectList).stream().map(s-> s.getFirst() + " " +DataTypeMap.kafkaTypeToKsqlCompatible( DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
-        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
+        String finalPrimaryKey = primaryKey;
+        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(finalPrimaryKey) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
         if (varsNameAndDataTypesWithPrimeryKey.endsWith("PRIMARY KEY") && selectList.size() == 1) {
             varsNameAndDataTypesWithPrimeryKey = varsNameAndDataTypesWithPrimeryKey + ", other INT";
         }
@@ -647,6 +660,7 @@ public class DelegationEngine {
     }
 
     public Object execute(SqlQuerey query) throws Exception {
+        long start = System.currentTimeMillis();
         List<Table> tables = query.getFrom();
 
         CompletableFuture<Boolean> emptyCheck = CompletableFuture.supplyAsync(() ->
@@ -670,7 +684,7 @@ public class DelegationEngine {
                     log.debug("subquery {} {}", subquery, query);
                     tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
                 }
-
+                log.info("Registering table took {} ms", System.currentTimeMillis() - start);
                 if (tableName == null || tableName.isEmpty()) {
                     throw new RuntimeException("Send tables failed");
                 }
@@ -684,7 +698,7 @@ public class DelegationEngine {
                 String from = fromTarget;
                 String where = (query.getWhere(true) != null) ? "WHERE " + query.getWhere(true) : "";
                 if (query.getJoinTarget().getSystem().equals("postgresql") && query.getTimeout() != null) {
-                    where += where.isEmpty() ? "WHERE " : " AND ";
+                    where += where.trim().isEmpty() && !where.trim().equals("WHERE") ? "WHERE " : " AND ";
                     where += String.format(
                             "to_timestamp(%s.event_ts / 1000.0) BETWEEN NOW() - INTERVAL '%s seconds' AND NOW()",
                             query.getJoinSource().getAlias(),

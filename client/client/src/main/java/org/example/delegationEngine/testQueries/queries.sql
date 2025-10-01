@@ -20,7 +20,6 @@ FROM postgresql.pgdb.lineitem AS l
 SELECT o.o_orderkey, o.o_clerk, l.l_tax
 FROM kafka.orders_topic.orders AS o
          JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey
-ORDER BY o.o_orderkey, o.o_clerk
     LIMIT 500;
 
 -- 5

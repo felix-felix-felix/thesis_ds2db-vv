@@ -59,12 +59,10 @@ public class Main {
                 try {
                     resultObjs = execute(new SqlQuerey(script));
 
-                    PrintOutput.logResultSize(resultObjs);
                     PrintOutput.printResult(resultObjs);
                 } catch (Exception e) {
                     log.error(e.getMessage());
                 }
-                break;
             }
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -128,7 +126,7 @@ public class Main {
                             CompletableFuture<Void> allNamesFuture = CompletableFuture.allOf(
                                     subqueries.stream().map(Pair::getSecond).toArray(CompletableFuture[]::new)
                             );
-
+                            log.info("All subqueries completed in {} ms", System.currentTimeMillis() - start);
                             return allNamesFuture.thenApply(x -> {
                                 subqueries.forEach(p -> {
                                     String name = p.getSecond().join();
@@ -140,7 +138,7 @@ public class Main {
                                     Object res = delegationEngine.execute(query);
                                     long duration = System.currentTimeMillis() - start;
                                     log.info("delegationEngine execution took {} ms", duration);
-                                    PrintOutput.logResultSize(res);
+                                    PrintOutput.logResultSize("client", res);
                                     return res;
                                 } catch (Exception e) {
                                     log.error("Delegation execution failed", e);
@@ -161,6 +159,7 @@ public class Main {
                 Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino());
                 long duration = System.currentTimeMillis() - start;
                 log.info("TrinoContainerExecutor execution took " + duration + " ms");
+                PrintOutput.logResultSize("trino", res);
                 return res;
             } catch (Exception e) {
                 log.error(e.getMessage());
@@ -235,22 +234,14 @@ public class Main {
     public static void main(String[] args) {
 
         /*
-        InitUtil.initKafkaTPCH();
-        InitUtil.initPostgresqlTPCH();
-         */
-        InitUtil.initKafka();
-        InitUtil.initPostgresql();
+       // InitUtil.initKafkaTPCH();
+        //InitUtil.initPostgresqlTPCH();
+        //InitUtil.initKafka();
+        //InitUtil.initPostgresql();
         statistics.close();
 
         String sql = """
                 SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
-        sql = """
-                SELECT p.L_TAX, p.L_QUANTITY, p.L_EXTENDEDPRICE, p.L_COMMENT, p.L_PARTKEY, p.L_DISCOUNT, k.O_TOTALPRICE
-                FROM postgresql.pgdb.lineitem AS p,
-                    kafka.orders_topic.orders AS k
-                WHERE p.L_ORDERKEY = k.O_ORDERKEY
-                LIMIT 227
-                """;
         sql = """
     SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
 FROM postgresql.pgdb.books_meta AS p,
@@ -258,13 +249,19 @@ FROM postgresql.pgdb.books_meta AS p,
 WHERE p.book_id = k.book_id
 LIMIT 20
     """;
+        sql = """
+               SELECT l.l_orderkey, l.l_quantity, o.o_totalprice
+FROM postgresql.pgdb.lineitem AS l
+         JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
+    LIMIT 500;
+                """;
         SqlQuerey query = new SqlQuerey(sql);
         System.out.println(query);
         Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
         Table kafkaTable = new Table("kafka", "orders_topic", "orders");
-        postgresTable = new Table("postgresql", "pgdb", "books_meta");
-        kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
-        query.setJoinSide(kafkaTable);
+        //postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        //kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(postgresTable);
         query.setJoinType(JoinType.SEMIJOIN);
         SqlQuerey query1 = delegationEngine.executeSubqueries1(query).join();
         try {
@@ -274,9 +271,9 @@ LIMIT 20
         }catch (Exception e) {
             e.printStackTrace();
         }
-
+*/
         //runTestScripts();
-       //runExperiment();
+      runExperiment();
 
     }
 }

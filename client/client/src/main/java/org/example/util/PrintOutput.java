@@ -127,7 +127,7 @@ public class PrintOutput {
 
         return output.toString();
     }
-    public static void logResultSize(Object resultObj) {
+    public static void logResultSize(String executor, Object resultObj) {
         int columns = 0;
         int rows = 0;
         long totalBytes = 0L;
@@ -206,7 +206,7 @@ public class PrintOutput {
         }
 
         double sizeMB = totalBytes / (1024.0 * 1024.0);
-        log.info("Result Size : cols={}, rows={}, size={} MB", columns, rows, String.format("%.3f", sizeMB));
+        log.info("Result Size {}: cols={}, rows={}, size={} MB", executor, columns, rows, String.format("%.3f", sizeMB));
     }
 
     public static String formatMap(Map<String, Integer> map) {

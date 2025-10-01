@@ -22,6 +22,8 @@ public class PostgresQueryExecutor implements QueryExecutor {
     private boolean connected = false;
 
 
+    private final Object updateLock = new Object();
+
 
 
     public PostgresQueryExecutor() {
@@ -68,13 +70,15 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
     @Override
     public List<Map<String, Object>> execute(String sql)  {
-        log.info("Executing query: {}", sql);
-        try {
-            return query(sql, false);
-        } catch (SQLException e) {
-            log.error(e.getMessage());
+        synchronized (updateLock) {
+            log.info("Executing query: {}", sql);
+            try {
+                return query(sql, false);
+            } catch (SQLException e) {
+                log.error(e.getMessage());
+            }
+            return null;
         }
-        return null;
     }
 
     @Override
@@ -114,18 +118,20 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
     @Override
     public int tableCount(String table) {
-        String sql = "SELECT COUNT(*) FROM " + table;
+        synchronized (updateLock) {
+            String sql = "SELECT COUNT(*) FROM " + table;
 
-        try (Connection conn = getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return rs.getInt(1);
+            try (Connection conn = getConnection();
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            return -1;
         }
-        return -1;
     }
 
     @Override
@@ -160,6 +166,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
                     String colName = rs.getString("column_name");
                     String dataType = rs.getString("data_type");
+                    log.debug("colName: {}, dataType: {}", colName, dataType);
                     datatypes.put(colName.toLowerCase(), new Pair<>(colName, dataType));
                 }
             } catch (SQLException e) {
@@ -194,7 +201,6 @@ public class PostgresQueryExecutor implements QueryExecutor {
                      ResultSet.TYPE_SCROLL_INSENSITIVE,
                      ResultSet.CONCUR_READ_ONLY
              )) {
-
             sql = sql.trim();
 
             if (sql.toUpperCase().startsWith("SELECT")) {
@@ -245,11 +251,15 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
 
     public int executeUpdate(String sql) throws SQLException {
-        try (Connection connection = getConnection();
+        synchronized (updateLock) {
+            try (Connection connection = getConnection();
              Statement stmt = connection.createStatement()) {
+            connection.setAutoCommit(true);
+            log.debug("executing update: {}", sql);
             stmt.executeUpdate(sql);
+            log.debug("updated rows: {}", stmt.getUpdateCount());
         }
-        return 0;
+        return 0;}
     }
 
     public boolean executeGeneric(String sql) throws SQLException {
