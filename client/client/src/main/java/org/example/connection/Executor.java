@@ -34,7 +34,7 @@ public class Executor {
         return kafkaQueryExecutor;
     }
     public QueryExecutor getExecutor(String system) {
-        if (system.equals("postgres")) {
+        if (system.equals("postgres") || system.equals("postgresql")) {
             return postgresQueryExecutor;
         }
         if (system.equals("kafka")) {

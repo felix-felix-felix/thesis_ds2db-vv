@@ -83,6 +83,11 @@ public class KafkaConsumer implements QueryExecutor {
         return false;
     }
 
+    @Override
+    public int tableCount(String table) {
+        return 0;
+    }
+
     public int getNParts() {
         if (consumer == null) {
             throw new IllegalStateException("Consumer not connected. Call connect() first.");

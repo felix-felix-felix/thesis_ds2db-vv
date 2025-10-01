@@ -583,7 +583,17 @@ public class DelegationEngine {
     }
 
 
-    public Object execute(SqlQuerey query) throws Exception {
+    public Object execute1(SqlQuerey query) throws Exception {
+        // A
+        List<Table> tables = query.getFrom();
+        for (Table table : tables) {
+            log.debug("system {} table name {}", table.getSystem(), table.getName());
+        }
+        boolean empty = tables.stream().anyMatch(t -> executor.getExecutor(t.getSystem()).tableCount(t.getName()) == 0);
+        if (empty) {
+            return List.of();
+        }
+        // B
         String tableName = null;
         if (query.isSemiJoin()) {
             tableName = semiJoin(query);
@@ -632,6 +642,88 @@ public class DelegationEngine {
         } catch (Exception e) {
             log.error(e.getMessage());
         }
+        // run a und b parallel, if a is empty return empty list else wait for b and return out
         return out;
     }
+
+    public Object execute(SqlQuerey query) throws Exception {
+        List<Table> tables = query.getFrom();
+
+        CompletableFuture<Boolean> emptyCheck = CompletableFuture.supplyAsync(() ->
+                tables.stream().anyMatch(t -> executor.getExecutor(t.getSystem()).tableCount(t.getName()) == 0)
+        );
+
+        CompletableFuture<Object> queryExecution = CompletableFuture.supplyAsync(() -> {
+            try {
+                String tableName;
+                if (query.isSemiJoin()) {
+                    tableName = semiJoin(query);
+                    log.info("semi join query result as table in semi join " + query);
+                } else {
+                    List<Subquery> subqueries = query.getSubquery();
+                    String sourceSystem = query.getJoinSource().getSystem();
+                    Subquery subquery = subqueries.stream()
+                            .filter(s -> s.getSource().getSystem().equals(sourceSystem))
+                            .findFirst()
+                            .orElse(null);
+
+                    log.debug("subquery {} {}", subquery, query);
+                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
+                }
+
+                if (tableName == null || tableName.isEmpty()) {
+                    throw new RuntimeException("Send tables failed");
+                }
+
+                String select = String.join(", ", query.getSelectNames(true));
+                String fromTargetAlias = query.getJoinTarget().getAlias();
+                String fromTarget = query.getJoinTarget().getName() + (fromTargetAlias.isEmpty() ? "" : " AS " + fromTargetAlias);
+                String fromSourceAlias = query.getJoinSource().getAlias();
+                String fromSource = tableName + (fromSourceAlias == null || fromSourceAlias.isEmpty() ? "" : " AS " + fromSourceAlias);
+
+                String from = fromTarget;
+                String where = (query.getWhere(true) != null) ? "WHERE " + query.getWhere(true) : "";
+                if (query.getJoinTarget().getSystem().equals("postgresql") && query.getTimeout() != null) {
+                    where += where.isEmpty() ? "WHERE " : " AND ";
+                    where += String.format(
+                            "to_timestamp(%s.event_ts / 1000.0) BETWEEN NOW() - INTERVAL '%s seconds' AND NOW()",
+                            query.getJoinSource().getAlias(),
+                            query.getTimeout()
+                    );
+                }
+                if (where.equals("WHERE ")) { where = ""; }
+
+                String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
+                String join = "JOIN " + fromSource +
+                        (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +
+                        " ON " + query.getJoin().getLeftSource().getAlias() + "." + query.getJoin().getLeftVar() +
+                        " = " + query.getJoin().getRightSource().getAlias() + "." + query.getJoin().getRightVar();
+
+                String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit();
+                String sql = String.format(
+                        "SELECT %s FROM %s %s %s %s %s;",
+                        select,
+                        from,
+                        join,
+                        where,
+                        query.getJoinTarget().getSystem().contains("kafka") ? "EMIT CHANGES" : "",
+                        limit
+                ).replace("\n", " ");
+
+                String system = query.getJoinTarget().getSystem();
+                return query.getTimeout() == null ? executor.execute(system, sql) : executor.execute(system, sql, query.getTimeout());
+            } catch (Exception e) {
+                log.error(e.getMessage(), e);
+                return null;
+            }
+        });
+
+        // if any source is empty imedatly retun empty result
+        if (emptyCheck.get()) {
+            return List.of();
+        }
+
+        return queryExecution.get();
+    }
+
 }
