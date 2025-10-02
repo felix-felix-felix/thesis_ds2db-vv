@@ -528,7 +528,7 @@ public class SqlQuerey implements Sql{
                 from.add(join.getRightSource());
             }
             Condition joinCond = new Condition(join.getLeftVar(), join.getRightVar(), "=");
-            if (!conditions.contains(joinCond)) conditions.add(joinCond);
+          //  if (!conditions.contains(joinCond)) conditions.add(joinCond);
         }
     }
 

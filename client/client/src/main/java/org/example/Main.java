@@ -233,15 +233,20 @@ public class Main {
 
     public static void main(String[] args) {
 
-        /*
        // InitUtil.initKafkaTPCH();
         //InitUtil.initPostgresqlTPCH();
-        //InitUtil.initKafka();
-        //InitUtil.initPostgresql();
+        InitUtil.initKafka();
+        InitUtil.initPostgresql();
         statistics.close();
 
         String sql = """
                 SELECT p.id, k.cond2, p.cond2 FROM postgresql.pgdb.random_data AS p, kafka.random_data_topic.random_stream AS k WHERE k.key = p.id AND k.cond2 = p.cond1 AND k.cond1 = p.cond4 AND k.cond2 = p.cond2 AND k.cond1 = 0 AND k.cond1 = 1 LIMIT 264 TIMEOUT 12.55197""";
+        sql = """
+               SELECT l.l_orderkey, l.l_quantity, o.o_totalprice
+FROM postgresql.pgdb.lineitem AS l
+         JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
+    LIMIT 500;
+                """;
         sql = """
     SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
 FROM postgresql.pgdb.books_meta AS p,
@@ -249,31 +254,26 @@ FROM postgresql.pgdb.books_meta AS p,
 WHERE p.book_id = k.book_id
 LIMIT 20
     """;
-        sql = """
-               SELECT l.l_orderkey, l.l_quantity, o.o_totalprice
-FROM postgresql.pgdb.lineitem AS l
-         JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
-    LIMIT 500;
-                """;
         SqlQuerey query = new SqlQuerey(sql);
         System.out.println(query);
         Table postgresTable = new Table("postgresql", "pgdb", "lineitem");
         Table kafkaTable = new Table("kafka", "orders_topic", "orders");
-        //postgresTable = new Table("postgresql", "pgdb", "books_meta");
-        //kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
-        query.setJoinSide(postgresTable);
-        query.setJoinType(JoinType.SEMIJOIN);
+        postgresTable = new Table("postgresql", "pgdb", "books_meta");
+        kafkaTable = new Table("kafka", "book_stream_output_topic", "book_stream");
+        query.setJoinSide(kafkaTable);
+        query.setJoinType(JoinType.JOIN);
         SqlQuerey query1 = delegationEngine.executeSubqueries1(query).join();
         try {
             Object res = delegationEngine.execute(query1);
-            PrintOutput.logResultSize(res);
+            PrintOutput.logResultSize("client", res);
             PrintOutput.printResult(res);
         }catch (Exception e) {
             e.printStackTrace();
         }
+        /*
 */
         //runTestScripts();
-      runExperiment();
+     // runExperiment();
 
     }
 }
