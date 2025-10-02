@@ -7,10 +7,21 @@
 %\item student contributions (e.g., survey, open-source software, journal publication),
 \section{Findings}
 %\item a brief summary of the findings and results,
+Our system did not outperform a centralized approach and underperformed compared to Trino in benchmarking. Nevertheless, it provides foundational work for exploring and determining optimal join strategies for queries across federated, distributed nodes.
 \section{Limitations}
 %\item limitations and generalizability of the findings and results.
 %\item lessons learned,
+The proposed client has limitations in terms of generalizability and applicability as a general-purpose query tool. Due to its reliance on a domain-specific SQL dialect, it lacks many functionalities found in more general systems. Nevertheless, it is well-suited for the specific domain of joining SPEs and DBMSs in a federated environment. Additionally, the data retrieved by the client can be easily integrated into a more generalizable system.
+
+A second limitation is that the client currently only supports joins between two systems. In practical scenarios, joins across multiple sources may be required. While our client provides a method for joining two systems—which can be applied repeatedly—it remains unclear whether these strategies are optimal for joins involving three or more systems.
+
+A further limitation is that the system currently supports only two types of data nodes: Postgres for DBMS and Kafka as an SPE. However, the architecture is designed to easily accommodate additional systems. Each new system requires the implementation of a method to register it with other systems for each combination of stream processing engine and database management system, as well as a corresponding connector. By implementing these two types of methods, a new system can be integrated into the client with minimal effort.
 \section{Future Research}
+Future research aims to optimize performance when joining across different nodes, potentially achieving faster execution through improved connection strategies. In particular, developing a foreign data wrapper for presenting JDBC data to Kafka could enhance performance.
+
+Additionally, future work may focus on further optimizing subqueries before execution, with the goal of accelerating processing on the target nodes.
+
+Finally, research could investigate joins involving more than two systems to determine whether the strategies proposed in this paper remain effective in multi-node scenarios. The methods presented here could potentially be generalized for joins across multiple systems.
 %\item recommendations for future research.
 %
 %\end{itemize}

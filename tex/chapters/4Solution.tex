@@ -5,6 +5,83 @@
 Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.  
 The client can receive a query via console input or read queries from a provided script.  
 It then fetches the result and presents it to the user.  
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    class/.style={rectangle, draw, rounded corners, minimum width=5cm, minimum height=1.5cm, align=left, thick},
+    method/.style={text width=5cm, align=left, font=\ttfamily\small},
+    attribute/.style={text width=5cm, align=left, font=\ttfamily\small},
+    node distance=2cm
+]
+
+% Top row: MainClient, DelegationEngine, DecisionEngine
+\node[class] (client) {
+\textbf{MainClient} \\
+\underline{Attributes:} \\
+parser: Parser \\
+delegationEngine: DelegationEngine \\
+decisionEngine: DecisionEngine \\
+\underline{Methods:} \\
+receiveQuery(sql: String)
+};
+
+\node[class, below left=0.5cm and -2cm of client] (delegation) {
+\textbf{DelegationEngine} \\
+\underline{Attributes:} \\
+connection: Connection \\
+\underline{Methods:} \\
+executeSubqueries(query: SqlQuery) \\
+execute(query: SqlQuery)
+};
+
+\node[class, below right=0.5cm and -2cm of client] (decision) {
+\textbf{DecisionEngine} \\
+\underline{Attributes:} \\
+statistics: Statistics \\
+\underline{Methods:} \\
+decide(query: SqlQuery) : \\
+\hspace{1cm}Pair<JoinSide, JoinType>
+};
+
+% Bottom row: Connection, SqlQuery, Statistics
+\node[class, below=4cm of client] (sqlquery) {
+\textbf{SqlQuery} \\
+\underline{Attributes:} \\
+sql: String \\
+\underline{Methods:} \\
+setJoinSide(side: JoinSide) \\
+setJoinType(type: JoinType)
+};
+
+\node[class, below left =2.5cm and -5cm of delegation] (conn) {
+\textbf{Connection} \\
+\underline{Methods:} \\
+connect(system: String) \\
+execute(system: String, \\
+\hspace{1cm}query: String)
+};
+
+\node[class, below=3.6cm of decision] (stats) {
+\textbf{Statistics} \\
+\underline{Attributes:} \\
+connection: Connection
+};
+
+% Relationships
+\draw[->] (client) -- (sqlquery);
+\draw[->] (client) -- (delegation);
+\draw[->] (client) -- (decision);
+
+\draw[->] (delegation) -- (conn);
+\draw[->] (decision) -- (stats);
+\draw[->] (stats) -- (conn);
+
+\draw[->] (decision) -- ++(0,-1.5) -- (sqlquery);
+
+\end{tikzpicture}
+\caption{UML class diagram showing top-level client, delegation, decision, and supporting components.}
+\label{fig:uml-client-compact}
+\end{figure}
 
 \subsection{Overview}
 The client consists of four major components: a SQL parser, a statistics monitor, a decision-making unit, and a delegation engine.  
@@ -89,19 +166,21 @@ Aggregation WHERE contains conditions where one side of the clause is from targe
  %\caption{Splitting a Session\cite{TraubGCBKRM20}.}
  %%\label{alg:algorithm1}
 %\end{algorithm}
-
 \section{Workflow}
-In the folowing section we will exemplivy the workings of the client by providing an example query routing. Lets a ssume a user wants to request an example query.
+In the following section, we exemplify the workings of the client by providing an example of query routing. Let us assume a user wants to request an example query.  
+
 \begin{lstlisting}[language=SQL]
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
    FROM postgresql.pgdb.books_meta AS p,
-      kafka.book_stream_output_topic.book_stream AS k
+        kafka.book_stream_output_topic.book_stream AS k
    WHERE p.book_id = k.book_id
-   AND p.published_year < 0
-   OR p.published_year > 1900
+     AND p.published_year < 0
+      OR p.published_year > 1900
    LIMIT 20;
 \end{lstlisting}
-This query would then first be parsed into two subqueries and an aggregation query.
+
+This query would first be parsed into two subqueries and one aggregation query:  
+
 \begin{lstlisting}
    -- subquery stream 
    CREATE STREAM stream AS 
@@ -110,10 +189,10 @@ This query would then first be parsed into two subqueries and an aggregation que
 
    -- subquery table 
    CREATE TABLE table AS 
-      SELECT p.book_id, p.genre, p.title,
+      SELECT p.book_id, p.genre, p.title
       FROM postgresql.pgdb.books_meta AS p
-      WHERE  p.published_year < 0
-      OR p.published_year > 1900;
+      WHERE p.published_year < 0
+         OR p.published_year > 1900;
 
    -- aggregation query 
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
@@ -122,8 +201,52 @@ This query would then first be parsed into two subqueries and an aggregation que
    WHERE p.book_id = k.book_id
    LIMIT 20;
 \end{lstlisting}
-After parsing the deleagtion engine would imeideatly send the two subqueries to their desegnated nodes while the statitics module would simeltaneously request statitics on the expected result.
-when the statistics are fetched and the decision module decides on joinside and jointype. 
-Depending on joinside and jointype the aggregation of the results is delegated.
-Nodes register their results in a peer to peer manner via jdbc connections. 
-When the result is regisitered the final result is fetched from the node where the result is available. 
+
+After parsing, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
+Once the statistics are fetched, the decision module determines the join side and join type.  
+Depending on these choices, the aggregation of the results is delegated accordingly.  
+
+Nodes register their results in a peer-to-peer manner via JDBC connections.  
+When the results are registered, the final result is fetched from the node where it is available using a \texttt{SELECT} query.  
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=2.5cm, >=stealth, thick]
+
+% Nodes: Input and Parser
+\node[draw, rounded corners, align=center, minimum width=3.5cm, minimum height=1cm] (input) {Query Input};
+\node[draw, rounded corners, align=center, below of=input] (parser) {SQL Parser \\ (Splits into subqueries)};
+
+% Nodes: Delegation, Statistics, Decision (horizontally aligned)
+\node[draw, rounded corners, align=center, below left=2cm and -2cm of parser] (delegation) {Delegation Engine \\ (Sends subqueries)};
+\node[draw, rounded corners, align=center, below left=0cm and -2cm of parser, xshift=6cm] (stats) {Statistics Module \\ (Collects stats)};
+\node[draw, rounded corners, align=center, below right=2cm and -2cm of parser, xshift=3cm] (decision) {Decision Module \\ (Chooses join side \& type)};
+
+% Client dashed box
+\node[draw, dashed, inner sep=0.5cm, fit=(parser)(delegation)(stats)(decision), label=above:Client] (clientbox) {};
+
+% DBMS and SPE nodes
+\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=1.3cm, minimum width=1cm, below of=delegation] (dbms) {DBMS Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=1.3cm, minimum width=1.5cm, below of=decision] (spe) {SPE Node};
+
+% Final aggregation/select
+\node[draw, rounded corners, align=center, below left=4cm and 1cm of decision] (final) {Final Result Retrieved};
+
+% Arrows
+\draw[->] (input) -- (parser);
+\draw[->] (parser.south west) -- (delegation.north);
+\draw[->] (parser.east) -- (stats.north);
+
+% Delegation engine to nodes
+\draw[->] (delegation.south) -- ++(-0,-0) -- (dbms.north) node[midway,left] {subquery};
+\draw[->] (delegation.south) -- ++(0,0) -- (spe.north) node[midway,right] {subquery};
+
+
+% Statistics to decision
+\draw[->] (stats.south) -- (decision.north);
+
+% Decision paths to final result
+
+
+\end{tikzpicture}
+\caption{Federated client workflow: delegation, statistics, decision, and execution paths.}
+\end{figure}

@@ -289,10 +289,11 @@ public class DelegationEngine {
                             where += " WHERE " + sql.getWhere();
                         }
                     }
+                    String limit = sql.getLimit() != null ? " LIMIT " + sql.getLimit().toString() : "";
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s%s FROM %s AS %s %s;",
-                            name, select, dist, selectWithAlias, from, alias, where
+                            "INSERT INTO %s (%s) SELECT %s%s FROM %s AS %s %s%s;",
+                            name, select, dist, selectWithAlias, from, alias, where, limit
                     );
 
                     return executor.executeAsync("postgres", createSql)
