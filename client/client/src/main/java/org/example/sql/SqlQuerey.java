@@ -369,6 +369,9 @@ public class SqlQuerey implements Sql{
                     Variable leftVar = new Variable(left);
 
                     Variable rightVar;
+                    if (right.trim().endsWith(";")) {
+                        right = right.substring(0, right.length() - 1);
+                    }
                     if ((right.startsWith("'") && right.endsWith("'")) || right.matches("\\d+(\\.\\d+)?")) {
                         rightVar = new Variable(right, true);  // true: isLiteral
                     } else {
@@ -593,7 +596,10 @@ public class SqlQuerey implements Sql{
     }
 
     private void parse() {
-        String lowerSql = sqlQuery.toLowerCase();
+        String lowerSql = sqlQuery.toLowerCase().trim();
+        if (lowerSql.endsWith(";")) {
+            lowerSql = lowerSql.substring(0, lowerSql.length() - 1);
+        }
 
         if (!lowerSql.contains("select") || !lowerSql.contains("from")) {
             System.err.println("Error: SQL query must contain SELECT and FROM clauses.");
@@ -668,7 +674,13 @@ public class SqlQuerey implements Sql{
              scripts = List.of(scriptsTxt.split(";"));
              scripts = scripts.subList(0, scripts.size() - 1);
              for (String script : scripts) {
-                 SqlQuerey query = new SqlQuerey(script);
+                 try {
+
+                     SqlQuerey query = new SqlQuerey(script);
+                 }catch (Exception e) {
+                     e.printStackTrace();
+                     break;
+                 }
              }
          } catch (Exception e) {
              System.err.println("Failed to parse SQL: " + e.getMessage());

@@ -45,27 +45,34 @@ public class Main {
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
 
     public static void runTestScripts() {
-        try {
-            String path = config.isInIdea() ? "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql" : "/scripts/queries.sql";
-            String scriptsTxt =  FileUtil.fileToString(path);
-            List<String> scripts = new ArrayList<>();
-            scripts = List.of(scriptsTxt.split(";"));
-            scripts = scripts.subList(0, scripts.size() - 1);
-            for (String script : scripts) {
-                Object resultObjs;
-                System.out.println(script);
-                SqlQuerey sqlQuery = new SqlQuerey(script);
-                System.out.println(sqlQuery.toString());
-                try {
-                    resultObjs = execute(new SqlQuerey(script));
-
-                    PrintOutput.printResult(resultObjs);
-                } catch (Exception e) {
-                    log.error(e.getMessage());
+        for (int i = 0; i < 10; i++) {
+            log.info("Starting experiment" + i);
+            try {
+                String path = config.isInIdea() ? "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql" : "/scripts/queries.sql";
+                String scriptsTxt =  FileUtil.fileToString(path);
+                List<String> scripts = new ArrayList<>();
+                scripts = List.of(scriptsTxt.split(";"));
+                scripts = scripts.subList(0, scripts.size() - 1);
+                int j = 1;
+                for (String script : scripts) {
+                    log.info("Running script " + j + " " + script);
+                    Object resultObjs;
+                    try {
+                        SqlQuerey sqlQuery = new SqlQuerey(script);
+                        try {
+                            resultObjs = execute(sqlQuery);
+                            PrintOutput.printResult(resultObjs);
+                        } catch (Exception e) {
+                            log.error(e.getMessage());
+                        }
+                    }catch (Exception e) {
+                        log.error(e.getMessage());
+                    }
+                    j += 1;
                 }
+            } catch (Exception e) {
+                log.error(e.getMessage());
             }
-        } catch (Exception e) {
-            log.error(e.getMessage());
         }
     }
     public static void receiveQuery() {
@@ -233,6 +240,7 @@ public class Main {
 
     public static void main(String[] args) {
 
+        /*
        // InitUtil.initKafkaTPCH();
         //InitUtil.initPostgresqlTPCH();
         InitUtil.initKafka();
@@ -270,10 +278,9 @@ LIMIT 20
         }catch (Exception e) {
             e.printStackTrace();
         }
-        /*
 */
         //runTestScripts();
-     // runExperiment();
+      runExperiment();
 
     }
 }

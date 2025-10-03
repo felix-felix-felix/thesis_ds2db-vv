@@ -52,8 +52,9 @@ public class DelegationEngine {
             return name.substring(0, config.getNameLength());
         }, executor.getAsyncPool()).thenCompose(name -> {
             Table stream = sql.getFrom().getFirst();
+            String alias = stream.getAlias();
             String sourceStreamWithAlias =
-                    stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + stream.getAlias();
+                    stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + alias;
             String sourceStream = stream.getName();
             String dist = distinct ? "DISTINCT " : "";
             String vars = sql.getSelect().stream()
@@ -71,7 +72,16 @@ public class DelegationEngine {
             assert vars.isEmpty() || !varsNameAndDataTypes.isEmpty();
 
             String where = sql.getWhere().toString();
+
+            if (sql.getTimeout() != null && false) {
+                long now = System.currentTimeMillis();
+                long end = (long) (now + (sql.getTimeout()/1000));
+
+                where = where.trim().isEmpty() ? "" : where + " AND ";
+                where += alias + ".ROWTIME BETWEEN " + now + " AND " + end;
+            }
             where = where.isEmpty() ? "" : " WHERE " + where;
+
             String limit = sql.getLimit() == null ? "" : " LIMIT " + sql.getLimit();
 
             Integer partitions = config.getKsql().getPartition();
