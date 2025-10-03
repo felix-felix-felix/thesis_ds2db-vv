@@ -110,8 +110,8 @@ services:
     depends_on:
       - kafka
     volumes:
-      - ./data2:/app/data
-      - ./data/tpch:/tmp/data
+      - ./data:/app/data
+      - ./data2/tpch:/tmp/data
     networks:
       ds2db-network:
         aliases:
