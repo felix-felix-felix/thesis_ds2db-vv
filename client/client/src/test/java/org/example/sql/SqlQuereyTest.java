@@ -174,6 +174,7 @@ public class SqlQuereyTest {
         assertEquals("a.price", query.getWhere().getConditions().get(1).getLeftVar().getName());
     }
 
+
     @Test
     public void testJoinOnlyIfNotLiteral() {
         String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
@@ -193,6 +194,26 @@ public class SqlQuereyTest {
         Variable literalVar = query.getWhere().getConditions().get(1).getRightVar();
         assertTrue(literalVar.isLiteral());
         assertEquals("'abc'", literalVar.getName());
+    }
+    @Test
+    public void testJoinOnlyIfNotLiteralUppercase() {
+        String sql = "SELECT a.id, b.name FROM kafka.sales.orders AS a, postgres.pgdb.products AS b " +
+                "WHERE a.product_id = b.id AND b.name != 'ABC' LIMIT 1";
+        SqlQuerey query = new SqlQuerey(sql);
+
+        // Join condition exists
+        Join join = query.getJoin();
+        assertNotNull(join);
+        assertEquals("a.product_id", join.getLeftVar().getName());
+        assertEquals("b.id", join.getRightVar().getName());
+
+        // WHERE still includes both
+        assertEquals(2, query.getWhere().getConditions().size());
+
+        // Literal condition parsed correctly
+        Variable literalVar = query.getWhere().getConditions().get(1).getRightVar();
+        assertTrue(literalVar.isLiteral());
+        assertEquals("'ABC'", literalVar.getName());
     }
 
     @Test

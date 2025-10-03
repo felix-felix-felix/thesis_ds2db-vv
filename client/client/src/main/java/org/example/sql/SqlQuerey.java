@@ -363,8 +363,8 @@ public class SqlQuerey implements Sql{
                     String left = parts.get(0);
                     String right = parts.get(1);
                     String op = opMatcher.group();
-                    System.out.println(left);
-                    System.out.println(right);
+                    //System.out.println(left);
+                    //System.out.println(right);
 
                     Variable leftVar = new Variable(left);
 

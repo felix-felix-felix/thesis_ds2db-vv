@@ -67,7 +67,7 @@ public class Variable {
         return Objects.hash(name, alias, type);
     }
     public String getName() {
-        return prefix.isEmpty() ?  name.toLowerCase() : (prefix + "." + name.toLowerCase());
+        return prefix.isEmpty() ?  (isLiteral ? name : name.toLowerCase()) : (prefix + "." + (isLiteral ? name : name.toLowerCase()));
     }
     public String getAlias() {
         return alias;
@@ -76,7 +76,7 @@ public class Variable {
         return prefix;
     }
     public String getNameWithoutPrefix() {
-        return name.toLowerCase();
+        return (isLiteral ? name : name.toLowerCase());
     }
     public String getType() {
         return type;
@@ -86,6 +86,6 @@ public class Variable {
     }
     @Override
     public String toString() {
-        return alias != null ? name.toLowerCase() + " AS " + alias : name.toLowerCase();
+        return alias != null ? (isLiteral ? name : name.toLowerCase()) + " AS " + alias : (isLiteral ? name : name.toLowerCase());
     }
 }
