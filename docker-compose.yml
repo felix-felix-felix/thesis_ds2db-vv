@@ -111,7 +111,7 @@ services:
       - kafka
     volumes:
       - ./data:/app/data
-      - ./data/kafka_data:/tmp/data
+      - ./data2/tpch:/tmp/data
     networks:
       ds2db-network:
         aliases:
@@ -234,11 +234,12 @@ services:
       - ./postgresql/scripts/setup/init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./postgresql/scripts/setup:/src
       - ./postgresql/scripts:/src
-      - ./data/psql_data:/tmp/data
+      - ./data2/tpch:/tmp/data
 
   trino:
     image: trinodb/trino:latest
     container_name: trino
+    user: root
     ports:
       - "8080:8080"
     volumes:
