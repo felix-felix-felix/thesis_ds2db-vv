@@ -3,9 +3,11 @@ package org.example.decisionModule;
 import org.example.conf.StreamTopicTable;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
+import org.example.sql.Subquery;
 import org.example.sql.Table;
 import org.example.stat.Statistics;
 import org.example.stat.collectors.ColumnStats;
+import org.example.stat.collectors.Stat;
 import org.example.util.Pair;
 import org.example.util.TraficCaptures;
 import org.slf4j.LoggerFactory;
@@ -28,7 +30,8 @@ public class DecisionModule {
         Table targetTable = null;
         JoinType joinType = null;
 
-        ColumnStats statStream;
+        statistics.requestStat(sqlQuerey);
+        Stat statStream;
         Table stream = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftSource() : sqlQuerey.getJoin().getRightSource();
         String streamVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix();
         String streamSystem = stream.getSystem();
@@ -37,12 +40,21 @@ public class DecisionModule {
         log.debug("requesting stats for {} {}-{} {}-{}", stream.getSystem(), stream.getName(), streamTopicTable.getTopic(stream.getName()), streamVar, streamTopicTable.getColumn(stream.getName(),streamVar));
         statistics.requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
         statStream = statistics.getStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
-
-        ColumnStats statTable;
+        Subquery streamQuery = sqlQuerey.getSubquery().stream().filter(s->s.getSource().getSystem().equals(streamSystem)).findFirst().orElse(null);
+        Stat streamQueryStat = statistics.getStat(streamQuery);
+        Stat statTable;
         Table table =  sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightSource() : sqlQuerey.getJoin().getLeftSource();
         String tableVar = sqlQuerey.getJoin().getLeftSource().isStream() ? sqlQuerey.getJoin().getRightVar().getNameWithoutPrefix() : sqlQuerey.getJoin().getLeftVar().getNameWithoutPrefix();
         statistics.requestStat(table.getSystem(), table.getName(), tableVar);
         statTable = statistics.getStat(table.getSystem(), table.getName(), tableVar);
+        Subquery tableQuery = sqlQuerey.getSubquery().stream().filter(s-> s.getSource().getSystem().equals(table.getSystem())).findFirst().orElse(null);
+        Stat tableQueryStat = statistics.getStat(tableQuery);
+        log.info("stream stat : {}", statTable);
+        log.info("stream query stat : {}", streamQueryStat);
+        log.info("table stat : {}", statTable);
+        log.info("table query stat : {}", tableQueryStat);
+
+        log.info("universal stat : {}", statistics.getUniversalStat().toString());
 
         if (statStream != null && statTable != null) {
             try {

@@ -2,7 +2,7 @@ package org.example.stat.collectors;
 
 import java.util.Map;
 
-public class ColumnStats {
+public class ColumnStats implements Stat {
     public long rowCount;
     public Double avg;
     public long distinctCount;

@@ -3,6 +3,9 @@ package org.example.stat;
 import io.vertx.core.logging.LoggerFactory;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.example.conf.StreamTopicTable;
+import org.example.sql.SqlQuerey;
+import org.example.sql.Subquery;
+import org.example.sql.Table;
 import org.example.stat.collectors.*;
 import org.example.connection.Executor;
 
@@ -35,6 +38,22 @@ public class Statistics {
         return postgresStat;
     }
 
+    public void requestStat(SqlQuerey sqlQuery) {
+        for (Subquery subquery : sqlQuery.getSubquery()){
+            String system = subquery.getSource().getSystem();
+            switch (system.toLowerCase()) {
+                case "postgres":
+                case "postgresql":
+                   postgresStat.collectStats(subquery);
+                   break;
+               case "kafka":
+                   kafkaStat.calcQueryStats(subquery);
+                   break;
+               default:
+                   log.warn("Unsupported system {}", system);
+            }
+        }
+    }
 
     public void requestStat(String system, String table) {
         log.info(String.format("Requesting monitoring %s table %s", system, table));
@@ -96,17 +115,20 @@ public class Statistics {
         }
     }
 
-    public ColumnStats getStat(String system, String table, String col) {
+    public Stat getStat(Subquery sqlQuery) {
+        return universalStat.getStat(sqlQuery);
+    }
+    public Stat getStat(String system, String table, String col) {
         waitForStat(system, table, col, 15);
         return universalStat.getStat(system, table, col);
     }
 
-    public ColumnStats getStat(String system, String table, Integer position) {
+    public Stat getStat(String system, String table, Integer position) {
         waitForStat(system, table, position, 50);
         return universalStat.getStat(system, table, position);
     }
 
-    public List<ColumnStats> getStat(String system, String table, List<Integer> positions) {
+    public List<Stat> getStat(String system, String table, List<Integer> positions) {
         waitForStats(system, table, positions, 15);
         return positions.stream()
                 .map(p -> universalStat.getStat(system, table, p))

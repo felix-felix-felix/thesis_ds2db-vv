@@ -2,6 +2,7 @@ package org.example.stat.collectors;
 
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
+import org.example.sql.Subquery;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
@@ -9,9 +10,8 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class KafkaStat {
 
@@ -26,8 +26,11 @@ public class KafkaStat {
         this.universalStat = universalStat;
         this.executor = executor;
     }
+    public boolean isMonitored(String topic) {
+        return this.monitored.containsKey(topic);
+    }
     public void monitorCol(String topic) {
-        if (!this.monitored.containsKey(topic)) {
+        if (!isMonitored(topic)) {
             this.monitored.computeIfAbsent(topic, k -> new KafkaTopicStat(universalStat, topic, executor.getKafkaConsumer(topic)));
         }
         int records = monitored.get(topic).getKafkaConsumer().getNParts();
@@ -35,6 +38,14 @@ public class KafkaStat {
         for (int i = 0; i < records; i++) {
             monitorCol(topic, i);
         }
+    }
+    public void calcQueryStats(Subquery sql) {
+        String topic = sql.getSource().getName();
+        if (!isMonitored(topic)) {
+            this.monitored.computeIfAbsent(topic, k -> new KafkaTopicStat(universalStat, topic, executor.getKafkaConsumer(topic)));
+        }
+        this.monitored.get(topic).calcQueryStats(sql);
+
     }
     public void monitorCol(String topic, String col) {
 
@@ -96,12 +107,13 @@ public class KafkaStat {
         private final String topic;
         private volatile boolean monitoring = false;
         private final List<Integer> positions = Collections.synchronizedList(new ArrayList<>());
-        private final List<List<String>> buffer = Collections.synchronizedList(new ArrayList<>());
+        private List<List<String>> buffer = Collections.synchronizedList(new ArrayList<>());
         public boolean conceptDrift;
         private double driftThreshold = 0.1;
         private Duration pollDuration;
         private final Duration minPollDuration = Duration.ofMillis(100);
         private final Duration maxPollDuration = Duration.ofSeconds(10);
+        private Double rowsPerSecond;
         private float pollRate;
         private final float minPollRate = 0.1f;
         private final float maxPollRate = 10.0f;
@@ -137,8 +149,6 @@ public class KafkaStat {
             return this.positions.isEmpty();
         }
 
-
-
         private void startMonitoring() {
             monitoring = true;
             monitorPool.submit(this::monitorStream);
@@ -148,19 +158,35 @@ public class KafkaStat {
             monitoring = false;
         }
 
+        public void calcQueryStats(Subquery sql) {
+            if ((sql.getTimeout() == null) || (rowsPerSecond == null)) {
+                return;
+            }
+            Float timeout = sql.getTimeout();
+            long rows = (long) (timeout * rowsPerSecond);
+            int width = sql.getSelect().size();
+            long sizeBytes = (long) (width * rows);
+            double executionTimeMs = (double) sql.getTimeout();
+            QueryStats qs = new QueryStats(rows, width, sizeBytes, executionTimeMs);
+            universalStat.putStat(sql.getSource().getSystem(), sql.getSource().getName(), sql, qs);
+        }
         private void collectStats() {
             //log.info("Collecting stats for {} positions {}", this.topic, this.positions);
             //System.out.println("Collecting stats, key positions: " + keyPositions);
-            List<List<String>> records = kafkaConsumer.streamRecords(pollDuration, positions)
+            buffer = kafkaConsumer.streamRecords(pollDuration, positions)
                     .collect(Collectors.toList());
 
+        }
 
+        private void calcStats() {
             Map<Integer, List<Double>> numericValues = new HashMap<>();
             Map<Integer, Map<String, Integer>> frequencyMap = new HashMap<>();
             Map<Integer, Integer> nullCount = new HashMap<>();
 
-            records.forEach(row -> {
+            AtomicInteger numRecords = new AtomicInteger();
+            buffer.forEach(row -> {
                 for (int i = 0; i < positions.size(); i++) {
+                    numRecords.getAndIncrement();
                     int pos = positions.get(i);
                     String val = row.get(i);
 
@@ -181,8 +207,9 @@ public class KafkaStat {
                     }
                 }
             });
+            rowsPerSecond = (double) numRecords.get() / pollDuration.toSeconds();
             if(debug) {
-                log.info("Collected stats for {} positions {} records len {}", this.topic, this.positions, records.size());
+                log.info("Collected stats for {} positions {} buffer len {}", this.topic, this.positions, buffer.size());
             }
             for (Integer pos : numericValues.keySet()) {
                 //log.debug(pos + " " + numericValues.get(pos));
@@ -233,20 +260,22 @@ public class KafkaStat {
             }
         }
 
+
         private void monitorStream() {
             Map<String, Double> previousAverages = new HashMap<>();
             while (monitoring) {
                 try {
                     collectStats();
+                    calcStats();
                     //log.debug("Stats collected");
                     conceptDrift = false;
 
-                    List<Pair<String,ColumnStats>> stats = universalStat.getSourceStat("kafka");
-                    for (Pair<String, ColumnStats> statsPair : stats) {
+                    List<Pair<String, Stat>> stats = universalStat.getSourceStat("kafka");
+                    for (Pair<String, Stat> statsPair : stats) {
                         String name = statsPair.getFirst();
-                        ColumnStats stat = statsPair.getSecond();
+                        Stat stat = statsPair.getSecond();
                         //log.info(stat.toString());
-                        if (stat.avg != null) {
+                        if (stat.getAvg()!= null) {
                             double currentAvg = stat.getAvg();
 
                             if (previousAverages.containsKey(name)) {
