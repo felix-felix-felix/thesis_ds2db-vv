@@ -1,0 +1,17 @@
+% Evaluation
+To evaluate the performance of our proposed system, we ran queries against Trino
+and compared execution times and the amount of data transferred. To make
+the results more comparable and less dependent on the current stream content,
+we simultaneously sent the same query to both Trino and our client. Execution
+time was measured in milliseconds as the time until the first result arrived after
+query submission. Network traffic was measured as the sum of data transferred
+between the client (or Trino) and the underlying nodes, as well as traffic exchanged between nodes. Traffic within the network was monitored via the Docker network
+API, while execution time was measured directly by the client.
+The query sent to Trino was also issued by the client, which communicated with
+a Docker container running Trino. For the experiment, we used a set of predefined
+queries (reference/link here). As input data, we employed the TPC-H benchmark,
+where the lineitem and customer tables were loaded into the DBMS, and the
+orders table was streamed via the SPE. All queries were written in Felix SQL
+and consisted of joins between either the lineitem or the customer table and the
+orders stream. Each query contained only one join between two nodes, with only
+one table accessed per node.

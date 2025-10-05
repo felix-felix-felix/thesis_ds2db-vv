@@ -11,6 +11,7 @@ import org.example.sql.Variable;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -231,7 +232,16 @@ public class KafkaStat {
             int matchedRows = 0;
 
             int bufferSize = 0;
+            long rowsSize = 0L;
             for (List<String> row : buffer) {
+                long rowSize = 0L;
+                for (int i : positions) {
+                    if (i < row.size()) {
+                        String col = row.get(i);
+                        rowSize += col.getBytes(StandardCharsets.UTF_8).length ;
+                    }
+                }
+                rowsSize += rowSize;
                 boolean matched = true;
                 for (Pair<Pair<Integer, String>, String> pair : varsLiteralPairs) {
                     Pair<Integer,String> p = pair.getFirst();
@@ -273,12 +283,27 @@ public class KafkaStat {
                 rowsPerSecond = 1.0;
                 bufferSize = 1;
             }
+            long millis = pollDuration.toMillis();
+            if (millis <= 0) {
+                millis = 1;
+            }
+            double rps = (bufferSize * 1000.0) / millis;
+            if (rps > Double.MAX_VALUE) {
+                rps = Double.MAX_VALUE;
+            } else if (rps < 0) {
+                rps = 0.0;
+            }
 
-            double estimatedRows = timeout * rowsPerSecond * ((double) matchedRows / bufferSize);
+            rowsPerSecond = rps;
 
-            long rows = Math.min((long) estimatedRows, Long.MAX_VALUE);
-            int width = sql.getSelect().size();
-            long sizeBytes = Math.min((long) width * rows, Long.MAX_VALUE);
+            double matchedRowsPercentage = matchedRows / (double) bufferSize;
+            double expectedRowsOneSecond = matchedRowsPercentage * rowsPerSecond;
+
+            double estimatedRows = expectedRowsOneSecond * timeout.doubleValue();
+            log.info(String.format("Matched %d rows in buffer of size %d %.2f, expecting %.2f rows per second, %.2f in total with timout %.2f", matchedRows, bufferSize, matchedRowsPercentage, expectedRowsOneSecond, estimatedRows, timeout));
+            long rows = (long) Math.min( estimatedRows, Long.MAX_VALUE);
+            int width = bufferSize > 0 ? (int) rowsSize / bufferSize : 0;
+            long sizeBytes = (long) Math.min( width * rows, Long.MAX_VALUE);
             double executionTimeMs = timeout;
             QueryStats qs = new QueryStats(rows, width, sizeBytes, executionTimeMs);
             universalStat.putStat(sql.getSource().getSystem(), sql.getSource().getName(), sql, qs);
@@ -319,7 +344,6 @@ public class KafkaStat {
                     }
                 }
             });
-            rowsPerSecond = (double) numRecords.get() / pollDuration.toSeconds();
             if(debug) {
                 log.info("Parsed stats for {} positions {} buffer len {}", this.topic, this.positions, buffer.size());
             }
