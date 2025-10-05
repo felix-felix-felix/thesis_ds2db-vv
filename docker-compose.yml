@@ -23,6 +23,7 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       EXECUTION_ENV: "docker_container"
+      DEFAULT_TIMEOUT: "60"
       SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
       CONNECTOR_NAME: "jdbc_postgres_source"
       POSTGRES_HOST: "postgres"
@@ -111,7 +112,8 @@ services:
       - kafka
     volumes:
       - ./data:/app/data
-      - ./data2/tpch:/tmp/data
+      #- ./data2/tpch:/tmp/data
+      - ./data/kafka_data:/tmp/data
     networks:
       ds2db-network:
         aliases:
@@ -234,7 +236,8 @@ services:
       - ./postgresql/scripts/setup/init.sql:/docker-entrypoint-initdb.d/init.sql
       - ./postgresql/scripts/setup:/src
       - ./postgresql/scripts:/src
-      - ./data2/tpch:/tmp/data
+      - ./data/psql_data:/tmp/data
+      #- ./data2/tpch:/tmp/data
 
   trino:
     image: trinodb/trino:latest

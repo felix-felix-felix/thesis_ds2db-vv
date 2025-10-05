@@ -8,11 +8,12 @@ public class QueryStats implements Stat {
     private final long sizeBytes;
     private final double executionTimeMs;
 
-    public QueryStats(long rows, int width, long sizeBytes, double executionTimeMs) {
-        this.rows = rows;
-        this.width = width;
-        this.sizeBytes = sizeBytes;
-        this.executionTimeMs = executionTimeMs;
+
+    public QueryStats(Long rows, Integer width, Long sizeBytes, Double executionTimeMs) {
+        this.rows = rows != null ? rows : 0L;
+        this.width = width != null ? width : 0;
+        this.sizeBytes = sizeBytes != null ? sizeBytes : 0L;
+        this.executionTimeMs = executionTimeMs != null ? executionTimeMs : 0.0;
     }
 
     @Override

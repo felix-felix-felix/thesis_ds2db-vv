@@ -6,10 +6,18 @@ import java.util.List;
 import java.util.Map;
 
 public class StreamTopicTable {
+
+    private static final StreamTopicTable INSTANCE = new StreamTopicTable();
+
     private final Map<String, String> topicsTable = new HashMap<>();
     private final Map<String, Map<Integer, String>> topicsTableColums = new HashMap<>();
 
-    public void KafkaTopicTable() {}
+    private StreamTopicTable() {}
+
+    public static StreamTopicTable getInstance() {
+        return INSTANCE;
+    }
+
 
     public void addTable(String topic, String table) {
         topicsTable.put(table, topic );

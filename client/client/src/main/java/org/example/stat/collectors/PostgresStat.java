@@ -181,7 +181,9 @@ public class PostgresStat {
 
         try (Connection conn = executor.getConnection();
              Statement stmt = conn.createStatement()) {
-            stmt.executeQuery("EXPLAIN (ANALYZE, BUFFERS) " + sql.toString());
+            String query ="EXPLAIN (ANALYZE, BUFFERS) " + sql.toString();
+            log.info("sql: {}", query);
+            stmt.executeQuery(query);
 
             try (ResultSet rs = stmt.getResultSet()) {
                 while (rs.next()) {
@@ -206,6 +208,9 @@ public class PostgresStat {
 
         } catch (SQLException e) {
             log.error(e.getMessage());
+        }
+        if (rows == null || width == null || sizeBytes == null || executionTimeMs == null) {
+            log.warn("No rows or width or size bytes found {} rows:{} width:{} sizeBytes:{} executionTimeMs:{}", sql.toString(), rows, width, sizeBytes, executionTimeMs);
         }
         QueryStats qs = new QueryStats(rows, width, sizeBytes, executionTimeMs);
         universalStat.putStat(sql.getSource().getSystem(), sql.getSource().getName(), sql, qs);

@@ -90,8 +90,8 @@ public class Subquery implements Sql {
     public String toString() {
         String select = variables.stream().map(Variable::getNameWithoutPrefix).collect(Collectors.joining(", "));
         String from = getFrom().getFirst().getName();
-        String where = getWhere().toString();
-        String limit = getLimit() != null ? "\nLIMIT " + getLimit().toString() : "";
-        return String.format("SELECT %s FROM %s WHERE %s%s", select, from, where, limit);
+        String where = getWhere() != null && !getWhere().toString().trim().isEmpty() ? " WHERE " + getWhere().toString() + " " : "";
+        String limit = getLimit() != null ? " LIMIT " + getLimit().toString() : "";
+        return String.format("SELECT %s FROM %s%s%s", select, from, where, limit);
     }
 }

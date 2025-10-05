@@ -209,7 +209,7 @@ public class SqlQuerey implements Sql{
         return subquery;
     }
     public Integer getLimit() {
-        return limit == null ? config.getMaxTimeOut() : min(limit, config.getMaxTimeOut());
+        return limit;
     }
     public Float getTimeout() {
         return timeout;
@@ -424,6 +424,8 @@ public class SqlQuerey implements Sql{
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             this.timeout = Float.parseFloat(matcher.group(1));
+        } else {
+            this.timeout = config.getDefaultTimeOut();
         }
     }
     public String toStringTrino() {

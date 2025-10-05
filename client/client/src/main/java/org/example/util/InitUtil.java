@@ -1,5 +1,6 @@
 package org.example.util;
 
+import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 
@@ -12,11 +13,11 @@ import java.util.Random;
 
 public class InitUtil {
     private static Executor executor;
-    private static StreamTopicTable streamTopicTable;
+    private static StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
+    static Config config = new Config();
 
-    public InitUtil(Executor executor, StreamTopicTable streamTopicTable) {
+    public InitUtil(Executor executor) {
         this.executor = executor;
-        this.streamTopicTable = streamTopicTable;
     }
 
 
@@ -204,12 +205,22 @@ public class InitUtil {
                     L_COMMENT      VARCHAR(44),
                     PRIMARY KEY (L_ORDERKEY, L_LINENUMBER)
                 );""");
-        queries.add("""
+        if (config.isInIdea()){
+
+            queries.add("""
                 COPY CUSTOMER FROM '/tmp/data/customer_cleaned.tbl'
                 WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
-        queries.add("""
+            queries.add("""
                 COPY LINEITEM FROM '/tmp/data/lineitem_cleaned.tbl'
                 WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
+        } else {
+            queries.add("""
+                COPY CUSTOMER FROM '/tmp/data/customer_cleaned.tbl'
+                WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
+            queries.add("""
+                COPY LINEITEM FROM '/tmp/data/lineitem_cleaned.tbl'
+                WITH (FORMAT csv, DELIMITER '|', NULL '', HEADER false);""");
+        }
         for (String query : queries) {
             executor.execute("postgres", query);
         }

@@ -2,7 +2,8 @@
 SELECT l.l_orderkey, l.l_quantity, o.o_totalprice
 FROM postgresql.pgdb.lineitem AS l
          JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
-    LIMIT 500;
+    LIMIT 500
+TIMEOUT 50.0;
 
 -- 2
 SELECT o.o_orderstatus, l.l_partkey

@@ -707,9 +707,9 @@ public class DelegationEngine {
                 String fromSource = tableName + (fromSourceAlias == null || fromSourceAlias.isEmpty() ? "" : " AS " + fromSourceAlias);
 
                 String from = fromTarget;
-                String where = (query.getWhere(true) != null) ? "WHERE " + query.getWhere(true) : "";
+                String where = (!query.getWhere(true).trim().isEmpty()) ? "WHERE " + query.getWhere(true) : "";
                 if (query.getJoinTarget().getSystem().equals("postgresql") && query.getTimeout() != null) {
-                    where += where.trim().isEmpty() && !where.trim().equals("WHERE") ? "WHERE " : " AND ";
+                    where += where.trim().isEmpty() ? "WHERE " : " AND ";
                     where += String.format(
                             "to_timestamp(%s.event_ts / 1000.0) BETWEEN NOW() - INTERVAL '%s seconds' AND NOW()",
                             query.getJoinSource().getAlias(),

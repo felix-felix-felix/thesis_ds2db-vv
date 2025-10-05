@@ -1,8 +1,13 @@
 package org.example.stat.collectors;
 
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
+import org.example.sql.Condition;
+import org.example.sql.Conditions;
 import org.example.sql.Subquery;
+import org.example.sql.Variable;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
@@ -12,6 +17,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class KafkaStat {
 
@@ -21,6 +28,7 @@ public class KafkaStat {
     private final Map<String, KafkaTopicStat> monitored = new HashMap<>();
     private final UniversalStat universalStat;
     private final Executor executor;
+    private final StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
 
     public KafkaStat(UniversalStat universalStat, Executor executor) {
         this.universalStat = universalStat;
@@ -40,8 +48,11 @@ public class KafkaStat {
         }
     }
     public void calcQueryStats(Subquery sql) {
-        String topic = sql.getSource().getName();
+        String table = sql.getSource().getName();
+        String topic = streamTopicTable.getTopic(table);
+        log.debug("calcQueryStats table {} topic {}", table, topic);
         if (!isMonitored(topic)) {
+            log.debug("topic {} is not monitored", topic);
             this.monitored.computeIfAbsent(topic, k -> new KafkaTopicStat(universalStat, topic, executor.getKafkaConsumer(topic)));
         }
         this.monitored.get(topic).calcQueryStats(sql);
@@ -120,6 +131,7 @@ public class KafkaStat {
         private final float adjustmentFactor = 0.9f;
         private final ExecutorService monitorPool = Executors.newCachedThreadPool();
         private boolean debug = false;
+        private static StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
 
         KafkaTopicStat(UniversalStat universalStat, String topic, KafkaConsumer kafkaConsumer) {
             this.universalStat = universalStat;
@@ -158,24 +170,124 @@ public class KafkaStat {
             monitoring = false;
         }
 
-        public void calcQueryStats(Subquery sql) {
-            if ((sql.getTimeout() == null) || (rowsPerSecond == null)) {
-                return;
+        public boolean matchNum(String first, String second, String operator){
+            try {
+                double firstNum = Double.parseDouble(first);
+                double secondNum = Double.parseDouble(second);
+                switch (operator) {
+                    case ">":
+                        return firstNum > secondNum;
+                    case "<":
+                        return firstNum < secondNum;
+                    case ">=":
+                        return firstNum >= secondNum;
+                    case "<=":
+                        return firstNum <= secondNum;
+                    default:
+                        return false;
+                }
+            } catch (NumberFormatException e) {
+                return false;
             }
+        }
+        public void calcQueryStats(Subquery sql) {
+            if ((rowsPerSecond == null)) {
+                try {
+                    Thread.sleep(pollDuration.toMillis());
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+            String table = sql.getSource().getName();
+            String topic = streamTopicTable.getTopic(table);
+            List<Condition> cons = sql.getWhere().getConditions();
+
+// Pair: ((leftVar, rightVar), operator)
+            Stream<Pair<Pair<Variable, Variable>, String>> varPairs = cons.stream()
+                    .map(c -> new Pair<>(new Pair<>(c.getLeftVar(), c.getRightVar()), c.getOperator()));
+
+            List<Pair<Pair<Integer, String>, String>> varsLiteralPairs = varPairs
+                    .filter(p -> p.getFirst().getSecond().isLiteral())
+                    .map(p -> new Pair<>(
+                            new Pair<>(
+                                    streamTopicTable.getColumn(topic, p.getFirst().getFirst().getName()),
+                                    p.getFirst().getSecond().getName()
+                            ),
+                            p.getSecond()
+                    ))
+                    .collect(Collectors.toList());
+
+            List<Pair<Pair<Integer, Integer>, String>> varsVarsPairs = cons.stream()
+                    .filter(c -> !c.getRightVar().isLiteral()) // now exclude literals
+                    .map(c -> new Pair<>(
+                            new Pair<>(
+                                    streamTopicTable.getColumn(topic, c.getLeftVar().getName()),
+                                    streamTopicTable.getColumn(topic, c.getRightVar().getName())
+                            ),
+                            c.getOperator()
+                    ))
+                    .collect(Collectors.toList());
+
+            int matchedRows = 0;
+
+            int bufferSize = 0;
+            for (List<String> row : buffer) {
+                boolean matched = true;
+                for (Pair<Pair<Integer, String>, String> pair : varsLiteralPairs) {
+                    Pair<Integer,String> p = pair.getFirst();
+                    String operator = pair.getSecond();
+                    switch (operator) {
+                        case "=":
+                            matched &= row.get(p.getFirst()).equals(p.getSecond());
+                            break;
+                        case "!=":
+                            matched &= !row.get(p.getFirst()).equals(p.getSecond());
+                            break;
+                        default:
+                            matched &= matchNum(row.get(p.getFirst()), p.getSecond(), operator);
+                    }
+                }
+                for (Pair<Pair<Integer, Integer>, String> pair : varsVarsPairs) {
+                    Pair<Integer,Integer> p = pair.getFirst();
+                    String operator = pair.getSecond();
+                    switch (operator) {
+                        case "=":
+                            matched &= row.get(p.getFirst()).equals(row.get(p.getSecond()));
+                            break;
+                        case "!=":
+                            matched &= !row.get(p.getFirst()).equals(row.get(p.getSecond()));
+                            break;
+                        default:
+                            matched &= matchNum(row.get(p.getFirst()), row.get(p.getSecond()), operator);
+                    }
+                }
+                if (matched) {
+                    matchedRows++;
+                }
+                bufferSize++;
+            }
+
             Float timeout = sql.getTimeout();
-            long rows = (long) (timeout * rowsPerSecond);
+            if (timeout == null || rowsPerSecond == null || bufferSize <= 0) {
+                timeout = 0.0f;
+                rowsPerSecond = 1.0;
+                bufferSize = 1;
+            }
+
+            double estimatedRows = timeout * rowsPerSecond * ((double) matchedRows / bufferSize);
+
+            long rows = Math.min((long) estimatedRows, Long.MAX_VALUE);
             int width = sql.getSelect().size();
-            long sizeBytes = (long) (width * rows);
-            double executionTimeMs = (double) sql.getTimeout();
+            long sizeBytes = Math.min((long) width * rows, Long.MAX_VALUE);
+            double executionTimeMs = timeout;
             QueryStats qs = new QueryStats(rows, width, sizeBytes, executionTimeMs);
             universalStat.putStat(sql.getSource().getSystem(), sql.getSource().getName(), sql, qs);
         }
         private void collectStats() {
-            //log.info("Collecting stats for {} positions {}", this.topic, this.positions);
+            log.info("Collecting stats for {} positions {}", this.topic, this.positions);
             //System.out.println("Collecting stats, key positions: " + keyPositions);
-            buffer = kafkaConsumer.streamRecords(pollDuration, positions)
+            buffer = kafkaConsumer.streamRecords(pollDuration)
                     .collect(Collectors.toList());
-
         }
 
         private void calcStats() {
@@ -188,7 +300,7 @@ public class KafkaStat {
                 for (int i = 0; i < positions.size(); i++) {
                     numRecords.getAndIncrement();
                     int pos = positions.get(i);
-                    String val = row.get(i);
+                    String val = row.get(pos);
 
                     if (val == null) {
                         nullCount.put(pos, nullCount.getOrDefault(pos, 0) + 1);
@@ -209,7 +321,7 @@ public class KafkaStat {
             });
             rowsPerSecond = (double) numRecords.get() / pollDuration.toSeconds();
             if(debug) {
-                log.info("Collected stats for {} positions {} buffer len {}", this.topic, this.positions, buffer.size());
+                log.info("Parsed stats for {} positions {} buffer len {}", this.topic, this.positions, buffer.size());
             }
             for (Integer pos : numericValues.keySet()) {
                 //log.debug(pos + " " + numericValues.get(pos));

@@ -37,11 +37,10 @@ import org.slf4j.LoggerFactory;
 public class Main {
     static Config config = new Config();
     private static final Logger log = LoggerFactory.getLogger(Main.class);
-    static StreamTopicTable streamTopicTable = new StreamTopicTable();
     static Executor executor = new Executor();
-    static InitUtil initUtil = new InitUtil(executor, streamTopicTable);
+    static InitUtil initUtil = new InitUtil(executor);
     static Statistics statistics = new Statistics(executor);
-    static DecisionModule decisionModule = new DecisionModule(statistics, streamTopicTable);
+    static DecisionModule decisionModule = new DecisionModule(statistics);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
 
     public static void runTestScripts() {
