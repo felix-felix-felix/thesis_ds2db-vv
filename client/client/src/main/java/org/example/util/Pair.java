@@ -16,4 +16,7 @@ public class Pair<S, C> {
     public C getSecond() {
         return second;
     }
+    public String toString() {
+        return "(" + first + ", " + second + ")";
+    }
 }

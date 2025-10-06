@@ -23,7 +23,7 @@ public class Executor {
 
 
     private final ExecutorService asyncPool = Executors.newFixedThreadPool(
-            Math.max(4, Runtime.getRuntime().availableProcessors())
+            Math.max(8, Runtime.getRuntime().availableProcessors())
     );
 
     public Executor() {
@@ -34,7 +34,7 @@ public class Executor {
         return kafkaQueryExecutor;
     }
     public QueryExecutor getExecutor(String system) {
-        if (system.equals("postgres")) {
+        if (system.equals("postgres") || system.equals("postgresql")) {
             return postgresQueryExecutor;
         }
         if (system.equals("kafka")) {

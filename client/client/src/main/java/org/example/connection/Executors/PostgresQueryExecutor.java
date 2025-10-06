@@ -22,6 +22,8 @@ public class PostgresQueryExecutor implements QueryExecutor {
     private boolean connected = false;
 
 
+    private final Object updateLock = new Object();
+
 
 
     public PostgresQueryExecutor() {
@@ -68,13 +70,15 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
     @Override
     public List<Map<String, Object>> execute(String sql)  {
-        log.info("Executing query: {}", sql);
-        try {
-            return query(sql, false);
-        } catch (SQLException e) {
-            log.error(e.getMessage());
+        synchronized (updateLock) {
+            log.info("Executing query: {}", sql);
+            try {
+                return query(sql, false);
+            } catch (SQLException e) {
+                log.error(e.getMessage());
+            }
+            return null;
         }
-        return null;
     }
 
     @Override
@@ -85,12 +89,12 @@ public class PostgresQueryExecutor implements QueryExecutor {
     @Override
     public List<String> getKeys(String table) {
         String sql = """
-        SELECT a.attname
-        FROM   pg_index i
-        JOIN   pg_attribute a ON a.attrelid = i.indrelid
-                             AND a.attnum = ANY(i.indkey)
-        WHERE  i.indrelid = ?::regclass
-        AND    i.indisprimary;
+   SELECT c.column_name, c.data_type
+   FROM information_schema.table_constraints tc
+   JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_name)
+   JOIN information_schema.columns AS c ON c.table_schema = tc.constraint_schema
+     AND tc.table_name = c.table_name AND ccu.column_name = c.column_name
+   WHERE constraint_type = 'PRIMARY KEY' and tc.table_name = ?;
         """;
 
         List<String> keys = new ArrayList<>();
@@ -101,7 +105,7 @@ public class PostgresQueryExecutor implements QueryExecutor {
             stmt.setString(1, table);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    keys.add(rs.getString("attname"));
+                    keys.add(rs.getString("column_name"));
                 }
             }
 
@@ -113,8 +117,27 @@ public class PostgresQueryExecutor implements QueryExecutor {
     }
 
     @Override
+    public int tableCount(String table) {
+        synchronized (updateLock) {
+            String sql = "SELECT COUNT(*) FROM " + table;
+
+            try (Connection conn = getConnection();
+                 Statement stmt = conn.createStatement();
+                 ResultSet rs = stmt.executeQuery(sql)) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+            return -1;
+        }
+    }
+
+    @Override
     public List<Pair<String, String>> getDatatypes(String table, List<String> variables) {
         if (variables == null || variables.isEmpty()) return List.of();
+
 
         String placeholders = variables.stream()
                 .map(v -> "?")
@@ -124,30 +147,44 @@ public class PostgresQueryExecutor implements QueryExecutor {
         SELECT column_name, data_type
         FROM information_schema.columns
         WHERE table_name = ?
-        AND column_name IN (%s)
+        AND column_name ILIKE ANY (ARRAY[%s])
         """.formatted(placeholders);
 
-        List<Pair<String, String>> datatypes = new ArrayList<>();
+        Map<String, Pair<String, String>> datatypes = new HashMap<>();
 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, table);
+
             for (int i = 0; i < variables.size(); i++) {
-                stmt.setString(i + 2, variables.get(i));
+                stmt.setString(i + 2, variables.get(i).toUpperCase());
             }
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    datatypes.add(new Pair<>(rs.getString("column_name"), rs.getString("data_type")));
+
+                    String colName = rs.getString("column_name");
+                    String dataType = rs.getString("data_type");
+                    log.debug("colName: {}, dataType: {}", colName, dataType);
+                    datatypes.put(colName.toLowerCase(), new Pair<>(colName, dataType));
                 }
+            } catch (SQLException e) {
+                log.error(e.getMessage());
             }
 
         } catch (SQLException e) {
             log.error("Failed to get primary keys for table: " + table, e);
         }
 
-        return datatypes;
+        List<Pair<String, String>> orderedResult = new ArrayList<>();
+        for (String var : variables) {
+            Pair<String, String> pair = datatypes.get(var.toLowerCase());
+            if (pair != null) {
+                orderedResult.add(pair);
+            }
+        }
+        return orderedResult;
     }
 
     @Override
@@ -164,7 +201,6 @@ public class PostgresQueryExecutor implements QueryExecutor {
                      ResultSet.TYPE_SCROLL_INSENSITIVE,
                      ResultSet.CONCUR_READ_ONLY
              )) {
-
             sql = sql.trim();
 
             if (sql.toUpperCase().startsWith("SELECT")) {
@@ -215,11 +251,15 @@ public class PostgresQueryExecutor implements QueryExecutor {
 
 
     public int executeUpdate(String sql) throws SQLException {
-        try (Connection connection = getConnection();
+        synchronized (updateLock) {
+            try (Connection connection = getConnection();
              Statement stmt = connection.createStatement()) {
+            connection.setAutoCommit(true);
+            log.debug("executing update: {}", sql);
             stmt.executeUpdate(sql);
+            log.debug("updated rows: {}", stmt.getUpdateCount());
         }
-        return 0;
+        return 0;}
     }
 
     public boolean executeGeneric(String sql) throws SQLException {

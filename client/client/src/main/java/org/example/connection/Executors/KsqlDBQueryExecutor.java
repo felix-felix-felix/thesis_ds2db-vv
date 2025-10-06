@@ -426,7 +426,6 @@ public List<Pair<String, String>> getDatatypes(String table, List<String> variab
 
     public boolean topicExists(String name) {
         try {
-
                 var topics = client.listTopics().get();
                 availableTopics = topics.stream().map(TopicInfo::getName).collect(Collectors.toSet());
                 log.debug("Available topics: " + availableTopics);
@@ -434,6 +433,37 @@ public List<Pair<String, String>> getDatatypes(String table, List<String> variab
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Failed to check topic existence for: " + name, e);
         }
+    }
+
+    @Override
+    public int tableCount(String table) {
+        if (!connected) {
+            connect();
+        }
+
+        String request = String.format("""
+    {
+        "ksql": "DESCRIBE %s;",
+        "streamsProperties": {}
+    }
+    """, table);
+
+        HttpPost post = new HttpPost(ksqlUrl + "/ksql");
+        post.setHeader("Content-Type", "application/json");
+        post.setEntity(new StringEntity(request, StandardCharsets.UTF_8));
+
+        try (CloseableHttpResponse response = httpClient.execute(post)) {
+            JsonNode root = objectMapper.readTree(response.getEntity().getContent());
+
+            JsonNode sourceDesc = root.get(0).get("sourceDescription");
+            if (sourceDesc != null && sourceDesc.has("fields") && sourceDesc.get("fields").size() > 0) {
+                return 1;
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to describe table: " + e.getMessage());
+        }
+
+        return 0;
     }
 
 

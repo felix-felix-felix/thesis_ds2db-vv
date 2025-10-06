@@ -2,6 +2,7 @@ package org.example.sql;
 
 import org.example.conf.Config;
 import org.example.connection.Executors.QueryExecutor;
+import org.example.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -174,8 +175,8 @@ public class SqlQuerey implements Sql{
     public String getWhere(boolean withPrefix) {
         if (withPrefix) {
             StringBuilder where = new StringBuilder();
-            List<Condition> conditions = getWhere().getConditions();
-            List<String> andOrs = getWhere().getAndOrs();
+            List<Condition> conditions = getWhere() != null ? getWhere().getConditions() : List.of();
+            List<String> andOrs = getWhere() != null ? getWhere().getAndOrs() : List.of();
             for (int i = 0; i < conditions.size(); i++) {
                 Condition condition = conditions.get(i);
                 String leftVar = condition.getLeftVar().getName();
@@ -192,6 +193,11 @@ public class SqlQuerey implements Sql{
     public Conditions getWhere() {
         return where;
     }
+
+    @Override
+    public void setWhere(Conditions conditions) {
+    }
+
     public String getWhereExsits() { return where.toString(); }
     public List<Variable> getGroupBy() {
         return groupBy;
@@ -203,7 +209,7 @@ public class SqlQuerey implements Sql{
         return subquery;
     }
     public Integer getLimit() {
-        return limit == null ? config.getMaxTimeOut() : min(limit, config.getMaxTimeOut());
+        return limit;
     }
     public Float getTimeout() {
         return timeout;
@@ -279,6 +285,9 @@ public class SqlQuerey implements Sql{
             Table leftTable = from.getFirst();
 
             join = new Join(leftTable, leftVar, rightTable, rightVar);
+            if (!from.contains(rightTable)) {
+                from.add(rightTable);
+            }
         }
     }
     /*
@@ -354,12 +363,15 @@ public class SqlQuerey implements Sql{
                     String left = parts.get(0);
                     String right = parts.get(1);
                     String op = opMatcher.group();
-                    System.out.println(left);
-                    System.out.println(right);
+                    //System.out.println(left);
+                    //System.out.println(right);
 
                     Variable leftVar = new Variable(left);
 
                     Variable rightVar;
+                    if (right.trim().endsWith(";")) {
+                        right = right.substring(0, right.length() - 1);
+                    }
                     if ((right.startsWith("'") && right.endsWith("'")) || right.matches("\\d+(\\.\\d+)?")) {
                         rightVar = new Variable(right, true);  // true: isLiteral
                     } else {
@@ -412,6 +424,8 @@ public class SqlQuerey implements Sql{
         Matcher matcher = Pattern.compile(pattern).matcher(sqlQuery);
         if (matcher.find()) {
             this.timeout = Float.parseFloat(matcher.group(1));
+        } else {
+            this.timeout = config.getDefaultTimeOut();
         }
     }
     public String toStringTrino() {
@@ -463,6 +477,11 @@ public class SqlQuerey implements Sql{
         throw new RuntimeException(" not implemented yet");
     }
 
+    @Override
+    public void setWhere(Object o) {
+
+    }
+
     private boolean isVariableFromTable(Variable var, Table table) {
         return var.getName().startsWith(table.getAlias() != null ? table.getAlias() : table.getName())
                 || var.getPrefix().startsWith(table.getAlias() != null ? table.getAlias() : table.getName());
@@ -502,9 +521,19 @@ public class SqlQuerey implements Sql{
                 }
 
                 this.join = new Join(leftTable, left, rightTable, right);
+                //where.remove(cond);
                 log.info("Implicit join converted to explicit JOIN: " + this.join);
-                return;
             }
+        }
+        if (join != null) {
+            if (!from.contains(join.getLeftSource())) {
+                from.add(join.getLeftSource());
+            }
+            if (!from.contains(join.getRightSource())) {
+                from.add(join.getRightSource());
+            }
+            Condition joinCond = new Condition(join.getLeftVar(), join.getRightVar(), "=");
+          //  if (!conditions.contains(joinCond)) conditions.add(joinCond);
         }
     }
 
@@ -544,6 +573,18 @@ public class SqlQuerey implements Sql{
                 }
             }
 
+            log.info("join " + join.getLeftSource() + " " + join.getRightSource() + " " + matchedCond);
+            if (join != null) {
+                boolean leftIsFromTable = join.getLeftSource().equals(table);
+                boolean rightIsFromTable = join.getRightSource().equals(table);
+                log.debug("left is join {} right: {}", leftIsFromTable, rightIsFromTable);
+                if (!vars.contains(join.getLeftVar()) && leftIsFromTable) {
+                    vars.add(join.getLeftVar());
+                }
+                if (!vars.contains(join.getRightVar()) && rightIsFromTable ) {
+                    vars.add(join.getRightVar());
+                }
+            }
             if (limit != null && timeout != null) {
                 subquery.add(new Subquery(table, vars, matchedCond, limit, timeout));
             } else if (timeout != null) {
@@ -557,7 +598,10 @@ public class SqlQuerey implements Sql{
     }
 
     private void parse() {
-        String lowerSql = sqlQuery.toLowerCase();
+        String lowerSql = sqlQuery.toLowerCase().trim();
+        if (lowerSql.endsWith(";")) {
+            lowerSql = lowerSql.substring(0, lowerSql.length() - 1);
+        }
 
         if (!lowerSql.contains("select") || !lowerSql.contains("from")) {
             System.err.println("Error: SQL query must contain SELECT and FROM clauses.");
@@ -574,7 +618,7 @@ public class SqlQuerey implements Sql{
             extractWhere();
             log.info(where != null ? "Where statement: " + where : "No Where statement");
             parseWhereJoin();
-            log.info("Disambiguated Join and Where statement: " + where + " and " + join);
+            log.info("Disambiguated Join and Where statement: from " + from + " where " + where + " and join" + join);
             extractGroupBy();
             log.info(!groupBy.isEmpty()? "Group by statement: " + groupBy: "No Group by statement");
             extractOrderBy();
@@ -625,13 +669,27 @@ public class SqlQuerey implements Sql{
 
 
     public static void main(String[] args) {
-        String sql = "SELECT a.id AS aid, b.name as bname FROM kafka.sales.orders AS a, postgres.pgdb.products AS b WHERE a.product_id = b.id AND a.volume > 30 AND b.name != 'name1'";
-        SqlQuerey sqlQuerey = new SqlQuerey(sql);
-        System.out.println(sql);
-        System.out.println(sqlQuerey);
-        System.out.println(sqlQuerey.getFrom().getFirst().getName());
-        System.out.println(sqlQuerey.getFrom().get(0).getDb());
-        System.out.println(sqlQuerey.getFrom().get(0).getSystem());
-        System.out.println(sqlQuerey.getFrom().get(1));
+         String path =  "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql";
+         try {
+             String scriptsTxt =  FileUtil.fileToString(path);
+             List<String> scripts = new ArrayList<>();
+             scripts = List.of(scriptsTxt.split(";"));
+             scripts = scripts.subList(0, scripts.size() - 1);
+             for (String script : scripts) {
+                 try {
+
+                     SqlQuerey query = new SqlQuerey(script);
+                 }catch (Exception e) {
+                     e.printStackTrace();
+                     break;
+                 }
+             }
+         } catch (Exception e) {
+             System.err.println("Failed to parse SQL: " + e.getMessage());
+         }
+    }
+
+    public Object getJoinType() {
+        return joinType;
     }
 }

@@ -46,5 +46,10 @@ public class DebugQueryExecutor implements QueryExecutor {
     }
 
     @Override
+    public int tableCount(String table) {
+        return 0;
+    }
+
+    @Override
     public void close() {}
 }

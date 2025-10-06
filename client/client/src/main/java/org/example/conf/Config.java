@@ -6,7 +6,8 @@ public class Config {
 
     private boolean inIdea = false;
     private final int nameLength = 15;
-    private final int maxTimeOut;
+    private final float maxTimeOut;
+    private final float defaultTimeOut;
     private final PostgresConfig postgres;
     private final KafkaConfig kafka;
     private final KsqlDbConfig ksql;
@@ -18,7 +19,8 @@ public class Config {
 
     public Config() {
         this.inIdea = getenv().getOrDefault("EXECUTION_ENV", "idea").equalsIgnoreCase("idea");
-        this.maxTimeOut = Integer.parseInt(getenv().getOrDefault("MAX_TIMEOUT", String.valueOf(600)));
+        this.maxTimeOut = Float.parseFloat(getenv().getOrDefault("MAX_TIMEOUT", String.valueOf(600)));
+        this.defaultTimeOut = Float.parseFloat(getenv().getOrDefault("DEFAULT_TIMEOUT", String.valueOf(60)));
         this.postgres = new PostgresConfig();
         this.ksql = new KsqlDbConfig();
         this.kafka = new KafkaConfig();
@@ -32,7 +34,8 @@ public class Config {
     public boolean isInIdea() {
         return inIdea;
     }
-    public int getMaxTimeOut() { return maxTimeOut;}
+    public float getMaxTimeOut() { return maxTimeOut;}
+    public float getDefaultTimeOut() { return defaultTimeOut;}
     public int getNameLength() { return nameLength; }
 
     public PostgresConfig getPostgres() { return postgres; }

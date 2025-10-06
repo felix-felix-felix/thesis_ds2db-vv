@@ -51,7 +51,7 @@ public class KafkaConsumer implements QueryExecutor {
 
         consumer = new org.apache.kafka.clients.consumer.KafkaConsumer<>(props);
         consumer.subscribe(Collections.singletonList(topic));
-    }
+                        }
 
     @Override
     public Object execute(String sqlLikeText) {
@@ -83,6 +83,11 @@ public class KafkaConsumer implements QueryExecutor {
         return false;
     }
 
+    @Override
+    public int tableCount(String table) {
+        return 0;
+    }
+
     public int getNParts() {
         if (consumer == null) {
             throw new IllegalStateException("Consumer not connected. Call connect() first.");
@@ -101,14 +106,23 @@ public class KafkaConsumer implements QueryExecutor {
     }
 
 
-    public ConsumerRecords<String, String> streamRecords(Duration pollDuration) {
+    public Stream<List<String>> streamRecords(Duration pollDuration) {
         if (consumer == null) {
             throw new IllegalStateException("Consumer not connected. Call connect() first.");
         }
 
-        return  consumer.poll(pollDuration);
 
+        ConsumerRecords<String, String> records;
+        do{
+            records = consumer.poll(pollDuration); }
+        while (records.isEmpty());
+        return StreamSupport.stream(records.spliterator(), false)
+                .map(record -> {
+                    String[] parts = record.value().split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                    return Arrays.stream(parts).toList();
+                });
     }
+
     public Stream<List<String>> streamRecords(Duration pollDuration, List<Integer> positions) {
         if (consumer == null) {
             throw new IllegalStateException("Consumer not connected. Call connect() first.");
@@ -142,4 +156,9 @@ public class KafkaConsumer implements QueryExecutor {
         return null;
     }
 
+    public static void main(String[] args) {
+        KafkaConsumer kafkaConsumer = new KafkaConsumer("orders_topic");
+        kafkaConsumer.connect();
+        kafkaConsumer.streamRecords(Duration.ofMillis(100)).forEach(System.out::println);
+    }
 }

@@ -2,14 +2,111 @@
 
 \section{Architecture}
 
-Our proposed solution is a client designed for executing join queries in a federated environment between two Data nodes where one not is an SPE and the other is an DBMSes.
-The client receive querie parses them, splits them into subqueries and delegates the execution.
-\subsection{Overview}
+Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.  
+The client can receive a query via console input or read queries from a provided script.  
+It then fetches the result and presents it to the user.  
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    class/.style={rectangle, draw, rounded corners, minimum width=5cm, minimum height=1.5cm, align=left, thick},
+    method/.style={text width=5cm, align=left, font=\ttfamily\small},
+    attribute/.style={text width=5cm, align=left, font=\ttfamily\small},
+    node distance=2cm
+]
 
-The client consists out of four major components : a sql parser, a statistics monitoring, a decision-making unit and a delegation engine. 
-In a query execution the query is first parsed, then simeltaneously the 
-The node where a subquery is executed and then send to the data node will be called source or source node and the node where a subquery is executed and then merged with an incomming result will be called target node. 
-The final query result will be retrieved directly from a data node.
+% Top row: MainClient, DelegationEngine, DecisionEngine
+\node[class] (client) {
+\textbf{MainClient} \\
+\underline{Attributes:} \\
+parser: Parser \\
+delegationEngine: DelegationEngine \\
+decisionEngine: DecisionEngine \\
+\underline{Methods:} \\
+receiveQuery(sql: String)
+};
+
+\node[class, below left=0.5cm and -2cm of client] (delegation) {
+\textbf{DelegationEngine} \\
+\underline{Attributes:} \\
+connection: Connection \\
+\underline{Methods:} \\
+executeSubqueries(query: SqlQuery) \\
+execute(query: SqlQuery)
+};
+
+\node[class, below right=0.5cm and -2cm of client] (decision) {
+\textbf{DecisionEngine} \\
+\underline{Attributes:} \\
+statistics: Statistics \\
+\underline{Methods:} \\
+decide(query: SqlQuery) : \\
+\hspace{1cm}Pair<JoinSide, JoinType>
+};
+
+% Bottom row: Connection, SqlQuery, Statistics
+\node[class, below=4cm of client] (sqlquery) {
+\textbf{SqlQuery} \\
+\underline{Attributes:} \\
+sql: String \\
+\underline{Methods:} \\
+setJoinSide(side: JoinSide) \\
+setJoinType(type: JoinType)
+};
+
+\node[class, below left =2.5cm and -5cm of delegation] (conn) {
+\textbf{Connection} \\
+\underline{Methods:} \\
+connect(system: String) \\
+execute(system: String, \\
+\hspace{1cm}query: String)
+};
+
+\node[class, below=3.6cm of decision] (stats) {
+\textbf{Statistics} \\
+\underline{Attributes:} \\
+connection: Connection
+};
+
+% Relationships
+\draw[->] (client) -- (sqlquery);
+\draw[->] (client) -- (delegation);
+\draw[->] (client) -- (decision);
+
+\draw[->] (delegation) -- (conn);
+\draw[->] (decision) -- (stats);
+\draw[->] (stats) -- (conn);
+
+\draw[->] (decision) -- ++(0,-1.5) -- (sqlquery);
+
+\end{tikzpicture}
+\caption{UML class diagram showing top-level client, delegation, decision, and supporting components.}
+\label{fig:uml-client-compact}
+\end{figure}
+
+\subsection{Overview}
+The client consists of four major components: a SQL parser, a statistics monitor, a decision-making unit, and a delegation engine.  
+The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.  
+Connectors are not accessed directly by the user but are instead utilized by the statistics monitor or the delegation engine.  
+
+\subsection{Decision Module}
+\subsubsection{Statistics}
+\input{chapters/4_sloution/statistics.tex}
+The decision module operates in the following way. 
+It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
+Source node refers to the node where the data is fetched and then sent to the target node. 
+Target node refers to the node on which the join will be executed and the final result will be aggregated.
+\subsubsection{Decision Rule}
+here more Details
+\subsection{Delegation Engine} 
+\input{chapters/4_sloution/delegation_engine.tex}
+\subsection{Connectors}
+Connectors provide access to the underlying nodes.  
+Nodes can either be a DBMS or an SPE.  
+All connectors must be able to execute SQL in the dialect of the underlying node as well as support a set of core operations: establishing and closing connections, executing queries with or without timeouts, retrieving metadata such as keys and datatypes, and checking for table existence or size.  
+
+The interface is designed to be extensible so that additional connectors can be added with minimal effort.  
+At the current stage, implementations exist for PostgreSQL (DBMS) and Kafka (SPE).  
+
 \subsection{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
 FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
@@ -23,17 +120,6 @@ These subqueries can be executed on one data node individually.
 In addition to the subqueries, the parser also develops a aggregation query with SELECT ,WHERE and JOIN statement, in which conditions and variables that include both systems are included. 
 Aggregation SELECT contains all columns in the requested output. 
 Aggregation WHERE contains conditions where one side of the clause is from target node and other is from source node. 
-\subsection{Statistics}
-\input{chapters/4_sloution/statistics.tex}
-\subsection{Decision Module}
-The decision module operates in the following way. 
-It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
-Source node refers to the node where the data is fetched and then sent to the target node. 
-Target node refers to the node on which the join will be executed and the final result will be aggregated.
-\subsubsection{Decision Rule}
-here more Details
-\subsection{Delegation Engine} 
-\input{chapters/4_sloution/delegation_engine.tex}
 %... should include the following:
 %\begin{itemize}
 %\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),
@@ -80,19 +166,21 @@ here more Details
  %\caption{Splitting a Session\cite{TraubGCBKRM20}.}
  %%\label{alg:algorithm1}
 %\end{algorithm}
-
 \section{Workflow}
-In the folowing section we will exemplivy the workings of the client by providing an example query routing. Lets a ssume a user wants to request an example query.
+In the following section, we exemplify the workings of the client by providing an example of query routing. Let us assume a user wants to request an example query.  
+
 \begin{lstlisting}[language=SQL]
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
    FROM postgresql.pgdb.books_meta AS p,
-      kafka.book_stream_output_topic.book_stream AS k
+        kafka.book_stream_output_topic.book_stream AS k
    WHERE p.book_id = k.book_id
-   AND p.published_year < 0
-   OR p.published_year > 1900
+     AND p.published_year < 0
+      OR p.published_year > 1900
    LIMIT 20;
 \end{lstlisting}
-This query would then first be parsed into two subqueries and an aggregation query.
+
+This query would first be parsed into two subqueries and one aggregation query:  
+
 \begin{lstlisting}
    -- subquery stream 
    CREATE STREAM stream AS 
@@ -101,10 +189,10 @@ This query would then first be parsed into two subqueries and an aggregation que
 
    -- subquery table 
    CREATE TABLE table AS 
-      SELECT p.book_id, p.genre, p.title,
+      SELECT p.book_id, p.genre, p.title
       FROM postgresql.pgdb.books_meta AS p
-      WHERE  p.published_year < 0
-      OR p.published_year > 1900;
+      WHERE p.published_year < 0
+         OR p.published_year > 1900;
 
    -- aggregation query 
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
@@ -113,6 +201,52 @@ This query would then first be parsed into two subqueries and an aggregation que
    WHERE p.book_id = k.book_id
    LIMIT 20;
 \end{lstlisting}
-After parsing the deleagtion engine would imeideatly send the two subqueries to their desegnated nodes while the statitics module would simeltaneously request statitics on the expected result.
-when the statistics are fetched and the decision module decides on joinside and jointype. 
-when joinside and jointype is known the output get registered to the 
+
+After parsing, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
+Once the statistics are fetched, the decision module determines the join side and join type.  
+Depending on these choices, the aggregation of the results is delegated accordingly.  
+
+Nodes register their results in a peer-to-peer manner via JDBC connections.  
+When the results are registered, the final result is fetched from the node where it is available using a \texttt{SELECT} query.  
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=2.5cm, >=stealth, thick]
+
+% Nodes: Input and Parser
+\node[draw, rounded corners, align=center, minimum width=3.5cm, minimum height=1cm] (input) {Query Input};
+\node[draw, rounded corners, align=center, below of=input] (parser) {SQL Parser \\ (Splits into subqueries)};
+
+% Nodes: Delegation, Statistics, Decision (horizontally aligned)
+\node[draw, rounded corners, align=center, below left=2cm and -2cm of parser] (delegation) {Delegation Engine \\ (Sends subqueries)};
+\node[draw, rounded corners, align=center, below left=0cm and -2cm of parser, xshift=6cm] (stats) {Statistics Module \\ (Collects stats)};
+\node[draw, rounded corners, align=center, below right=2cm and -2cm of parser, xshift=3cm] (decision) {Decision Module \\ (Chooses join side \& type)};
+
+% Client dashed box
+\node[draw, dashed, inner sep=0.5cm, fit=(parser)(delegation)(stats)(decision), label=above:Client] (clientbox) {};
+
+% DBMS and SPE nodes
+\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=1.3cm, minimum width=1cm, below of=delegation] (dbms) {DBMS Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=1.3cm, minimum width=1.5cm, below of=decision] (spe) {SPE Node};
+
+% Final aggregation/select
+\node[draw, rounded corners, align=center, below left=4cm and -1cm of decision] (final) {Final Result Retrieved};
+
+% Arrows
+\draw[=>] (input) -- (parser);
+\draw[->] (parser.south west) -- (delegation.north);
+\draw[->] (parser.east) -- (stats.north);
+
+% Delegation engine to nodes
+\draw[->] (delegation.south) -- ++(-0,-0) -- (dbms.north) node[midway,left] {subquery};
+\draw[->] (delegation.south) -- ++(0,0) -- (spe.north) node[midway,right] {subquery};
+
+
+% Statistics to decision
+\draw[->] (stats.south) -- (decision.north);
+
+% Decision paths to final result
+
+
+\end{tikzpicture}
+\caption{Federated client workflow: delegation, statistics, decision, and execution paths.}
+\end{figure}

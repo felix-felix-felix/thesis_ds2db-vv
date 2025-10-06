@@ -59,6 +59,10 @@ public class SemiJoinTable implements Sql {
     }
 
     @Override
+    public void setWhere(Conditions conditions) {
+    }
+
+    @Override
     public String getWhereExsits() {
         switch (source.getSystem()) {
             case "kafka" -> {
@@ -89,6 +93,11 @@ public class SemiJoinTable implements Sql {
 
     @Override
     public void execute(QueryExecutor queryExecutor) throws Exception {
+
+    }
+
+    @Override
+    public void setWhere(Object o) {
 
     }
 }

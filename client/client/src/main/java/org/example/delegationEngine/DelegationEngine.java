@@ -46,16 +46,17 @@ public class DelegationEngine {
         return types.get(rand.nextInt(types.size()));
     }
 
-    private CompletableFuture<String> createStreamKafka(Sql sql) {
+    private CompletableFuture<String> createStreamKafka(Sql sql, boolean distinct) {
         return CompletableFuture.supplyAsync(() -> {
             String name = "stream_" + HashUtil.hashString("kafka" + sql.toString() + System.nanoTime());
             return name.substring(0, config.getNameLength());
         }, executor.getAsyncPool()).thenCompose(name -> {
             Table stream = sql.getFrom().getFirst();
+            String alias = stream.getAlias();
             String sourceStreamWithAlias =
-                    stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + stream.getAlias();
+                    stream.getAlias() == null ? stream.getName() : stream.getName() + " AS " + alias;
             String sourceStream = stream.getName();
-
+            String dist = distinct ? "DISTINCT " : "";
             String vars = sql.getSelect().stream()
                     .map(s -> s.getAlias() == null ? s.getName() : s.getName() + " AS " + s.getAlias())
                     .collect(Collectors.joining(", "));
@@ -71,7 +72,16 @@ public class DelegationEngine {
             assert vars.isEmpty() || !varsNameAndDataTypes.isEmpty();
 
             String where = sql.getWhere().toString();
+
+            if (sql.getTimeout() != null && false) {
+                long now = System.currentTimeMillis();
+                long end = (long) (now + (sql.getTimeout()/1000));
+
+                where = where.trim().isEmpty() ? "" : where + " AND ";
+                where += alias + ".ROWTIME BETWEEN " + now + " AND " + end;
+            }
             where = where.isEmpty() ? "" : " WHERE " + where;
+
             String limit = sql.getLimit() == null ? "" : " LIMIT " + sql.getLimit();
 
             Integer partitions = config.getKsql().getPartition();
@@ -228,7 +238,7 @@ public class DelegationEngine {
         }, executor.getAsyncPool());
     }
 
-    public CompletableFuture<String> createTablePostgres(Sql sql) {
+    public CompletableFuture<String> createTablePostgres(Sql sql, boolean distinct) {
         return CompletableFuture.supplyAsync(() -> {
                     String name = "table_" + HashUtil.hashString("postgresql" + sql.toString() + System.nanoTime());
                     return name.substring(0, config.getNameLength());
@@ -239,7 +249,8 @@ public class DelegationEngine {
                         log.info("Table {} already exists", name);
                         return CompletableFuture.completedFuture(name);
                     }
-
+                    log.info("Creating table {}", name);
+                    String dist = distinct ? "DISTINCT " : "";
                     String select = sql.getSelect().stream()
                             .map(Object::toString)
                             .collect(Collectors.joining(", "));
@@ -248,18 +259,38 @@ public class DelegationEngine {
                     String selectWithAlias = sql.getSelect().stream()
                             .map(s->alias + "." + s)
                             .collect(Collectors.joining(", "));
-                    String primaryKey = executor.getExecutor("postgres").getKeys(from).get(0);
-
-                    String varsNameAndDataTypesPsql = executor.getExecutor("postgres")
-                            .getDatatypes(from, sql.getSelectNames(false))
-                            .stream()
-                            .map(s -> s.getFirst() + " " + s.getSecond())
-                            .collect(Collectors.joining(", "));
-
-                    String varsNameAndDataTypesWithPK = Arrays.stream(varsNameAndDataTypesPsql.split(", "))
-                            .map(s -> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)
-                            .collect(Collectors.joining(", "));
-
+                    List<String> primaryKeys = executor.getExecutor("postgres").getKeys(from);
+                    String primaryKey;
+                    String varsNameAndDataTypesPsql;
+                    String varsNameAndDataTypesWithPK;
+                    if (primaryKeys.size() == 1 || sql.getSelect().size() == 1 || distinct) {
+                        primaryKey = primaryKeys.get(0);
+                        varsNameAndDataTypesPsql = executor.getExecutor("postgres")
+                                .getDatatypes(from, sql.getSelectNames(false))
+                                .stream()
+                                .map(s -> s.getFirst() + " " + DataTypeMap.mapPostgresTypeToSql(s.getSecond()))
+                                .collect(Collectors.joining(", "));
+                        varsNameAndDataTypesWithPK = Arrays.stream(varsNameAndDataTypesPsql.split(", "))
+                                .map(s -> s.contains(primaryKey) ? s + " PRIMARY KEY" : s)
+                                .collect(Collectors.joining(", "));
+                        if (!varsNameAndDataTypesWithPK.contains("PRIMARY KEY")) {
+                            varsNameAndDataTypesWithPK = varsNameAndDataTypesWithPK + " PRIMARY KEY";
+                        }
+                    } else {
+                        primaryKey = ", PRIMARY KEY (" + primaryKeys.stream().collect(Collectors.joining(", ")) + ")";
+                        List<String> selectNames = sql.getSelectNames(false);
+                        log.debug("Select names : " + selectNames);
+                        varsNameAndDataTypesPsql = executor.getExecutor("postgres")
+                                .getDatatypes(from, selectNames)
+                                .stream()
+                                .map(s -> s.getFirst() + " " + DataTypeMap.mapPostgresTypeToSql(s.getSecond()))
+                                .collect(Collectors.joining(", "));
+                        varsNameAndDataTypesWithPK = varsNameAndDataTypesPsql + (primaryKeys.stream().map(pk -> selectNames.contains(pk)).allMatch(Boolean::booleanValue) ? primaryKey : ", id SERIAL PRIMARY KEY");
+                    }
+                    log.debug("Select : " + select);
+                    log.debug("From : " + from);
+                    log.debug("Select with alias " + selectWithAlias);
+                    log.debug("varsNameAndDataTypesWithPK : " + varsNameAndDataTypesWithPK);
                     String where = sql.getWhereExsits();
                     if (sql.getWhere() != null && !sql.getWhere().toString().isEmpty()){
                         if (where != null && !where.isEmpty()){
@@ -268,25 +299,29 @@ public class DelegationEngine {
                             where += " WHERE " + sql.getWhere();
                         }
                     }
+                    String limit = sql.getLimit() != null ? " LIMIT " + sql.getLimit().toString() : "";
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
                     String insertSql = String.format(
-                            "INSERT INTO %s (%s) SELECT %s FROM %s AS %s %s;",
-                            name, select, selectWithAlias, from, alias, where
+                            "INSERT INTO %s (%s) SELECT %s%s FROM %s AS %s %s%s;",
+                            name, select, dist, selectWithAlias, from, alias, where, limit
                     );
 
                     return executor.executeAsync("postgres", createSql)
                             .thenApply(result -> {
                                 log.info("Created table {} in PostgreSQL", name);
 
-                                executor.executeAsync("postgres", insertSql)
-                                        .thenAccept(v -> log.info("Data inserted into {}", name))
-                                        .exceptionally(e -> {
-                                            log.error("Insert failed for {}", name, e);
-                                            return null;
-                                        });
+                                CompletableFuture.runAsync(() -> {
+                                    executor.executeAsync("postgres", insertSql)
+                                            .thenAccept(v -> log.info("Data inserted into {}", name))
+                                            .exceptionally(e -> {
+                                                log.error("Insert failed for {}", name, e);
+                                                return null;
+                                            });
+                                });
 
                                 return name;
                             });
+
                 });
     }
 
@@ -299,7 +334,13 @@ public class DelegationEngine {
 
         String name = sourceQuery.getFrom().getFirst().getName();
         List<String> primary_keys = executor.getExecutor("postgres").getKeys(name);
-        String primaryKey = primary_keys.getFirst();
+        String primaryKey;
+        if (primary_keys.size() > 0) {
+            primaryKey = primary_keys.getFirst();
+        } else {
+            stream = true;
+            primaryKey = "";
+        }
 
         // Build connector JSON dynamically
         String connectorName = "jdbc_postgres_source_" + name;
@@ -316,15 +357,13 @@ public class DelegationEngine {
         String query = "";
         if (selective) {
             String alias = sourceQuery.getFrom().getFirst().getAlias();
-            String select = sourceQuery.getSelect().stream()
-                    .map(s-> s.getName())
-                    .collect(Collectors.joining(", "));
-            String where = sourceQuery.getWhereExsits();
-            if (where != null && !where.isEmpty()) {
-                query = "\n\"query\":\"select " + select + " from " + name + " " + alias + " " + where + ";\",";
-            } else {
-                query = "\n\"query\":\"select " + select + " from " + name + " " + alias + ";\",";
-            }
+            List<String> selectList = sourceQuery.getSelect().stream().map(s -> s.getName()).collect(Collectors.toList());
+            String select = selectList.stream().collect(Collectors.joining(", "));
+            sourceQuery.setWhere(null);
+            //name = createTablePostgres(sourceQuery, true).join();
+            //primaryKey = executor.getExecutor("postgres").getKeys(name).stream().findFirst().get();
+            query = "\n\"query\":\"select distinct " + select + " from " + name + " " + alias + ";\",";
+            primaryKey  = sourceQuery.getSelect().getFirst().getNameWithoutPrefix();
         } else {
             query = "\"table.whitelist\": \"" + name + "\",";
         }
@@ -399,10 +438,14 @@ public class DelegationEngine {
             throw new RuntimeException(e);
         }
 
-        String primery_key = executor.getExecutor("postgres").getKeys(name).get(0);
-        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, sourceQuery.getSelectNames(false)).stream().map(s-> s.getFirst() + " " +DataTypeMap.kafkaTypeToKsqlCompatible( DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
-        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(primery_key) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
-        if (varsNameAndDataTypesWithPrimeryKey.endsWith("PRIMARY KEY")) {
+        List<String> selectList = sourceQuery.getSelectNames(false);
+        if (!selectList.contains(primaryKey)) {
+            selectList.add(primaryKey);
+        }
+        String varsNameAndDataTypes = executor.getExecutor("postgres").getDatatypes(name, selectList).stream().map(s-> s.getFirst() + " " +DataTypeMap.kafkaTypeToKsqlCompatible( DataTypeMap.psqlDataTypeToKafka(s.getSecond()))).collect(Collectors.joining(", "));
+        String finalPrimaryKey = primaryKey;
+        String varsNameAndDataTypesWithPrimeryKey = Arrays.stream(varsNameAndDataTypes.split(", ")).map((s-> s.contains(finalPrimaryKey) ? s + " PRIMARY KEY" : s)).collect(Collectors.joining(", "));
+        if (varsNameAndDataTypesWithPrimeryKey.endsWith("PRIMARY KEY") && selectList.size() == 1) {
             varsNameAndDataTypesWithPrimeryKey = varsNameAndDataTypesWithPrimeryKey + ", other INT";
         }
         String valueFormat = config.getKsql().getFormat();
@@ -517,20 +560,34 @@ public class DelegationEngine {
     public CompletableFuture<String> registerSemiJoin(SemiJoinTable sql) {
         log.debug("registering source {} SemiJoin {}",  sql.getSource(), sql);
         return switch (sql.getSource()) {
-            case "postgresql" -> createTablePostgres(sql);
-            case "postgres" -> createTablePostgres(sql);
-            case "kafka" -> createStreamKafka(sql);
+            case "postgresql" -> createTablePostgres(sql, true);
+            case "postgres" -> createTablePostgres(sql, true);
+            case "kafka" -> createStreamKafka(sql, true);
             default -> null;
         };
     }
-    public CompletableFuture<SqlQuerey> executeSubqueries(SqlQuerey sql) {
+    public List<Pair<Table, CompletableFuture<String>>> executeSubqueries(SqlQuerey sql) {
+        return sql.getSubquery().stream()
+                .map(s -> switch (s.getSource().getSystem()) {
+                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
+                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
+                    default          -> throw new IllegalStateException(
+                            "Unexpected value: " + s.getSource().getSystem());
+                })
+                .toList();
+    }
+
+    public CompletableFuture<SqlQuerey> executeSubqueries1(SqlQuerey sql) {
         List<Pair<Table, CompletableFuture<String>>> futures = sql.getSubquery().stream()
                 .map(s -> switch (s.getSource().getSystem()) {
-                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s));
-                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s));
-                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s));
+                    case "postgresql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "postgres" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "psql" -> new Pair<>(s.getSource(), createTablePostgres(s, false));
+                    case "kafka"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
+                    case "ksql"     -> new Pair<>(s.getSource(), createStreamKafka(s, false));
                     default          -> throw new IllegalStateException(
                             "Unexpected value: " + s.getSource().getSystem());
                 })
@@ -549,7 +606,18 @@ public class DelegationEngine {
                 });
     }
 
-    public Object execute(SqlQuerey query) throws Exception {
+
+    public Object execute1(SqlQuerey query) throws Exception {
+        // A
+        List<Table> tables = query.getFrom();
+        for (Table table : tables) {
+            log.debug("system {} table name {}", table.getSystem(), table.getName());
+        }
+        boolean empty = tables.stream().anyMatch(t -> executor.getExecutor(t.getSystem()).tableCount(t.getName()) == 0);
+        if (empty) {
+            return List.of();
+        }
+        // B
         String tableName = null;
         if (query.isSemiJoin()) {
             tableName = semiJoin(query);
@@ -562,6 +630,7 @@ public class DelegationEngine {
                     .findFirst()
                     .orElse(null);
 
+            log.debug("subquery {} {}", subquery, query);
             tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
         }
         if (tableName == null || tableName.isEmpty()) {
@@ -579,9 +648,10 @@ public class DelegationEngine {
             where += where.isEmpty() ? "WHERE " : " AND ";
             where += String.format("to_timestamp(%s.event_ts / 1000.0) BETWEEN NOW() - INTERVAL '%s seconds' AND  NOW()", query.getJoinSource().getAlias(), query.getTimeout());
         }
+        if (where.equals("WHERE ")) { where = "";}
         //where = "WHERE bs.book_id = bm.book_id";
         String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
-        String join = "LEFT JOIN " + fromSource +  (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
+        String join = "JOIN " + fromSource +  (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") + " ON " + query.getJoin().getLeftSource().getAlias()+ "." + query.getJoin().getLeftVar() + " = " + query.getJoin().getRightSource().getAlias()+ "." + query.getJoin().getRightVar();
         String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit().toString();
         String sql = String.format("""
                     SELECT %s
@@ -596,6 +666,89 @@ public class DelegationEngine {
         } catch (Exception e) {
             log.error(e.getMessage());
         }
+        // run a und b parallel, if a is empty return empty list else wait for b and return out
         return out;
     }
+
+    public Object execute(SqlQuerey query) throws Exception {
+        long start = System.currentTimeMillis();
+        List<Table> tables = query.getFrom();
+
+        CompletableFuture<Boolean> emptyCheck = CompletableFuture.supplyAsync(() ->
+                tables.stream().anyMatch(t -> executor.getExecutor(t.getSystem()).tableCount(t.getName()) == 0)
+        );
+
+        CompletableFuture<Object> queryExecution = CompletableFuture.supplyAsync(() -> {
+            try {
+                String tableName;
+                if (query.isSemiJoin()) {
+                    tableName = semiJoin(query);
+                    log.info("semi join query result as table in semi join " + query);
+                } else {
+                    List<Subquery> subqueries = query.getSubquery();
+                    String sourceSystem = query.getJoinSource().getSystem();
+                    Subquery subquery = subqueries.stream()
+                            .filter(s -> s.getSource().getSystem().equals(sourceSystem))
+                            .findFirst()
+                            .orElse(null);
+
+                    log.debug("subquery {} {}", subquery, query);
+                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
+                }
+                log.info("Registering table took {} ms", System.currentTimeMillis() - start);
+                if (tableName == null || tableName.isEmpty()) {
+                    throw new RuntimeException("Send tables failed");
+                }
+
+                String select = String.join(", ", query.getSelectNames(true));
+                String fromTargetAlias = query.getJoinTarget().getAlias();
+                String fromTarget = query.getJoinTarget().getName() + (fromTargetAlias.isEmpty() ? "" : " AS " + fromTargetAlias);
+                String fromSourceAlias = query.getJoinSource().getAlias();
+                String fromSource = tableName + (fromSourceAlias == null || fromSourceAlias.isEmpty() ? "" : " AS " + fromSourceAlias);
+
+                String from = fromTarget;
+                String where = (!query.getWhere(true).trim().isEmpty()) ? "WHERE " + query.getWhere(true) : "";
+                if (query.getJoinTarget().getSystem().equals("postgresql") && query.getTimeout() != null) {
+                    where += where.trim().isEmpty() ? "WHERE " : " AND ";
+                    where += String.format(
+                            "to_timestamp(%s.event_ts / 1000.0) BETWEEN NOW() - INTERVAL '%s seconds' AND NOW()",
+                            query.getJoinSource().getAlias(),
+                            query.getTimeout()
+                    );
+                }
+                if (where.equals("WHERE ")) { where = ""; }
+
+                String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
+                String join = "JOIN " + fromSource +
+                        (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +
+                        " ON " + query.getJoin().getLeftSource().getAlias() + "." + query.getJoin().getLeftVar() +
+                        " = " + query.getJoin().getRightSource().getAlias() + "." + query.getJoin().getRightVar();
+
+                String limit = query.getLimit() == null ? "" : "LIMIT " + query.getLimit();
+                String sql = String.format(
+                        "SELECT %s FROM %s %s %s %s %s;",
+                        select,
+                        from,
+                        join,
+                        where,
+                        query.getJoinTarget().getSystem().contains("kafka") ? "EMIT CHANGES" : "",
+                        limit
+                ).replace("\n", " ");
+
+                String system = query.getJoinTarget().getSystem();
+                return query.getTimeout() == null ? executor.execute(system, sql) : executor.execute(system, sql, query.getTimeout());
+            } catch (Exception e) {
+                log.error(e.getMessage(), e);
+                return null;
+            }
+        });
+
+        // if any source is empty imedatly retun empty result
+        if (emptyCheck.get()) {
+            return List.of();
+        }
+
+        return queryExecution.get();
+    }
+
 }

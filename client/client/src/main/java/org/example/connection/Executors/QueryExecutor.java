@@ -18,6 +18,6 @@ public interface QueryExecutor {
     List<String> getKeys(String table);
     List<Pair<String,String>> getDatatypes(String table, List<String> variables);
     boolean tableExists(String table);
-
+    int tableCount(String table);
     void close() throws Exception;
 }

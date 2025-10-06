@@ -56,6 +56,12 @@ public class Subquery implements Sql {
         queryExecutor.execute(this.toString());
     }
 
+    @Override
+    public void setWhere(Object o) {
+
+    }
+
+
     public Table getSource() {
         return source;
     }
@@ -66,6 +72,10 @@ public class Subquery implements Sql {
     }
     public Conditions getWhere() {
         return conditions;
+    }
+    @Override
+    public void setWhere(Conditions conditions) {
+        this.conditions = conditions;
     }
     public String getWhereExsits() { return whereExsits; }
     public void setWhereExsits(String whereExsits) { this.whereExsits = whereExsits; }
@@ -78,16 +88,10 @@ public class Subquery implements Sql {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("SELECT ");
-        for (Variable v : variables) sb.append("  ").append(v).append("\n");
-
-        sb.append("FROM " + source+ "\n");
-
-        if (conditions != null) {
-            sb.append("WHERE ").append(conditions).append("\n");
-        }
-        if (limit != null) sb.append("LIMIT ").append(limit).append("\n");
-        return sb.toString();
+        String select = variables.stream().map(Variable::getNameWithoutPrefix).collect(Collectors.joining(", "));
+        String from = getFrom().getFirst().getName();
+        String where = getWhere() != null && !getWhere().toString().trim().isEmpty() ? " WHERE " + getWhere().toString() + " " : "";
+        String limit = getLimit() != null ? " LIMIT " + getLimit().toString() : "";
+        return String.format("SELECT %s FROM %s%s%s", select, from, where, limit);
     }
 }

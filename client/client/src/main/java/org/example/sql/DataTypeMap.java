@@ -62,6 +62,24 @@ public class DataTypeMap {
         return KAFKA_TO_PSQL.getOrDefault(kafkaDataType.toUpperCase(), "TEXT");
     }
 
+    public static String mapPostgresTypeToSql(String pgType) {
+        return switch (pgType.toLowerCase()) {
+            case "integer", "int4" -> "INTEGER";
+            case "bigint", "int8" -> "BIGINT";
+            case "smallint", "int2" -> "SMALLINT";
+            case "numeric", "decimal" -> "DECIMAL(18,2)"; // adjust precision/scale
+            case "real", "float4" -> "REAL";
+            case "double precision", "float8" -> "DOUBLE";
+            case "character", "char" -> "CHAR(1)";
+            case "character varying", "varchar", "text" -> "VARCHAR"; // default, or add (len)
+            case "date" -> "DATE";
+            case "timestamp without time zone", "timestamp" -> "TIMESTAMP";
+            case "timestamp with time zone" -> "TIMESTAMP WITH TIME ZONE";
+            case "boolean" -> "BOOLEAN";
+            default -> throw new IllegalArgumentException("Unsupported Postgres type: " + pgType);
+        };
+    }
+
     /**
      * Maps Kafka types to a KSQL-compatible type for stream creation.
      * Ensures OBJECT/Map types become STRING.

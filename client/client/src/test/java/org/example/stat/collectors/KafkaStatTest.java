@@ -1,8 +1,10 @@
 package org.example.stat.collectors;
 
+import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
 import org.example.connection.Executors.SimulateKafkaConsumer;
+import org.example.sql.*;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 
@@ -169,6 +171,8 @@ public class KafkaStatTest {
         assertNotNull(universalStat.getStat("kafka." + testTopic + ".key[1]"));
     }
 
+
+
     @Test
     public void testKafkaStatWithNullValues() throws InterruptedException {
         List<List<String>> testData = List.of(
@@ -191,9 +195,45 @@ public class KafkaStatTest {
         assertNotNull(stat);
         assertTrue(stat.getValueDistribution().containsKey("A"));
     }
+    @Test
+    public void testKafkaStatSelect() throws InterruptedException {
+        List<List<String>> testData = List.of(
+                List.of("1", "A", "X"),
+                List.of("2", "A", "Y"),
+                List.of("3", "a", "Z")
+        );
+        String testTopic = "testTopic";
+        Executor executor = new Executor();
+        KafkaConsumer testConsumer = new SimulateKafkaConsumer(testData);
+        executor.setKafkaTestConsumer(testConsumer, testTopic);
+        UniversalStat universalStat = new UniversalStat();
+
+        KafkaStat kafkaStat = new KafkaStat(universalStat, executor);
+        kafkaStat.monitorCol(testTopic, 1);
+        Thread.sleep(100);
+        kafkaStat.unmonitorCol(testTopic, 1);
+        StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
+        streamTopicTable.addTable("testTopic", "testTable");
+        streamTopicTable.addTable("testTopic", "testTable", 1, "col1");
+        streamTopicTable.addTable("testTopic", "testTable", 2, "col2");
+        streamTopicTable.addTable("testTopic", "testTable", 3, "col3");
+        Variable col1 = new Variable("t.col1");
+        Variable col2 = new Variable("t.col2");
+        Variable col3 = new Variable("t.col3");
+        Table testTable = new Table("kafka", "testTopic","testTable");
+        Condition con = new Condition(col2, new Variable("A", true), "=");
+        Conditions conditions = new Conditions();
+        conditions.add(con);
+        Subquery subquery = new Subquery(testTable, List.of(col1, col2, col3), conditions);
+        kafkaStat.calcQueryStats(subquery);
+        var stat = universalStat.getStat(subquery);
+        assertNotNull(stat);
+        assertTrue(stat.getValueDistribution().containsKey("A"));
+    }
 
     @Test
     public void testKafkaStatWithALotOfSampleData() {
         // ToDo add more test!
+
     }
 }

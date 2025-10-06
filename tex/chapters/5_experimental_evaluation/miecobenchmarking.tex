@@ -1,0 +1,20 @@
+\section{Microbenchmarking}
+
+To evaluate the runtime of different join types, we conducted a set of microbenchmarks covering all combinations of join placement:  
+\begin{itemize}
+    \item join on the SPE side, i.e., enriching the stream with database data, and  
+    \item join on the DBMS side, i.e., joining a discrete part of the stream as a table with a table in the DBMS.  
+\end{itemize}
+
+Each join was tested in two variants: a regular join and a join using the semi-join algorithm.  
+To compare all combinations, we ran the same query consecutively four times.  
+For the benchmarks, we generated random data, populated the DBMS with it, and simultaneously sent randomly generated data streams via the SPE.  
+Join queries were continuously submitted from the client to both the SPE and the DBMS.  
+
+During the experiments, we monitored:  
+\begin{itemize}
+    \item network traffic,  
+    \item execution time,  
+    \item runtime statistics of the stream, and  
+    \item statistics of the DBMS.  
+\end{itemize}

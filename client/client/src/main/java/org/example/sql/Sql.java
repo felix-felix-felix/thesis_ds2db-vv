@@ -10,9 +10,14 @@ public interface Sql {
     List<String> getSelectAlias();
     List<Table> getFrom();
     Conditions getWhere();
+
+    void setWhere(Conditions conditions);
+
     String getWhereExsits();
     Float getTimeout();
     Integer getLimit();
     String toString();
     void execute(QueryExecutor queryExecutor) throws Exception;
+
+    void setWhere(Object o);
 }

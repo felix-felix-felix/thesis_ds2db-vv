@@ -1,8 +1,10 @@
 package org.example.stat.collectors;
 
+import java.util.Map;
+
 public interface Stat {
-    String getName();
-    long getValue();
-    String getUnit();
-    String getDescription();
+    Double getAvg();
+    String toString();
+
+    Map<String, Integer> getValueDistribution();
 }
