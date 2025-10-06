@@ -56,4 +56,22 @@ public class Conditions{
          }
          return sb.toString();
      }
+     public List<Condition> getOrConditions() {
+        List<Condition> orConditions = new ArrayList<>();
+        for (int i = 0; i < andOrs.size(); i++) {
+            if (andOrs.get(i).equals("or")) {
+                if (!orConditions.contains(conditions.get(i))) orConditions.add(conditions.get(i));
+                orConditions.add(conditions.get(i+1));
+            }
+        }
+        return orConditions;
+     }
+     public List<Condition> getAndConditions() {
+        List<Condition> andConditions = new ArrayList<>();
+        for (int i = 0; i < andOrs.size(); i++) {
+            if (andOrs.get(i).equals("and")) andConditions.add(conditions.get(i));
+            andConditions.add(conditions.get(i+1));
+        }
+        return andConditions;
+     }
 }

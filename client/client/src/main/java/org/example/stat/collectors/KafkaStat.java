@@ -173,8 +173,8 @@ public class KafkaStat {
 
         public boolean matchNum(String first, String second, String operator){
             try {
-                double firstNum = Double.parseDouble(first);
-                double secondNum = Double.parseDouble(second);
+                double firstNum = Double.parseDouble(first.trim());
+                double secondNum = Double.parseDouble(second.trim());
                 switch (operator) {
                     case ">":
                         return firstNum > secondNum;
@@ -201,29 +201,56 @@ public class KafkaStat {
             }
             String table = sql.getSource().getName();
             String topic = streamTopicTable.getTopic(table);
-            List<Condition> cons = sql.getWhere().getConditions();
+            List<Integer> selectCols = sql.getSelect().stream().map(var -> streamTopicTable.getColumn(table, var.getNameWithoutPrefix())).collect(Collectors.toList());
+            List<Condition> consOr = sql.getWhere().getOrConditions();
 
 // Pair: ((leftVar, rightVar), operator)
-            Stream<Pair<Pair<Variable, Variable>, String>> varPairs = cons.stream()
+            Stream<Pair<Pair<Variable, Variable>, String>> varPairsOr = consOr.stream()
                     .map(c -> new Pair<>(new Pair<>(c.getLeftVar(), c.getRightVar()), c.getOperator()));
 
-            List<Pair<Pair<Integer, String>, String>> varsLiteralPairs = varPairs
+            List<Pair<Pair<Integer, String>, String>> varsLiteralPairsOr = varPairsOr
                     .filter(p -> p.getFirst().getSecond().isLiteral())
                     .map(p -> new Pair<>(
                             new Pair<>(
-                                    streamTopicTable.getColumn(topic, p.getFirst().getFirst().getName()),
+                                    streamTopicTable.getColumn(table, p.getFirst().getFirst().getNameWithoutPrefix()),
                                     p.getFirst().getSecond().getName()
                             ),
                             p.getSecond()
                     ))
                     .collect(Collectors.toList());
 
-            List<Pair<Pair<Integer, Integer>, String>> varsVarsPairs = cons.stream()
-                    .filter(c -> !c.getRightVar().isLiteral()) // now exclude literals
+            List<Pair<Pair<Integer, Integer>, String>> varsVarsPairsOr = consOr.stream()
+                    .filter(c -> !c.getRightVar().isLiteral())
                     .map(c -> new Pair<>(
                             new Pair<>(
-                                    streamTopicTable.getColumn(topic, c.getLeftVar().getName()),
-                                    streamTopicTable.getColumn(topic, c.getRightVar().getName())
+                                    streamTopicTable.getColumn(table, c.getLeftVar().getNameWithoutPrefix()),
+                                    streamTopicTable.getColumn(table, c.getRightVar().getNameWithoutPrefix())
+                            ),
+                            c.getOperator()
+                    ))
+                    .collect(Collectors.toList());
+
+            List<Condition> consAnd = sql.getWhere().getAndConditions();
+
+            Stream<Pair<Pair<Variable, Variable>, String>> varPairsAnd = consAnd.stream()
+                    .map(c -> new Pair<>(new Pair<>(c.getLeftVar(), c.getRightVar()), c.getOperator()));
+            List<Pair<Pair<Integer, String>, String>> varsLiteralPairsAnd = varPairsAnd
+                    .filter(p -> p.getFirst().getSecond().isLiteral())
+                    .map(p -> new Pair<>(
+                            new Pair<>(
+                                    streamTopicTable.getColumn(table, p.getFirst().getFirst().getNameWithoutPrefix()),
+                                    p.getFirst().getSecond().getName()
+                            ),
+                            p.getSecond()
+                    ))
+                    .collect(Collectors.toList());
+
+            List<Pair<Pair<Integer, Integer>, String>> varsVarsPairsAnd = consAnd.stream()
+                    .filter(c -> !c.getRightVar().isLiteral())
+                    .map(c -> new Pair<>(
+                            new Pair<>(
+                                    streamTopicTable.getColumn(table, c.getLeftVar().getNameWithoutPrefix()),
+                                    streamTopicTable.getColumn(table, c.getRightVar().getNameWithoutPrefix())
                             ),
                             c.getOperator()
                     ))
@@ -235,15 +262,44 @@ public class KafkaStat {
             long rowsSize = 0L;
             for (List<String> row : buffer) {
                 long rowSize = 0L;
-                for (int i : positions) {
+                for (int i : selectCols) {
                     if (i < row.size()) {
                         String col = row.get(i);
                         rowSize += col.getBytes(StandardCharsets.UTF_8).length ;
                     }
                 }
                 rowsSize += rowSize;
-                boolean matched = true;
-                for (Pair<Pair<Integer, String>, String> pair : varsLiteralPairs) {
+                boolean matched = varsLiteralPairsOr.isEmpty() && varsVarsPairsOr.isEmpty();
+
+                for (Pair<Pair<Integer, String>, String> pair : varsLiteralPairsOr) {
+                    Pair<Integer,String> p = pair.getFirst();
+                    String operator = pair.getSecond();
+                    switch (operator) {
+                        case "=":
+                            matched |= row.get(p.getFirst()).equals(p.getSecond());
+                            break;
+                        case "!=":
+                            matched |= !row.get(p.getFirst()).equals(p.getSecond());
+                            break;
+                        default:
+                            matched |= matchNum(row.get(p.getFirst()), p.getSecond(), operator);
+                    }
+                }
+                for (Pair<Pair<Integer, Integer>, String> pair : varsVarsPairsOr) {
+                    Pair<Integer,Integer> p = pair.getFirst();
+                    String operator = pair.getSecond();
+                    switch (operator) {
+                        case "=":
+                            matched |= row.get(p.getFirst()).equals(row.get(p.getSecond()));
+                            break;
+                        case "!=":
+                            matched |= !row.get(p.getFirst()).equals(row.get(p.getSecond()));
+                            break;
+                        default:
+                            matched |= matchNum(row.get(p.getFirst()), row.get(p.getSecond()), operator);
+                    }
+                }
+                for (Pair<Pair<Integer, String>, String> pair : varsLiteralPairsAnd) {
                     Pair<Integer,String> p = pair.getFirst();
                     String operator = pair.getSecond();
                     switch (operator) {
@@ -257,7 +313,7 @@ public class KafkaStat {
                             matched &= matchNum(row.get(p.getFirst()), p.getSecond(), operator);
                     }
                 }
-                for (Pair<Pair<Integer, Integer>, String> pair : varsVarsPairs) {
+                for (Pair<Pair<Integer, Integer>, String> pair : varsVarsPairsAnd) {
                     Pair<Integer,Integer> p = pair.getFirst();
                     String operator = pair.getSecond();
                     switch (operator) {
@@ -278,11 +334,6 @@ public class KafkaStat {
             }
 
             Float timeout = sql.getTimeout();
-            if (timeout == null || rowsPerSecond == null || bufferSize <= 0) {
-                timeout = 0.0f;
-                rowsPerSecond = 1.0;
-                bufferSize = 1;
-            }
             long millis = pollDuration.toMillis();
             if (millis <= 0) {
                 millis = 1;
