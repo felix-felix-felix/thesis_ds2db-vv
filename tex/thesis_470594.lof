@@ -5,7 +5,8 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {1}{\ignorespaces UML class diagram showing top-level client, delegation, decision, and supporting components.}}{7}{figure.caption.10}%
-\contentsline {figure}{\numberline {2}{\ignorespaces Federated client workflow: delegation, statistics, decision, and execution paths.}}{11}{figure.caption.16}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Federated client workflow part 1: delegation, statistics, decision, and execution of subqueries.}}{11}{figure.caption.16}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Federated client workflow part 2: result aggregation and join implementation.}}{12}{figure.caption.17}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

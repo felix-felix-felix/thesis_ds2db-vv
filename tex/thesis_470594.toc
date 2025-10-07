@@ -29,17 +29,17 @@
 \contentsline {subsection}{\numberline {4.1.6}Connectors}{8}{subsection.4.1.6}%
 \contentsline {subsection}{\numberline {4.1.7}Sql Parser}{9}{subsection.4.1.7}%
 \contentsline {section}{\numberline {4.2}Workflow}{10}{section.4.2}%
-\contentsline {chapter}{\numberline {5}Experimental Evaluation}{12}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Microbenchmarking}{12}{section.5.1}%
-\contentsline {chapter}{\numberline {6}Related Work}{14}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{15}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{15}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{15}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Research}{15}{section.7.3}%
-\contentsline {chapter}{Bibliography}{17}{chapter*.17}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{20}{chapter*.18}%
-\contentsline {section}{\numberline {7.1}Felix SQL}{20}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{22}{paragraph*.21}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{22}{paragraph*.23}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{24}{chapter*.26}%
-\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{24}{subsection.7.0.1}%
+\contentsline {chapter}{\numberline {5}Experimental Evaluation}{13}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Microbenchmarking}{13}{section.5.1}%
+\contentsline {chapter}{\numberline {6}Related Work}{15}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{16}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{16}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{16}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{16}{section.7.3}%
+\contentsline {chapter}{Bibliography}{18}{chapter*.18}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{21}{chapter*.19}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{21}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{23}{paragraph*.22}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{23}{paragraph*.24}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{25}{chapter*.27}%
+\contentsline {subsection}{\numberline {7.0.1}Delegation engine validation}{25}{subsection.7.0.1}%
