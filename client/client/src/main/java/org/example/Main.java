@@ -7,6 +7,7 @@ import org.example.connection.Executor;
 import org.example.connection.Executors.TrinoContainerExecutor;
 import org.example.decisionModule.DecisionModule;
 import org.example.delegationEngine.DelegationEngine;
+import org.example.queryGenerator.RandomQuery;
 import org.example.queryGenerator.TPCHQuery;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
@@ -42,6 +43,25 @@ public class Main {
     static Statistics statistics = new Statistics(executor);
     static DecisionModule decisionModule = new DecisionModule(statistics);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
+    /*
+     public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
+         Map<String, QueryExecutor> map = new HashMap<>();
+         map.put("kafka", kafka_executor);
+         map.put("postgresql", postgres_executor);
+         DelegationEngine delegationEngine = new DelegationEngine(map);
+         String createSql = "SELECT\n" +
+                 "  bs.tuple_id,\n" +
+                 "  bs.book_id,\n" +
+                 "  bs.author,\n" +
+                 "  bs.title,\n" +
+                 "  bs.linenumber,\n" +
+                 "  bs.line,\n" +
+                 "  bm.genre,\n" +
+                 "  bm.published_year\n" +
+                 "FROM kafka.book_stream_output_topic.book_stream AS bs,\n" +
+                 "postgresql.pgdb.books_meta AS bm\n" +
+                 "WHERE bs.book_id = bm.book_id\n" +
+                 "LIMIT 5;";
 
     public static void runTestScripts() {
         for (int i = 0; i < 10; i++) {
@@ -70,7 +90,18 @@ public class Main {
                     j += 1;
                 }
             } catch (Exception e) {
-                log.error(e.getMessage());
+                throw new RuntimeException(e);
+            }
+        }
+        for (String script : scripts) {
+            List<Object> resultObjs = new ArrayList<>();
+            try {
+                resultObjs = runQuery(script);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            for (Object obj : resultObjs) {
+                PrintOutput.printResult(obj);
             }
         }
     }
@@ -193,18 +224,83 @@ public class Main {
     }
 
     public static void runQueries() {
+
+
+    public static void execut4way(String query) throws Exception {
+        final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
+        final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
+        log.info("Executing query {}", query);
+        List<Object> output = new ArrayList<>();
+        log.info("Joining on side postgres with join type regular join " + query);
+        long start1 = System.currentTimeMillis();
+        SqlQuerey sqlQuerey1 = new SqlQuerey(query);
+        DecisionModule.decide(sqlQuerey1);
+        sqlQuerey1.setJoinSide(postgresTable);
+        sqlQuerey1.setJoinType(JoinType.JOIN);
+        SqlQuerey sqlQuerey11 = delegationEngine.executeSubqueries1(sqlQuerey1).join();
+        Object result1 = delegationEngine.execute(sqlQuerey11);
+        //PrintOutput.printResult(result1);
+        log.info("execution time {} ms", System.currentTimeMillis() - start1);
+        PrintOutput.logResultSize("postgresjoin", result1);
+        log.info("Joining on side postgres with join type semi join " + query);
+        long start2 = System.currentTimeMillis();
+        SqlQuerey sqlQuerey2 = new SqlQuerey(query);
+        DecisionModule.decide(sqlQuerey2);
+        sqlQuerey2.setJoinSide(postgresTable);
+        sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey sqlQuerey21 = delegationEngine.executeSubqueries1(sqlQuerey2).join();
+        Object result2 = delegationEngine.execute(sqlQuerey21);
+        //PrintOutput.printResult(result2);
+        log.info("execution time {} ms", System.currentTimeMillis() - start2);
+        PrintOutput.logResultSize("postgressemijoin", result2);
+        log.info("Joining on side kafka with join type regular join " + query);
+        long start3 = System.currentTimeMillis();
+        SqlQuerey sqlQuerey3 = new SqlQuerey(query);
+        DecisionModule.decide(sqlQuerey3);
+        sqlQuerey3.setJoinSide(kafkaTable);
+        sqlQuerey3.setJoinType(JoinType.JOIN);
+        SqlQuerey sqlQuerey31 = delegationEngine.executeSubqueries1(sqlQuerey3).join();
+        Object result3 = delegationEngine.execute(sqlQuerey31);
+        log.info("execution time {} ms", System.currentTimeMillis() - start3);
+        PrintOutput.logResultSize("kafkajoin", result3);
+        //PrintOutput.printResult(result3);
+        output.add(result3);
+        log.info("Joining on side kafka with join type semi join " + query);
+        long start4 = System.currentTimeMillis();
+        SqlQuerey sqlQuerey4 = new SqlQuerey(query);
+        DecisionModule.decide(sqlQuerey4);
+        sqlQuerey4.setJoinSide(kafkaTable);
+        sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
+        SqlQuerey sqlQuerey41 = delegationEngine.executeSubqueries1(sqlQuerey4).join();
+        Object result4 = delegationEngine.execute(sqlQuerey41);
+        log.info("execution time {} ms", System.currentTimeMillis() - start4);
+        PrintOutput.logResultSize("kafkasemijoin", result4);
+        // PrintOutput.printResult(result4);
+    }
+
+    public static void runQueries() {
         Duration duration = Duration.ofHours(4);
         TPCHQuery tpchQuery = new TPCHQuery(42);
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
+        int i = 0;
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
+            String query = queryGenerator.genQuery();
             String query = tpchQuery.genQuery();
             try {
+                 execut4way(query);
                 Object objects = execute(new SqlQuerey(query), query);
                 PrintOutput.printResult(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
+            if (i % 100 == 0) {
+                InitUtil.insertRandomData(i);
+                Object out = executor.execute("postgresql", "SELECT COUNT(*) FROM random_data");
+                String outstr = PrintOutput.toStringResult(out);
+                log.info("table size {}", outstr.length());
+            }
+            i++;
         }
     }
 
@@ -220,14 +316,14 @@ public class Main {
             }
         }
         TraficCaptures.startCapture();
-        InitUtil.initPostgresqlTPCH();
-        InitUtil.initKafkaTPCH();
+        InitUtil.initPostgresqlRandomData();
+        InitUtil.initKafkaRandomStream();
         executor.connect();
 
         //receiveQuery(delegationEngine);
         //joinKafkaPsql(kafka_executor, postgres_executor)
-        //runQueries();
-        runTestScripts();
+        runQueries();
+        //runTestScripts();
 
 
         statistics.close();

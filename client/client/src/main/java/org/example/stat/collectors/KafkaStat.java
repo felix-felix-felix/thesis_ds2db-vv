@@ -1,25 +1,17 @@
 package org.example.stat.collectors;
 
-import org.apache.kafka.clients.consumer.ConsumerRecords;
-import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
-import org.example.sql.Condition;
-import org.example.sql.Conditions;
-import org.example.sql.Subquery;
-import org.example.sql.Variable;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.SynchronousQueue;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 public class KafkaStat {
 
@@ -200,8 +192,10 @@ public class KafkaStat {
                 }
             }
             String table = sql.getSource().getName();
+            String alias  = sql.getSource().getAlias();
             String topic = streamTopicTable.getTopic(table);
             List<Integer> selectCols = sql.getSelect().stream().map(var -> streamTopicTable.getColumn(table, var.getNameWithoutPrefix())).collect(Collectors.toList());
+
             List<Condition> consOr = sql.getWhere().getOrConditions();
 
 // Pair: ((leftVar, rightVar), operator)
@@ -262,8 +256,8 @@ public class KafkaStat {
             long rowsSize = 0L;
             for (List<String> row : buffer) {
                 long rowSize = 0L;
-                for (int i : selectCols) {
-                    if (i < row.size()) {
+                for (Integer i : selectCols) {
+                    if (i != null && i < row.size()) {
                         String col = row.get(i);
                         rowSize += col.getBytes(StandardCharsets.UTF_8).length ;
                     }

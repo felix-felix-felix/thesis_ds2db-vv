@@ -1,19 +1,16 @@
 package org.example.util;
 
-import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class InitUtil {
     private static Executor executor;
-    private static StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
+    private static final StreamTopicTable streamTopicTable = StreamTopicTable.getInstance();
     static Config config = new Config();
 
     public InitUtil(Executor executor) {
@@ -113,25 +110,27 @@ public class InitUtil {
     }
 
     public static void initPostgresqlRandomData() {
-       executor.execute("postgres", "CREATE EXTENSION IF NOT EXISTS kafka_fdw;\n");
+        executor.execute("postgres", "CREATE EXTENSION IF NOT EXISTS kafka_fdw;\n");
         executor.execute("postgres", "CREATE SERVER IF NOT EXISTS kafka_server\n" +
                 "FOREIGN DATA WRAPPER kafka_fdw\n" +
                 "OPTIONS (\n" +
                 "    brokers 'kafka:29092'\n" +
                 ");\n");
         executor.execute("postgres", "DROP TABLE IF EXISTS random_data;");
-      executor.execute("postgres", """
-              CREATE TABLE random_data (
-              id SERIAL PRIMARY KEY,
-              date TIMESTAMP NOT NULL,
-              data VARCHAR,
-              cond1 INTEGER,
-              cond2 INTEGER,
-              cond3 INTEGER,
-              cond4 INTEGER);""");
+        executor.execute("postgres", """
+                CREATE TABLE random_data (
+                id SERIAL PRIMARY KEY,
+                date TIMESTAMP NOT NULL,
+                data VARCHAR,
+                cond1 INTEGER,
+                cond2 INTEGER,
+                cond3 INTEGER,
+                cond4 INTEGER);""");
 
-
-        Random rnd = new Random(42);
+        insertRandomData(42);
+    }
+    public static void insertRandomData(int seed) {
+    Random rnd = new Random(seed);
         String insert = String.format(
                 "INSERT INTO random_data(date, data, cond1, cond2, cond3, cond4) VALUES "
         );

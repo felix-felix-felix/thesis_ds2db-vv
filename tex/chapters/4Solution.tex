@@ -43,15 +43,6 @@ decide(query: SqlQuery) : \\
 \hspace{1cm}Pair<JoinSide, JoinType>
 };
 
-% Bottom row: Connection, SqlQuery, Statistics
-\node[class, below=4cm of client] (sqlquery) {
-\textbf{SqlQuery} \\
-\underline{Attributes:} \\
-sql: String \\
-\underline{Methods:} \\
-setJoinSide(side: JoinSide) \\
-setJoinType(type: JoinType)
-};
 
 \node[class, below left =2.5cm and -5cm of delegation] (conn) {
 \textbf{Connection} \\
@@ -68,7 +59,6 @@ connection: Connection
 };
 
 % Relationships
-\draw[->] (client) -- (sqlquery);
 \draw[->] (client) -- (delegation);
 \draw[->] (client) -- (decision);
 
@@ -76,7 +66,6 @@ connection: Connection
 \draw[->] (decision) -- (stats);
 \draw[->] (stats) -- (conn);
 
-\draw[->] (decision) -- ++(0,-1.5) -- (sqlquery);
 
 \end{tikzpicture}
 \caption{UML class diagram showing top-level client, delegation, decision, and supporting components.}
@@ -176,7 +165,8 @@ In the following section, we exemplify the workings of the client by providing a
    WHERE p.book_id = k.book_id
      AND p.published_year < 0
       OR p.published_year > 1900
-   LIMIT 20;
+   LIMIT 20
+   TIMEOUT 5.0;
 \end{lstlisting}
 
 This query would first be parsed into two subqueries and one aggregation query:  
@@ -185,7 +175,8 @@ This query would first be parsed into two subqueries and one aggregation query:
    -- subquery stream 
    CREATE STREAM stream AS 
       SELECT k.book_id, k.linenumber, k.timestamp, k.line
-      FROM kafka.book_stream_output_topic.book_stream AS k;
+      FROM kafka.book_stream_output_topic.book_stream AS k
+      WHERE ROWTIME >= NOW() AND ROWTIME < NOW() + 5.0 SECONDS;
 
    -- subquery table 
    CREATE TABLE table AS 
@@ -193,13 +184,13 @@ This query would first be parsed into two subqueries and one aggregation query:
       FROM postgresql.pgdb.books_meta AS p
       WHERE p.published_year < 0
          OR p.published_year > 1900;
+   LIMIT 20;
 
    -- aggregation query 
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
    FROM table AS p,
         stream AS k
-   WHERE p.book_id = k.book_id
-   LIMIT 20;
+   WHERE p.book_id = k.book_id;
 \end{lstlisting}
 
 After parsing, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
@@ -217,24 +208,21 @@ When the results are registered, the final result is fetched from the node where
 \node[draw, rounded corners, align=center, below of=input] (parser) {SQL Parser \\ (Splits into subqueries)};
 
 % Nodes: Delegation, Statistics, Decision (horizontally aligned)
-\node[draw, rounded corners, align=center, below left=2cm and -2cm of parser] (delegation) {Delegation Engine \\ (Sends subqueries)};
-\node[draw, rounded corners, align=center, below left=0cm and -2cm of parser, xshift=6cm] (stats) {Statistics Module \\ (Collects stats)};
-\node[draw, rounded corners, align=center, below right=2cm and -2cm of parser, xshift=3cm] (decision) {Decision Module \\ (Chooses join side \& type)};
+\node[draw, rounded corners, align=center, below=1cm  of parser] (delegation) {Delegation Engine \\ (Sends subqueries)};
+\node[draw, rounded corners, align=center, right=-2cm of parser, xshift=6cm] (stats) {Statistics Module \\ (Collects stats)};
+\node[draw, rounded corners, align=center, below right=1cm and 0cm of parser, xshift=3cm] (decision) {Decision Module \\ (Calculates join side \& type)};
 
 % Client dashed box
 \node[draw, dashed, inner sep=0.5cm, fit=(parser)(delegation)(stats)(decision), label=above:Client] (clientbox) {};
 
 % DBMS and SPE nodes
-\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=1.3cm, minimum width=1cm, below of=delegation] (dbms) {DBMS Node};
-\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=1.3cm, minimum width=1.5cm, below of=decision] (spe) {SPE Node};
-
-% Final aggregation/select
-\node[draw, rounded corners, align=center, below left=4cm and -1cm of decision] (final) {Final Result Retrieved};
+\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=1.3cm, minimum width=1cm, below=2cm of delegation] (dbms) {DBMS Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=1.3cm, minimum width=1.5cm, below=2cm of decision] (spe) {SPE Node};
 
 % Arrows
-\draw[=>] (input) -- (parser);
-\draw[->] (parser.south west) -- (delegation.north);
-\draw[->] (parser.east) -- (stats.north);
+\draw[->] (input) -- (parser);
+\draw[->] (parser.south) -- (delegation.north);
+\draw[->] (parser.east) -- (stats.west);
 
 % Delegation engine to nodes
 \draw[->] (delegation.south) -- ++(-0,-0) -- (dbms.north) node[midway,left] {subquery};
@@ -244,9 +232,70 @@ When the results are registered, the final result is fetched from the node where
 % Statistics to decision
 \draw[->] (stats.south) -- (decision.north);
 
+\draw[->] (decision.west) -- ++(-0,-0) -- (delegation.east) node[midway, below] {Join side \& type};
 % Decision paths to final result
+\end{tikzpicture}
+\caption{Federated client workflow part 1: delegation, statistics, decision, and execution of subqueries.}
+\end{figure}
 
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm and 3cm,
+    >=stealth, thick,
+    process/.style={rectangle, rounded corners, draw, minimum width=2.8cm, align=center, font=\small},
+    arrow/.style={->, thick},
+    dashedsep/.style={dashed, gray, thick}
+]
+
+% ====== COLUMN TITLES ======
+\node[align=center, font=\bfseries] at (-3,6.8) {Join on DBMS Side};
+\node[align=center, font=\bfseries] at (3,6.8) {Join on SPE Side};
+
+% ====== REGULAR JOIN ======
+% DBMS-side regular
+\node[process] (spe_reg_db) at (-3,5) {SPE Node};
+\node[process, below=of spe_reg_db] (dbms_reg_db) {DBMS Node\\(join with table)};
+\node[process, below=of dbms_reg_db] (client_reg_db) {Client};
+\draw[arrow] (spe_reg_db) -- node[right]{result} (dbms_reg_db);
+\draw[arrow] (dbms_reg_db) -- node[right]{final result} (client_reg_db);
+
+% SPE-side regular
+\node[process] (dbms_reg_spe) at (3,5) {DBMS Node};
+\node[process, below=of dbms_reg_spe] (spe_reg_spe) {SPE Node\\(join with stream)};
+\node[process, below=of spe_reg_spe] (client_reg_spe) {Client};
+\draw[arrow] (dbms_reg_spe) -- node[right]{result} (spe_reg_spe);
+\draw[arrow] (spe_reg_spe) -- node[right]{final result} (client_reg_spe);
+
+% ====== SEMI-JOIN ======
+% Increased vertical offset (manual shift)
+\node[process] (spe_semi_db) at (-3,-1.8) {SPE Node\\(filter on key)};
+\node[process, below=of spe_semi_db] (dbms_semi_db) {DBMS Node\\(join with table)};
+\node[process, below=of dbms_semi_db] (client_semi_db) {Client};
+\draw[arrow] ([xshift=-4pt]dbms_semi_db.north) -- node[left]{keys} ([xshift=-4pt]spe_semi_db.south);
+\draw[arrow] ([xshift=4pt]spe_semi_db.south) -- node[right]{filtered result} ([xshift=4pt]dbms_semi_db.north);
+\draw[arrow] (dbms_semi_db) -- node[right]{final result} (client_semi_db);
+
+% SPE-side semi-join
+\node[process] (dbms_semi_spe) at (3,-1.8) {DBMS Node\\(filter on key)};
+\node[process, below=of dbms_semi_spe] (spe_semi_spe) {SPE Node\\(join with stream)};
+\node[process, below=of spe_semi_spe] (client_semi_spe) {Client};
+\draw[arrow] ([xshift=-4pt]spe_semi_spe.north) -- node[left]{keys} ([xshift=-4pt]dbms_semi_spe.south);
+\draw[arrow] ([xshift=4pt]dbms_semi_spe.south) -- node[right]{filtered result} ([xshift=4pt]spe_semi_spe.north);
+\draw[arrow] (spe_semi_spe) -- node[right]{final result} (client_semi_spe);
+
+% ====== SEPARATORS ======
+% Vertical separator
+\draw[dashedsep] (0,6) -- (0,-6.5);
+
+% Horizontal separator
+\draw[dashedsep] (-6,-0.6) -- (6,-0.6);
+
+% ====== LEFT LABELS ======
+\node[rotate=90, font=\bfseries] at (-7.3,3.5) {Regular Join};
+\node[rotate=90, font=\bfseries] at (-7.3,-2.7) {Semi-Join};
 
 \end{tikzpicture}
-\caption{Federated client workflow: delegation, statistics, decision, and execution paths.}
+
+\caption{Federated client workflow part 2: result aggregation and join implementation.}
 \end{figure}

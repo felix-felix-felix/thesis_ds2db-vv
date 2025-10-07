@@ -82,7 +82,7 @@ public class RandomQuery {
             whereClauses.add(excl.getSecond());
         }
 
-        String where = whereClauses.isEmpty() ? "" : " AND " + String.join(" AND ", whereClauses);
+        String where = whereClauses.isEmpty() ? " " : "WHERE " + String.join(" AND ", whereClauses);
         String limit = "LIMIT " + rnd.nextInt(500);
         String timeout = "TIMEOUT " + rnd.nextFloat(60.0f);
         int lim = rnd.nextInt(3);
@@ -94,9 +94,8 @@ public class RandomQuery {
         }
         String query = String.format("""
                 SELECT %s
-                FROM postgresql.pgdb.random_data AS p,
-                     kafka.random_data_topic.random_stream AS k
-                WHERE k.key = p.id %s
+                FROM postgresql.pgdb.random_data AS p
+                JOIN kafka.random_data_topic.random_stream AS k ON p.id = k.key %s
                 %s""", select, where, restriction);
         seed = rnd.nextInt();
         return query;

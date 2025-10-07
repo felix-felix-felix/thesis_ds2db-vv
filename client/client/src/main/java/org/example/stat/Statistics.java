@@ -44,9 +44,6 @@ public class Statistics {
     public void requestStat(SqlQuerey sqlQuery) {
         Table stream = sqlQuery.getJoin().getLeftSource().isStream() ? sqlQuery.getJoin().getLeftSource() : sqlQuery.getJoin().getRightSource();
         String streamVar = sqlQuery.getJoin().getLeftSource().isStream() ? sqlQuery.getJoin().getLeftVar().getNameWithoutPrefix() :   sqlQuery.getJoin().getRightVar().getNameWithoutPrefix();
-        String streamSystem = stream.getSystem();
-        String streamTopic = streamTopicTable.getTopic(streamVar);
-        Integer streamPosition = streamTopicTable.getColumn(streamSystem, streamVar);
         log.debug("requesting stats for {} {}-{} {}-{}", stream.getSystem(), stream.getName(), streamTopicTable.getTopic(stream.getName()), streamVar, streamTopicTable.getColumn(stream.getName(),streamVar));
         requestStat(stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar));
         Table table =  sqlQuery.getJoin().getLeftSource().isStream() ? sqlQuery.getJoin().getRightSource() : sqlQuery.getJoin().getLeftSource();
