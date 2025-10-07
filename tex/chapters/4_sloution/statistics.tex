@@ -1,9 +1,43 @@
 The statistics model is designed to retrieve table statistics from DBMSes and SPEs. 
-Monitoring static data sources on DBMSes is done by running the ANALYZE command and then retrieving statistics via a SELECT query. 
-The ANALYZE command is only executed if statistics from this table have not been requested recently.
+All statistics are requested using the connector interfaces.
+Statistics from all underlying nodes are brought together in a unified datastructure, what then is analyzed be the decision engine.
 
+Statistics are gathered for a subquery simultaneously to its execution. 
+Statistics are collected for each key used in the aggregation with the other subquery as well as on the exected output size of the subqueries result.
+\paragraph{DBMS}
+Monitoring static data sources on DBMS nodes is performed using the ANALYZE and EXPLAIN (ANALYZE, BUFFER) commands.
+The ANALYZE command is executed only if statistics for the corresponding table have not been recently retrieved.
+After ANALYZE is run, statistics for each join key are collected, including approximations of the mean, range, and value distribution of the key.
+Statistics for subqueries are requested using
+\lstinline[language=SQL]|EXPLAIN (ANALYZE, BUFFER) subquery|,
+which provides estimates of execution time and output size.
+\paragraph{SPE}
 For stream monitoring, a background worker is started that, at a specific pull interval, continuously fetches stream data into a buffer. 
 When statistics are requested, they are calculated on the stream data currently available in the buffer.
+
+From the buffered stream data, the join keys are analyzed, and the output size of each subquery is estimated, generating results comparable to DBMS statistics. 
+Key columns within the buffer are parsed entirely, and the mean, range, and value distribution are computed. 
+The estimated output size and execution time of a subquery depend on whether the query specifies a \texttt{LIMIT} clause or a timeout constraint. 
+In both cases, the percentage of rows that satisfy the subquery’s \texttt{WHERE} condition, denoted as $P_{\text{match}}$, is estimated.
+
+For timeout-based queries, the expected output size and execution time are computed as:
+
+\begin{align*}
+\text{expected\_rows} &= t_{\text{timeout}} \times P_{\text{match}} \times r_{\text{rate}} \\
+\text{size} &= \bar{s}_{\text{col}} \times \text{expected\_rows} \\
+t_{\text{exec}} &= t_{\text{timeout}}
+\end{align*}
+
+where 
+$\bar{s}_{\text{col}}$ is the average column size, 
+$r_{\text{rate}}$ is the number of rows processed per second, and 
+$t_{\text{timeout}}$ is the specified timeout duration.
+
+For limit-based queries, the expected execution time is estimated as:
+
+\begin{align*}
+t_{\text{exec}} = \frac{\text{limit}}{P_{\text{match}} \times r_{\text{rate}}}
+\end{align*}
 
 The statistics module for stream processing engines also monitors whether concept drift occurs. 
 If concept drift is detected, the pull frequency and the size of each data interval pulled are increased. 

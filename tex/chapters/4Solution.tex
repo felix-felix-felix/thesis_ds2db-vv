@@ -77,15 +77,27 @@ The client consists of four major components: a SQL parser, a statistics monitor
 The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.  
 Connectors are not accessed directly by the user but are instead utilized by the statistics monitor or the delegation engine.  
 
+\subsection{Sql Parser}
+The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
+FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
+
+The SQL parser parses a query into subqueries, creating one subquery for each node involved in the query, as well as a separate aggregation query.
+The subqueries contain only the \texttt{SELECT} columns and conditions that can be executed independently on a single node.
+The aggregation query contains the columns requested in the output join clause and all clauses that involve multiple nodes.
 \subsection{Decision Module}
+The decision module request statistics via the statistics module and makes a heuristic decision on optimal join side and type.
+The decision module operates in the following way.
+It receives a parsed SQL query, requests for the join for the keys in the join relation, statistics from the statistics model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm.
+Source node refers to the node where the data is fetched and then sent to the target node.
+Target node refers to the node on which the join will be executed and the final result will be aggregated.
 \subsubsection{Statistics}
 \input{chapters/4_sloution/statistics.tex}
-The decision module operates in the following way. 
-It receives a past SQL query, requests for the join for the keys in the join relation, statistics from the statistic model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm. 
-Source node refers to the node where the data is fetched and then sent to the target node. 
-Target node refers to the node on which the join will be executed and the final result will be aggregated.
 \subsubsection{Decision Rule}
-here more Details
+The decision module selects the join side and target node based on the collected statistics.
+These statistics include estimated result sizes of subqueries and the value distribution of the join keys.
+The join is executed on the node where the expected result is larger, aiming to minimize data transfer by sending the smaller result set.
+From these value distribution, mutual and distinct key occurrences across both relations are estimated.
+If the number of distinct keys present in only one system exceeds the number of keys shared between both relations, a semi-join is chosen; otherwise, a regular join is used.
 \subsection{Delegation Engine} 
 \input{chapters/4_sloution/delegation_engine.tex}
 \subsection{Connectors}
@@ -96,19 +108,6 @@ All connectors must be able to execute SQL in the dialect of the underlying node
 The interface is designed to be extensible so that additional connectors can be added with minimal effort.  
 At the current stage, implementations exist for PostgreSQL (DBMS) and Kafka (SPE).  
 
-\subsection{Sql Parser}
-The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
-FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
-
-FELIX SQL can be parsed by our client in the following way. First of all, it takes in the entire query and splits it into SELECT statement, FROM statement, WHERE statement, TIMEOUT condition, and LIMIT. 
-Then each statement is parsed into an internal representation. 
-The SQL query parser operates in the following way. 
-It first takes in the query and splits it into individual statements. The SELECT statement, the FROM statement, WHERE statement, TIMEOUT, and LIMIT. 
-Then, from these individual statements, subqueries are derived, where each subquery is a subset of the entire query, but containing only variables, conditions, and sources that can be found on one data node. 
-These subqueries can be executed on one data node individually. 
-In addition to the subqueries, the parser also develops a aggregation query with SELECT ,WHERE and JOIN statement, in which conditions and variables that include both systems are included. 
-Aggregation SELECT contains all columns in the requested output. 
-Aggregation WHERE contains conditions where one side of the clause is from target node and other is from source node. 
 %... should include the following:
 %\begin{itemize}
 %\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),
@@ -222,7 +221,7 @@ When the results are registered, the final result is fetched from the node where
 % Arrows
 \draw[->] (input) -- (parser);
 \draw[->] (parser.south) -- (delegation.north);
-\draw[->] (parser.east) -- (stats.west);
+\draw[->] (parser.south east) -- (decision.north west);
 
 % Delegation engine to nodes
 \draw[->] (delegation.south) -- ++(-0,-0) -- (dbms.north) node[midway,left] {subquery};
@@ -230,7 +229,8 @@ When the results are registered, the final result is fetched from the node where
 
 
 % Statistics to decision
-\draw[->] (stats.south) -- (decision.north);
+\draw[->] ([xshift=-4pt]decision.north) -- node[left]{query} ([xshift=-4pt]stats.south);
+\draw[->] ([xshift=4pt]stats.south) -- node[right]{stats} ([xshift=4pt]decision.north);
 
 \draw[->] (decision.west) -- ++(-0,-0) -- (delegation.east) node[midway, below] {Join side \& type};
 % Decision paths to final result
