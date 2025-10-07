@@ -60,6 +60,10 @@ public class ColumnStats implements Stat {
                 startValueDistribution);
     }
 
+    @Override
+    public Double getSize() {
+        return 0.0;
+    }
 
 
 }
