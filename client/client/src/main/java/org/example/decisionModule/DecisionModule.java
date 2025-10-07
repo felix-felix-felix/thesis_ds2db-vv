@@ -75,7 +75,6 @@ public class DecisionModule {
            // log.info(String.format("stat left %s", statStream));
            // log.info(String.format("stat right %s", statTable));
         } catch (Exception e) {
-
             List<JoinType> randomJoinTypeList = new ArrayList<>();
             randomJoinTypeList.add(JoinType.SEMIJOIN);
             randomJoinTypeList.add(JoinType.JOIN);
