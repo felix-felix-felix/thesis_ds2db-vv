@@ -1,10 +1,15 @@
 package org.example.stat.collectors;
 
+import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
+import org.example.sql.Condition;
+import org.example.sql.Subquery;
+import org.example.sql.Variable;
 import org.example.util.Pair;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -365,10 +370,8 @@ public class KafkaStat {
             Map<Integer, Map<String, Integer>> frequencyMap = new HashMap<>();
             Map<Integer, Integer> nullCount = new HashMap<>();
 
-            AtomicInteger numRecords = new AtomicInteger();
             buffer.forEach(row -> {
                 for (int i = 0; i < positions.size(); i++) {
-                    numRecords.getAndIncrement();
                     int pos = positions.get(i);
                     String val = row.get(pos);
 

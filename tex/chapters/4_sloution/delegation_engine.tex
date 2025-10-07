@@ -4,12 +4,12 @@ Then on the target data node the final join including the target data node subqu
 In case of semi-join first the target node subquery gets executed on the target node. 
 Then the result of the subquery is registered to the source node. 
 In the source node the subquery is modified in order to filter for relations that match the keys in the target node and then the subquery result of the source node is again registered to the target node and finally executed on the target node.
-\subsection{Registering Table }
+\subsubsection{Registering Table }
 The delegation engine requires each supported node system to implement a function that registers a table in each other system.
 For example, if the delegation engine supports Kafka and PostgreSQL, it must provide functions to register a PostgreSQL table in Kafka and to register a Kafka table in PostgreSQL.
 All interactions with JDBC connectors and foreign data wrappers are called within these functions.
 
 The registerTable functions take as input a subquery of the query being executed. This subquery references only a single source, specifies a set of variables to be selected, and may include an optional WHERE condition. 
 The result of this subquery is then registered as a table in the target system.
-\subsection{Implementation of Semi join}
+\subsubsection{Implementation of Semi join}
 \input{chapters/4_sloution/semijoin.tex}

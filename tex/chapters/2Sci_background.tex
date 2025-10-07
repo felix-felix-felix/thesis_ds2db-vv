@@ -19,7 +19,10 @@
 %Suggestion: Figures could be inserted in pdf form to avoid pixelation when the image is magnified.
 
 %This section is intended to give an introduction about relevant terms, technologies and standards in the field of X. You do not have to explain common technologies such as HTML or XML. 
-
+\section{ Federated Execution Environments}
+Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
+Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
+More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
 \section{Stream Batch Joins}
 Stream batch joins are operations that combine static and non static data.
 These joins are also known in literature as semi-stream joins \cite{naeem2019memory}. 
@@ -33,12 +36,20 @@ SPE sided stream batch joins match incoming tuples from the SPE with correspondi
 Here stream tuples can be matched either individually or batch wise .
 For batch wise joins to the stream first a window operation is a applied and the the entire window is matched \cite{derakhshan2016towards,bornea2011semi}. 
 Experimental findings seem  to suggest that batch wise approaches exceed per tuple based approaches in performance \cite{derakhshan2016towards}.
-\section{ Federated Execution Environments}
-Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
-Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
-More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
+
 \section{ Semi Joins }
-Semi joins are joins aiming to reduce the tuples transferred by filtering out tuples that do not match \cite{tran2007semi, tran2010distributed}.
+Semi-joins aim to reduce the amount of data transferred during query execution by filtering out tuples that do not contribute to the final join result \cite{tran2007semi, tran2010distributed}.
+Specifically, instead of transferring entire relations, one node first sends only the join keys to the other node, which then filters its relation to retain only the matching tuples. The filtered subset is then used in the final join, thereby minimizing network overhead.
+\begin{lstlisting}[language=SQL, caption={Semi-Join Algorithm}, label={lst:semijoin}]
+SELECT *
+FROM Source s
+WHERE EXISTS (
+  SELECT 1
+  FROM Target t
+  WHERE s.ID = t.ID 
+);
+\end{lstlisting}
+
 It has been demonstarted that semi joins are viable for improving performance and reducing overall data transfer when joining DBMSes with DBMSEs \cite{bernstein1981using} or when joining SPEs with SPEs \cite{tran2007semi,tran2010distributed}
 \section{Concept Drift}
 A data stream is a sequence of data points that arrive continuously and are not known in advance. 

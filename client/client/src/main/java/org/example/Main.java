@@ -43,25 +43,6 @@ public class Main {
     static Statistics statistics = new Statistics(executor);
     static DecisionModule decisionModule = new DecisionModule(statistics);
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
-    /*
-     public static void joinKafkaPsql(KsqlDBQueryExecutor kafka_executor, PostgresQueryExecutor postgres_executor) {
-         Map<String, QueryExecutor> map = new HashMap<>();
-         map.put("kafka", kafka_executor);
-         map.put("postgresql", postgres_executor);
-         DelegationEngine delegationEngine = new DelegationEngine(map);
-         String createSql = "SELECT\n" +
-                 "  bs.tuple_id,\n" +
-                 "  bs.book_id,\n" +
-                 "  bs.author,\n" +
-                 "  bs.title,\n" +
-                 "  bs.linenumber,\n" +
-                 "  bs.line,\n" +
-                 "  bm.genre,\n" +
-                 "  bm.published_year\n" +
-                 "FROM kafka.book_stream_output_topic.book_stream AS bs,\n" +
-                 "postgresql.pgdb.books_meta AS bm\n" +
-                 "WHERE bs.book_id = bm.book_id\n" +
-                 "LIMIT 5;";
 
     public static void runTestScripts() {
         for (int i = 0; i < 10; i++) {
@@ -93,17 +74,7 @@ public class Main {
                 throw new RuntimeException(e);
             }
         }
-        for (String script : scripts) {
-            List<Object> resultObjs = new ArrayList<>();
-            try {
-                resultObjs = runQuery(script);
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-            for (Object obj : resultObjs) {
-                PrintOutput.printResult(obj);
-            }
-        }
+
     }
     public static void receiveQuery() {
         Scanner scanner = new Scanner(System.in);
@@ -223,7 +194,6 @@ public class Main {
         return resultDelegation;
     }
 
-    public static void runQueries() {
 
 
     public static void execut4way(String query) throws Exception {
@@ -284,9 +254,9 @@ public class Main {
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         int i = 0;
+        RandomQuery queryGenerator = new RandomQuery(42);
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             String query = queryGenerator.genQuery();
-            String query = tpchQuery.genQuery();
             try {
                  execut4way(query);
                 Object objects = execute(new SqlQuerey(query), query);
@@ -294,7 +264,7 @@ public class Main {
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
-            if (i % 100 == 0) {
+            if (i % 250 == 0) {
                 InitUtil.insertRandomData(i);
                 Object out = executor.execute("postgresql", "SELECT COUNT(*) FROM random_data");
                 String outstr = PrintOutput.toStringResult(out);
