@@ -59,6 +59,8 @@ node_modules/
 *.out
 *.bcf
 *.run.xml
+*.toc 
+*.lof
 *.synctex.gz
 *-SAVE-ERROR 
 

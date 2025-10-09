@@ -47,5 +47,26 @@
 %\end{comment} 
 %
 %
+\paragraph{Experimental Environment}
+
+Both experiments were conducted on a dedicated cluster node with the following hardware and software configuration:
+
+\begin{itemize}
+    \item \textbf{Operating System:} Ubuntu 20.04.6 LTS (Focal Fossa)
+    \item \textbf{Kernel:} Linux 5.4.0-200-generic (x86\_64)
+    \item \textbf{CPU:} Dual Intel Xeon E5530 @ 2.40\,GHz, 8 cores / 16 threads total
+    \item \textbf{Memory:} 47\,GiB RAM
+    \item \textbf{Swap:} 45\,GiB
+    \item \textbf{Storage:} 
+        \begin{itemize}
+            \item System Disk: 278.5\,GB (\texttt{/}, 96\% used)
+            \item Data Disk: 2.2\,TB (\texttt{/data}, 98\% used)
+        \end{itemize}
+    \item \textbf{Network:} Ethernet (130.149.21.11/25)
+    \item \textbf{Additional Software:} Docker, Docker Compose
+\end{itemize}
+
+The experiments were executed sequentially under stable network conditions. Each query execution was isolated to prevent concurrency effects. Measurements were taken on the client side from query submission until result completion.
+
 \input{chapters/5_experimental_evaluation/miecobenchmarking.tex}
 \input{chapters/5_experimental_evaluation/evaluation.tex}
