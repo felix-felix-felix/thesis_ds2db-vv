@@ -1,9 +1,11 @@
 package org.example.stat.collectors;
 
+import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 import org.example.connection.Executors.KafkaConsumer;
 import org.example.sql.Condition;
+import org.example.sql.Conditions;
 import org.example.sql.Subquery;
 import org.example.sql.Variable;
 import org.example.util.Pair;
@@ -14,9 +16,10 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class KafkaStat {
 
@@ -370,8 +373,10 @@ public class KafkaStat {
             Map<Integer, Map<String, Integer>> frequencyMap = new HashMap<>();
             Map<Integer, Integer> nullCount = new HashMap<>();
 
+            AtomicInteger numRecords = new AtomicInteger();
             buffer.forEach(row -> {
                 for (int i = 0; i < positions.size(); i++) {
+                    numRecords.getAndIncrement();
                     int pos = positions.get(i);
                     String val = row.get(pos);
 

@@ -11,9 +11,6 @@ import java.util.Map;
 public class StreamTopicTable {
 
     private static final StreamTopicTable INSTANCE = new StreamTopicTable();
-
-
-    private static final StreamTopicTable INSTANCE = new StreamTopicTable();
     private static final Logger log = LoggerFactory.getLogger(StreamTopicTable.class);
 
     private final Map<String, String> topicsTable = new HashMap<>();

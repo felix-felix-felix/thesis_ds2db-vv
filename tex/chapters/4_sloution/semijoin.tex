@@ -37,5 +37,7 @@ WHERE EXISTS (
 \\ \hline
 \end{tabular}
 \end{table}
-Semi joins are implemented by registering the target table to the source and filtering the source on key that are present in both tables.
+Semi joins are implemented by registering the keys of target table to the source and filtering the source on key that are present in both tables.
 The resulting set of tuples in than registered to target node and finally joined with the actual result of the target. 
+In other words a semi join is implemented by calling the register table function twice with slightly altered subqueries.
+By using foreign tables the data is not transferred before it is requested via the \texttt{SELECT}  statement.

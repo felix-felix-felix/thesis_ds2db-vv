@@ -1,11 +1,14 @@
 package org.example.util;
 
+import org.example.conf.Config;
 import org.example.conf.StreamTopicTable;
 import org.example.connection.Executor;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class InitUtil {
@@ -77,10 +80,10 @@ public class InitUtil {
         streamTopicTable.addTable("random_data_topic", "random_stream", 1, "dist");
         streamTopicTable.addTable("random_data_topic", "random_stream", 2, "key");
         streamTopicTable.addTable("random_data_topic", "random_stream", 3, "data");
-        streamTopicTable.addTable("random_data_topic", "random_stream", 4, "a");
-        streamTopicTable.addTable("random_data_topic", "random_stream", 5, "b");
-        streamTopicTable.addTable("random_data_topic", "random_stream", 6, "c");
-        streamTopicTable.addTable("random_data_topic", "random_stream", 7, "d");
+        streamTopicTable.addTable("random_data_topic", "random_stream", 4, "cond1");
+        streamTopicTable.addTable("random_data_topic", "random_stream", 5, "cond2");
+        streamTopicTable.addTable("random_data_topic", "random_stream", 6, "cond3");
+        streamTopicTable.addTable("random_data_topic", "random_stream", 7, "cond4");
     }
 
     public static void initPostgresql() {

@@ -3,6 +3,7 @@ package org.example.connection.Executors;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import io.confluent.ksql.api.client.exception.KsqlClientException;
+import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.example.conf.Config;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -102,6 +103,8 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             log.error("KsqlDB query interrupted", e);
         } catch (ExecutionException e) {
             log.error("KsqlDB query failed", e);
+        } catch (TimeoutException e) {
+            log.error("KsqlDB query timed out", e);
         }
         return null;
     }
@@ -121,6 +124,8 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
             } else {
                 return executeStatement(sql);
             }
+        } catch (TimeoutException e) {
+            log.error("KsqlDB query timeout", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             log.error("Interrupted while executing: " + sql, e);
@@ -130,10 +135,10 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         return null;
     }
 
-    private ExecuteStatementResult executeStatement(String sql) throws ExecutionException, InterruptedException {
+    private ExecuteStatementResult executeStatement(String sql) throws ExecutionException, InterruptedException, TimeoutException {
         log.info("Executing statement: " + sql);
         CompletableFuture<ExecuteStatementResult> result = client.executeStatement(sql, properties);
-        return result.get();
+        return sql.trim().startsWith("DROP") ? result.get(60, TimeUnit.SECONDS) : result.get();
     }
 
     private List<Row> executeStreamingQueryWithHardTimeout(String sql, float timeoutSeconds) {
@@ -141,30 +146,29 @@ public class KsqlDBQueryExecutor implements QueryExecutor {
         long timeoutMillis = (long) (timeoutSeconds * 1000);
         long hardTimeoutMillis = timeoutMillis + 10000;
 
-        CompletableFuture<List<Row>> queryFuture = CompletableFuture.supplyAsync(() -> {
-            try {
-                return executeStreamingQuery(sql, timeoutSeconds);
-            } catch (Exception e) {
-                throw new CompletionException(e);
-            }
-        });
-
+        ExecutorService executor = Executors.newSingleThreadExecutor();
         ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
+        Future<List<Row>> future = executor.submit(() -> executeStreamingQuery(sql, timeoutSeconds));
+
         scheduler.schedule(() -> {
-            if (!queryFuture.isDone()) {
-                queryFuture.completeExceptionally(
-                        new TimeoutException("Streaming query exceeded hard timeout of " + hardTimeoutMillis + " ms")
-                );
+            if (!future.isDone()) {
+                log.warn("Hard timeout reached — attempting to cancel streaming query");
+                future.cancel(true);
             }
         }, hardTimeoutMillis, TimeUnit.MILLISECONDS);
 
         try {
-            result = queryFuture.get(hardTimeoutMillis + 1000, TimeUnit.MILLISECONDS);
+            result = future.get(hardTimeoutMillis + 1000, TimeUnit.MILLISECONDS);
+        } catch (CancellationException e) {
+            log.warn("Streaming query was cancelled due to hard timeout");
+            result = new ArrayList<>();
         } catch (TimeoutException | InterruptedException | ExecutionException e) {
             log.warn("Query terminated due to hard timeout or exception: {}", e.getMessage());
             result = new ArrayList<>();
         } finally {
             scheduler.shutdownNow();
+            executor.shutdownNow();
         }
 
         return result;
@@ -407,6 +411,20 @@ public List<Pair<String, String>> getDatatypes(String table, List<String> variab
 
         return resultList;
     }
+    public void deleteKafkaConnector(String connectorName) throws IOException {
+        String host = config.getKafkaConnect().getHost();
+        Integer port = config.getKafkaConnect().getPort();
+        String url = "http://" + host + ":" + port + "/connectors/" + connectorName;
+
+        HttpDelete request = new HttpDelete(url);
+        try (var response = httpClient.execute(request)) {
+            int status = response.getCode();
+            log.info("Delete connector response: " + status);
+        } catch (Exception e) {
+            log.error("Failed to delete connector response: {}", e.getMessage());
+        }
+    }
+
 
     public boolean tableExists(String tableName) {
         if (!connected) {

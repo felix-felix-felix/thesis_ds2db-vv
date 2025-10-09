@@ -28,6 +28,7 @@ public class DecisionModule {
     public static Pair<Table, JoinType> decide(SqlQuerey sqlQuerey) {
         Table targetTable = null;
         JoinType joinType = null;
+        Random rand = new Random();
 
         statistics.requestStat(sqlQuerey);
         Stat statStream;
@@ -48,58 +49,57 @@ public class DecisionModule {
         log.info("table stat : {}", statTable);
         log.info("table query stat : {}", tableQueryStat);
 
-        log.info("universal stat : {}", statistics.getUniversalStat().toString());
+        //log.info("universal stat : {}", statistics.getUniversalStat().toString());
 
-        if (statStream != null && statTable != null) {
-            try {
-                Map<String, Integer> valDistStream = statStream.getValueDistribution();
-                Map<String, Integer> valDistTable = statTable.getValueDistribution();
+        try {
+            Map<String, Integer> valDistStream = statStream.getValueDistribution();
+            Map<String, Integer> valDistTable = statTable.getValueDistribution();
 
-                int sumStream = valDistStream.values().stream().mapToInt(Integer::intValue).sum();
-                int sumTable = valDistTable.values().stream().mapToInt(Integer::intValue).sum();
+            int sumStream = valDistStream.values().stream().mapToInt(Integer::intValue).sum();
+            int sumTable = valDistTable.values().stream().mapToInt(Integer::intValue).sum();
 
-                Set<String> onlyStream = new HashSet<>(valDistStream.keySet());
-                onlyStream.removeAll(valDistTable.keySet());
-                int sumOnlyStream = onlyStream.stream().mapToInt(valDistStream::get).sum();
+            Set<String> onlyStream = new HashSet<>(valDistStream.keySet());
+            onlyStream.removeAll(valDistTable.keySet());
+            int sumOnlyStream = onlyStream.stream().mapToInt(valDistStream::get).sum();
 
-                Set<String> onlyTable = new HashSet<>(valDistTable.keySet());
-                onlyTable.removeAll(valDistStream.keySet());
-                int sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum();
+            Set<String> onlyTable = new HashSet<>(valDistTable.keySet());
+            onlyTable.removeAll(valDistStream.keySet());
+            int sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum();
 
-                if (sumStream > sumTable) {
-                    targetTable = stream;
-                } else {
-                    targetTable = table;
-                }
-                if (sumOnlyTable + sumOnlyStream > (sumStream + sumTable) / 2) {
-                    joinType = JoinType.SEMIJOIN;
-                } else {
-                    joinType = JoinType.JOIN;
-                }
-                log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumStream, sumOnlyStream, sumTable, sumOnlyTable));
-                log.info(String.format("stat left %s", statStream));
-                log.info(String.format("stat right %s", statTable));
-                return new Pair<>(targetTable, joinType);
-            } catch (Exception e) {
-                log.error(e.getMessage() + statistics.getUniversalStat().toString());
+            if (sumOnlyTable + sumOnlyStream > (sumStream + sumTable) / 2) {
+                joinType = JoinType.SEMIJOIN;
+            } else {
+                joinType = JoinType.JOIN;
             }
-        }else {
-            log.info(String.format("stat not ready yet stream %s.%s.key[%s] table %s.%s.%s",stream.getSystem(), streamTopicTable.getTopic(stream.getName()), streamTopicTable.getColumn(stream.getName(), streamVar), table.getSystem(), table.getName(), tableVar) + statistics.getUniversalStat().toString());
+            log.info(String.format("collected sumL %s, onlyL %s, sumR %s, onlyR %s", sumStream, sumOnlyStream, sumTable, sumOnlyTable));
+           // log.info(String.format("stat left %s", statStream));
+           // log.info(String.format("stat right %s", statTable));
+        } catch (Exception e) {
+            List<JoinType> randomJoinTypeList = new ArrayList<>();
+            randomJoinTypeList.add(JoinType.SEMIJOIN);
+            randomJoinTypeList.add(JoinType.JOIN);
+            joinType = randomJoinTypeList.get(rand.nextInt(randomJoinTypeList.size()));
+            log.error(e.getMessage() + statistics.getUniversalStat().toString());
+            log.info(String.format("random join type is set %s", joinType));
         }
-
-        List<Table> randomTableList = new ArrayList<>();
-        randomTableList.add(stream);
-        randomTableList.add(table);
-
-        List<JoinType> randomJoinTypeList = new ArrayList<>();
-        randomJoinTypeList.add(JoinType.SEMIJOIN);
-        randomJoinTypeList.add(JoinType.JOIN);
-
-        Random rand = new Random();
-
-        targetTable = randomTableList.get(rand.nextInt(randomTableList.size()));
-        joinType = randomJoinTypeList.get(rand.nextInt(randomJoinTypeList.size()));
-
+        try {
+            Double streamSize = streamQueryStat.getSize();
+            Double tableSize = tableQueryStat.getSize();
+            if (streamSize > tableSize) {
+                targetTable = stream;
+                log.info(String.format("joining on side stream because stream size %s is larger than table %s", streamSize, tableSize));
+            } else {
+                targetTable = table;
+                log.info(String.format("joining on side table becasue table size %s is larger than stream %s", tableSize, streamSize));
+            }
+        } catch (Exception e) {
+            List<Table> randomTableList = new ArrayList<>();
+            randomTableList.add(stream);
+            randomTableList.add(table);
+            targetTable = randomTableList.get(rand.nextInt(randomTableList.size()));
+            log.error(e.getMessage() + statistics.getUniversalStat().toString());
+            log.info(String.format("random table list is set %s", targetTable));
+        }
         return new Pair<>(targetTable, joinType);
     }
 }

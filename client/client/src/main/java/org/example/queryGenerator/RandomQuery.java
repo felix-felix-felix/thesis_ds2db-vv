@@ -83,7 +83,7 @@ public class RandomQuery {
         }
 
         String where = whereClauses.isEmpty() ? " " : "WHERE " + String.join(" AND ", whereClauses);
-        String limit = "LIMIT " + rnd.nextInt(500);
+        String limit = "LIMIT " + rnd.nextInt(5000);
         String timeout = "TIMEOUT " + rnd.nextFloat(60.0f);
         int lim = rnd.nextInt(3);
         String restriction = limit + "\n" + timeout;

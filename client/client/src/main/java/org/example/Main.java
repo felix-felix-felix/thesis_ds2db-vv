@@ -9,6 +9,7 @@ import org.example.decisionModule.DecisionModule;
 import org.example.delegationEngine.DelegationEngine;
 import org.example.queryGenerator.RandomQuery;
 import org.example.queryGenerator.TPCHQuery;
+import org.example.sql.Join;
 import org.example.sql.JoinType;
 import org.example.sql.SqlQuerey;
 import org.example.sql.Table;
@@ -71,10 +72,9 @@ public class Main {
                     j += 1;
                 }
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                log.error(e.getMessage());
             }
         }
-
     }
     public static void receiveQuery() {
         Scanner scanner = new Scanner(System.in);
@@ -134,7 +134,7 @@ public class Main {
                             CompletableFuture<Void> allNamesFuture = CompletableFuture.allOf(
                                     subqueries.stream().map(Pair::getSecond).toArray(CompletableFuture[]::new)
                             );
-                            log.info("All subqueries completed in {} ms", System.currentTimeMillis() - start);
+                            log.info("Subqueries completed in {} ms", System.currentTimeMillis() - start);
                             return allNamesFuture.thenApply(x -> {
                                 subqueries.forEach(p -> {
                                     String name = p.getSecond().join();
@@ -195,7 +195,6 @@ public class Main {
     }
 
 
-
     public static void execut4way(String query) throws Exception {
         final Table postgresTable = new Table("postgresql", "pgdb", "random_data");
         final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
@@ -204,10 +203,13 @@ public class Main {
         log.info("Joining on side postgres with join type regular join " + query);
         long start1 = System.currentTimeMillis();
         SqlQuerey sqlQuerey1 = new SqlQuerey(query);
-        DecisionModule.decide(sqlQuerey1);
+        Pair<Table, JoinType> decision1 = DecisionModule.decide(sqlQuerey1);
+        log.info("Decison engine decided {} {}", decision1.getFirst().getSystem(), decision1.getSecond());
         sqlQuerey1.setJoinSide(postgresTable);
         sqlQuerey1.setJoinType(JoinType.JOIN);
+        long startSubqueries = System.currentTimeMillis();
         SqlQuerey sqlQuerey11 = delegationEngine.executeSubqueries1(sqlQuerey1).join();
+        log.info("Subqueries completed in {} ms", System.currentTimeMillis() - startSubqueries);
         Object result1 = delegationEngine.execute(sqlQuerey11);
         //PrintOutput.printResult(result1);
         log.info("execution time {} ms", System.currentTimeMillis() - start1);
@@ -216,9 +218,14 @@ public class Main {
         long start2 = System.currentTimeMillis();
         SqlQuerey sqlQuerey2 = new SqlQuerey(query);
         DecisionModule.decide(sqlQuerey2);
+        Pair<Table, JoinType> decision2 = DecisionModule.decide(sqlQuerey2);
+        log.info("Decison engine decided {} {}", decision2.getFirst().getSystem(), decision2.getSecond());
         sqlQuerey2.setJoinSide(postgresTable);
         sqlQuerey2.setJoinType(JoinType.SEMIJOIN);
+
+        startSubqueries = System.currentTimeMillis();
         SqlQuerey sqlQuerey21 = delegationEngine.executeSubqueries1(sqlQuerey2).join();
+        log.info("Subqueries completed in {} ms", System.currentTimeMillis() - startSubqueries);
         Object result2 = delegationEngine.execute(sqlQuerey21);
         //PrintOutput.printResult(result2);
         log.info("execution time {} ms", System.currentTimeMillis() - start2);
@@ -227,9 +234,13 @@ public class Main {
         long start3 = System.currentTimeMillis();
         SqlQuerey sqlQuerey3 = new SqlQuerey(query);
         DecisionModule.decide(sqlQuerey3);
+        Pair<Table, JoinType> decision3 = DecisionModule.decide(sqlQuerey3);
+        log.info("Decison engine decided {} {}", decision3.getFirst().getSystem(), decision3.getSecond());
         sqlQuerey3.setJoinSide(kafkaTable);
         sqlQuerey3.setJoinType(JoinType.JOIN);
+        startSubqueries = System.currentTimeMillis();
         SqlQuerey sqlQuerey31 = delegationEngine.executeSubqueries1(sqlQuerey3).join();
+        log.info("Subqueries completed in {} ms", System.currentTimeMillis() - start3);
         Object result3 = delegationEngine.execute(sqlQuerey31);
         log.info("execution time {} ms", System.currentTimeMillis() - start3);
         PrintOutput.logResultSize("kafkajoin", result3);
@@ -238,33 +249,34 @@ public class Main {
         log.info("Joining on side kafka with join type semi join " + query);
         long start4 = System.currentTimeMillis();
         SqlQuerey sqlQuerey4 = new SqlQuerey(query);
-        DecisionModule.decide(sqlQuerey4);
+        Pair<Table, JoinType> decision4 = DecisionModule.decide(sqlQuerey4);
+        log.info("Decison engine decided {} {}", decision4.getFirst().getSystem(), decision4.getSecond());
         sqlQuerey4.setJoinSide(kafkaTable);
         sqlQuerey4.setJoinType(JoinType.SEMIJOIN);
+        startSubqueries = System.currentTimeMillis();
         SqlQuerey sqlQuerey41 = delegationEngine.executeSubqueries1(sqlQuerey4).join();
+        log.info("Subqueries completed in {} ms", System.currentTimeMillis() - start4);
         Object result4 = delegationEngine.execute(sqlQuerey41);
         log.info("execution time {} ms", System.currentTimeMillis() - start4);
         PrintOutput.logResultSize("kafkasemijoin", result4);
         // PrintOutput.printResult(result4);
+        delegationEngine.cleanUp();
     }
 
     public static void runQueries() {
         Duration duration = Duration.ofHours(4);
-        TPCHQuery tpchQuery = new TPCHQuery(42);
+        RandomQuery queryGenerator = new RandomQuery(42);
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();
         int i = 0;
-        RandomQuery queryGenerator = new RandomQuery(42);
         while (startTime + duration.toMillis() > System.currentTimeMillis()) {
             String query = queryGenerator.genQuery();
             try {
                  execut4way(query);
-                Object objects = execute(new SqlQuerey(query), query);
-                PrintOutput.printResult(objects);
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
-            if (i % 250 == 0) {
+            if (i % 100 == 0) {
                 InitUtil.insertRandomData(i);
                 Object out = executor.execute("postgresql", "SELECT COUNT(*) FROM random_data");
                 String outstr = PrintOutput.toStringResult(out);
@@ -286,13 +298,13 @@ public class Main {
             }
         }
         TraficCaptures.startCapture();
-        InitUtil.initPostgresqlRandomData();
-        InitUtil.initKafkaRandomStream();
+        InitUtil.initKafkaTPCH();
+        InitUtil.initPostgresqlTPCH();
         executor.connect();
 
         //receiveQuery(delegationEngine);
         //joinKafkaPsql(kafka_executor, postgres_executor)
-        runQueries();
+        runTestScripts();
         //runTestScripts();
 
 

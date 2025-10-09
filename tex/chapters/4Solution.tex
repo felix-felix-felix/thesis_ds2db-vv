@@ -1,10 +1,15 @@
 \chapter{The Specific Solution Approach }
 
-\section{Architecture}
 
-Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.  
-The client can receive a query via console input or read queries from a provided script.  
-It then fetches the result and presents it to the user.  
+Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.
+The client can receive a query via console input or read queries from a provided script.
+It then fetches the result and presents it to the user.
+
+ \section{Architecture}
+
+The client consists of four major components: a SQL parser, node connectors, a statistics monitor, a decision-making unit, and a delegation engine.
+The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.
+The parser splits a query into parts that the delegation engine directs to the connector, while the decision engine determines the aggregation plan for the final result.
 \begin{figure}[h!]
 \centering
 \begin{tikzpicture}[
@@ -25,7 +30,7 @@ decisionEngine: DecisionEngine \\
 receiveQuery(sql: String)
 };
 
-\node[class, below left=0.5cm and -2cm of client] (delegation) {
+\node[class, below left=1cm and -2cm of client] (delegation) {
 \textbf{DelegationEngine} \\
 \underline{Attributes:} \\
 connection: Connection \\
@@ -34,17 +39,17 @@ executeSubqueries(query: SqlQuery) \\
 execute(query: SqlQuery)
 };
 
-\node[class, below right=0.5cm and -2cm of client] (decision) {
+\node[class, below right=1cm and -2cm of client] (decision) {
 \textbf{DecisionEngine} \\
 \underline{Attributes:} \\
 statistics: Statistics \\
 \underline{Methods:} \\
 decide(query: SqlQuery) : \\
-\hspace{1cm}Pair<JoinSide, JoinType>
+\hspace{1cm}Pair$<$JoinSide, JoinType$>$
 };
 
 
-\node[class, below left =2.5cm and -5cm of delegation] (conn) {
+\node[class, below left =1cm and -5cm of delegation] (conn) {
 \textbf{Connection} \\
 \underline{Methods:} \\
 connect(system: String) \\
@@ -52,7 +57,7 @@ execute(system: String, \\
 \hspace{1cm}query: String)
 };
 
-\node[class, below=3.6cm of decision] (stats) {
+\node[class, below=2.1cm of decision] (stats) {
 \textbf{Statistics} \\
 \underline{Attributes:} \\
 connection: Connection
@@ -72,11 +77,6 @@ connection: Connection
 \label{fig:uml-client-compact}
 \end{figure}
 
-\subsection{Overview}
-The client consists of four major components: a SQL parser, a statistics monitor, a decision-making unit, and a delegation engine.  
-The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.  
-Connectors are not accessed directly by the user but are instead utilized by the statistics monitor or the delegation engine.  
-
 \subsection{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
 FELIX SQL is designed for querying simultaneously DBMSes and SPEs in a federated environment. For further information on Syntax and usage please see \ref{FELIXSQL}. 
@@ -93,7 +93,11 @@ Target node refers to the node on which the join will be executed and the final 
 \subsubsection{Statistics}
 \input{chapters/4_sloution/statistics.tex}
 \subsubsection{Decision Rule}
-
+The decision module selects the join side and target node based on the collected statistics.
+These statistics include estimated result sizes of subqueries and the value distribution of the join keys.
+The join is executed on the node where the expected result is larger, aiming to minimize data transfer by sending the smaller result set.
+From these value distribution, mutual and distinct key occurrences across both relations are estimated.
+If the number of distinct keys present in only one system exceeds the number of keys shared between both relations, a semi-join is chosen; otherwise, a regular join is used.
 \subsection{Delegation Engine} 
 \input{chapters/4_sloution/delegation_engine.tex}
 \subsection{Connectors}

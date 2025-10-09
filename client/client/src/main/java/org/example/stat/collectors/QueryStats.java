@@ -42,6 +42,11 @@ public class QueryStats implements Stat {
     }
 
     @Override
+    public Double getSize() {
+        return (double) sizeBytes;
+    }
+
+    @Override
     public Map<String, Integer> getValueDistribution() {
         return Map.of();
     }
