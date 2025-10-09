@@ -8,6 +8,9 @@
 \contentsline {figure}{\numberline {2}{\ignorespaces Federated client workflow part 1: delegation, statistics, decision, and execution of subqueries.}}{13}{figure.caption.24}%
 \contentsline {figure}{\numberline {3}{\ignorespaces Federated client workflow part 2: result aggregation and join implementation.}}{14}{figure.caption.25}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {4}{\ignorespaces Execution time by executor.}}{16}{figure.caption.26}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Data transferred by executor.}}{17}{figure.caption.27}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Suggest Join vs average.}}{17}{figure.caption.28}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

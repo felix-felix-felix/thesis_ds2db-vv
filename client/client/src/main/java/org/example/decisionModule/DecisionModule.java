@@ -49,7 +49,7 @@ public class DecisionModule {
         log.info("table stat : {}", statTable);
         log.info("table query stat : {}", tableQueryStat);
 
-        log.info("universal stat : {}", statistics.getUniversalStat().toString());
+        //log.info("universal stat : {}", statistics.getUniversalStat().toString());
 
         try {
             Map<String, Integer> valDistStream = statStream.getValueDistribution();

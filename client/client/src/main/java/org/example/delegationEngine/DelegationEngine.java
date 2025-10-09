@@ -20,6 +20,9 @@ public class DelegationEngine {
     private static final Logger log = LoggerFactory.getLogger(DelegationEngine.class);
     private final Config config = new Config();
     private Executor executor;
+    private Map<String, List<Pair<String,String>>> cleanUpMapList = new HashMap<>();
+
+
 
     public DelegationEngine(Executor executor) {
         this.executor = executor;
@@ -103,6 +106,7 @@ public class DelegationEngine {
             return executor.executeAsync("kafka", ksqlCreateStream)
                     .thenApply(result -> {
                         log.info("Kafka stream {} created successfully", name);
+                        cleanUpMapList.computeIfAbsent("kafka", k -> new ArrayList<>()).add(new Pair("stream", name));
                         return name;
                     })
                     .exceptionally(ex -> {
@@ -157,6 +161,7 @@ public class DelegationEngine {
                 executor.executeAsync("kafka", ksqlSelectResultTable)
                         .exceptionally(ex -> { log.error("Kafka execution failed: {}", ex.getMessage()); return null; })
                         .join();
+                cleanUpMapList.computeIfAbsent("kafka", k -> new ArrayList<>()).add(new Pair("stream", "stream_" + name));
             } catch (Exception e) {
                 log.error("Kafka statement error: {}", e.getMessage());
             }
@@ -177,6 +182,7 @@ public class DelegationEngine {
                         .exceptionally(ex -> { log.error("Postgres FDW creation failed: {}", ex.getMessage()); return null; })
                         .join();
                 table = name;
+                cleanUpMapList.computeIfAbsent("postgresql", k -> new ArrayList<>()).add(new Pair("foreign table","table_" + name));
             } catch (Exception e) {
                 log.error("Postgres error: {}", e.getMessage());
             }
@@ -230,6 +236,7 @@ public class DelegationEngine {
                         .exceptionally(ex -> { log.error("Postgres FDW creation failed: {}", ex.getMessage()); return null; })
                         .join();
                 table = name;
+                cleanUpMapList.computeIfAbsent("postgresql", k -> new ArrayList<>()).add(new Pair("foreign table", "table_" + name));
             } catch (Exception e) {
                 log.error("Postgres error: {}", e.getMessage());
             }
@@ -301,6 +308,7 @@ public class DelegationEngine {
                     }
                     String limit = sql.getLimit() != null ? " LIMIT " + sql.getLimit().toString() : "";
                     String createSql = String.format("CREATE TABLE %s (%s);", name, varsNameAndDataTypesWithPK);
+                    cleanUpMapList.computeIfAbsent("postgresql", k -> new ArrayList<>()).add(new Pair<>("table", name));
                     String insertSql = String.format(
                             "INSERT INTO %s (%s) SELECT %s%s FROM %s AS %s %s%s;",
                             name, select, dist, selectWithAlias, from, alias, where, limit
@@ -375,10 +383,10 @@ public class DelegationEngine {
     "connection.url": "jdbc:postgresql://%s:%s/%s",
     "connection.user": "%s",
     "connection.password": "%s",
+    "tasks.max": "1",
     %s
     "mode": "%s",
     "topic.prefix": "%s",
-    "poll.interval.ms": "%s",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
     "key.converter.schemas.enable": true,
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -392,8 +400,8 @@ public class DelegationEngine {
                 //name,  // %s 7 - Table name
                 query,
                 mode,  // %s 8 - bulk/incrementing/etc.
-                topicPrefix + (selective ? name : ""),  // %s 9 - Kafka topic prefix
-                pollInterval  // %s 10 - Poll interval in ms
+                topicPrefix + (selective ? name : "")  // %s 9 - Kafka topic prefix
+                //pollInterval  // %s 10 - Poll interval in ms
         );
 
         String connectorJsonTable = String.format("""
@@ -402,10 +410,10 @@ public class DelegationEngine {
     "connection.url": "jdbc:postgresql://%s:%s/%s",
     "connection.user": "%s",
     "connection.password": "%s",
+    "tasks.max": "1",
     %s
     "mode": "%s",
     "topic.prefix": "%s",
-    "poll.interval.ms": "%s",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
     "key.converter.schemas.enable": true,
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -425,7 +433,7 @@ public class DelegationEngine {
                 query,
                 mode,  // %s 8 - bulk/incrementing/etc.
                 topicPrefix + (selective ? name : ""),  // %s 9 - Kafka topic prefix
-                pollInterval,  // %s 10 - Poll interval in ms
+                //pollInterval,  // %s 10 - Poll interval in ms
                 primaryKey,
                 primaryKey
         );
@@ -433,6 +441,7 @@ public class DelegationEngine {
         try {
             executor.getKsqlDBQueryExecutor().registerKafkaConnector(connectorName, stream ? connectorJsonStream : connectorJsonTable);
             log.info("Kafka Connect registration complete for table: {}", name);
+            cleanUpMapList.computeIfAbsent("kafka", k -> new ArrayList<>()).add(new Pair("topic" , connectorName));
         } catch (Exception e) {
             log.error("Failed to register connector: {}", e.getMessage());
             throw new RuntimeException(e);
@@ -468,16 +477,23 @@ public class DelegationEngine {
                 KEY_FORMAT = '%s'
                 );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, valueFormat, partitions);
 
-        while (!executor.getKsqlDBQueryExecutor().topicExists(config.getJdbc().getTopicPrefix() + name)){
+        int retries = 100;
+        while (!executor.getKsqlDBQueryExecutor().topicExists(config.getJdbc().getTopicPrefix() + name) && retries-- > 0) {
             try {
                 sleep(100);
             } catch (InterruptedException e) {
+                log.error(e.getMessage());
                 throw new RuntimeException(e);
             }
         }
-        executor.execute("kafka", kafkaCreate);
-        table = name;
 
+        try {
+            executor.execute("kafka", kafkaCreate);
+            table = name;
+            cleanUpMapList.computeIfAbsent("kafka", k -> new ArrayList<>()).add(new Pair(stream ? "stream" : "table", name));
+        }catch (Exception e){
+            log.error(e.getMessage() + (stream ? connectorJsonStream : connectorJsonTable));
+        }
         return table;
     }
 
@@ -548,7 +564,7 @@ public class DelegationEngine {
 
         String table2 = registerSemiJoin(createTable).join();
         sql.replaceTableName(source.getName(), table2);
-        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false, true);
+        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false, false);
         if (table == null) {
             throw new RuntimeException("register foreign key to other table failed");
         }
@@ -693,7 +709,7 @@ public class DelegationEngine {
                             .orElse(null);
 
                     log.debug("subquery {} {}", subquery, query);
-                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
+                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, false);
                 }
                 log.info("Registering table took {} ms", System.currentTimeMillis() - start);
                 if (tableName == null || tableName.isEmpty()) {
@@ -720,7 +736,7 @@ public class DelegationEngine {
 
                 String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
                 String join = "JOIN " + fromSource +
-                        (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +
+                        /*(query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +*/
                         " ON " + query.getJoin().getLeftSource().getAlias() + "." + query.getJoin().getLeftVar() +
                         " = " + query.getJoin().getRightSource().getAlias() + "." + query.getJoin().getRightVar();
 
@@ -736,7 +752,10 @@ public class DelegationEngine {
                 ).replace("\n", " ");
 
                 String system = query.getJoinTarget().getSystem();
-                return query.getTimeout() == null ? executor.execute(system, sql) : executor.execute(system, sql, query.getTimeout());
+                long select_start = System.currentTimeMillis();
+                Object out = query.getTimeout() == null ? executor.execute(system, sql) : executor.execute(system, sql, query.getTimeout());
+                log.info("select execution time {} ms", System.currentTimeMillis() - select_start);
+                return out;
             } catch (Exception e) {
                 log.error(e.getMessage(), e);
                 return null;
@@ -748,7 +767,83 @@ public class DelegationEngine {
             return List.of();
         }
 
+        /*
+        queryExecution.whenCompleteAsync((result, throwable) -> {
+            try {
+                log.info("Query execution completed — triggering cleanup in background...");
+                cleanUp();
+            } catch (Exception e) {
+                log.error("Cleanup failed after query: {}", e.getMessage(), e);
+            }
+        });*/
+
         return queryExecution.get();
+    }
+
+    public void cleanUp() {
+        if (cleanUpMapList == null || cleanUpMapList.isEmpty()) {
+            log.info("No cleanup entries found — skipping cleanup.");
+            return;
+        }
+
+        for (Map.Entry<String, List<Pair<String, String>>> entry : cleanUpMapList.entrySet()) {
+            String executorName = entry.getKey();
+            List<Pair<String, String>> objects = entry.getValue();
+
+            for (int i = objects.size() - 1; i >= 0; i--) {
+                Pair<String, String> obj = objects.get(i);
+                String type = obj.getFirst();
+                String name = obj.getSecond();
+
+                try {
+                    switch (executorName.toLowerCase()) {
+                        case "kafka" -> {
+                            switch (type.toLowerCase()) {
+                                case "stream" -> {
+                                    String sql = "DROP STREAM IF EXISTS " + name + " DELETE TOPIC;";
+                                    log.info("Cleaning up Kafka stream: {}", name);
+                                    executor.execute("kafka", sql);
+                                }
+                                case "table" -> {
+                                    String sql = "DROP TABLE IF EXISTS " + name + " DELETE TOPIC;";
+                                    log.info("Cleaning up Kafka table: {}", name);
+                                    //executor.execute("kafka", sql);
+                                }
+                                case "topic" -> {
+                                    executor.getKsqlDBQueryExecutor().deleteKafkaConnector(name);
+                                    log.info("Kafka topic '{}' marked for cleanup — handled by stream/table drop.", name);
+                                }
+                                default -> log.warn("Unknown Kafka object type '{}' for '{}'", type, name);
+                            }
+                        }
+
+                        case "postgresql" -> {
+                            switch (type.toLowerCase()) {
+                                case "foreign table" -> {
+                                    String sql = "DROP FOREIGN TABLE IF EXISTS " + name + " CASCADE;";
+                                    log.info("Cleaning up PostgreSQL foreign table: {}", name);
+                                    executor.execute("postgresql", sql);
+                                }
+                                case "table" -> {
+                                    String sql = "DROP TABLE IF EXISTS " + name + " CASCADE;";
+                                    log.info("Cleaning up PostgreSQL table: {}", name);
+                                    executor.execute("postgresql", sql);
+                                }
+                                default -> log.warn("Unknown PostgreSQL object type '{}' for '{}'", type, name);
+                            }
+                        }
+
+                        default -> log.warn("Unknown executor system '{}'", executorName);
+                    }
+
+                } catch (Exception e) {
+                    log.error("Failed to drop {} {} '{}': {}", executorName, type, name, e.getMessage(), e);
+                }
+            }
+        }
+
+        log.info("Cleanup complete.");
+        cleanUpMapList = new HashMap<>();
     }
 
 }
