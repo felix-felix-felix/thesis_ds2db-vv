@@ -1,17 +1,50 @@
 % Evaluation
-To evaluate the performance of our proposed system, we ran queries against Trino
-and compared execution times and the amount of data transferred. To make
-the results more comparable and less dependent on the current stream content,
-we simultaneously sent the same query to both Trino and our client. Execution
-time was measured in milliseconds as the time until the first result arrived after
-query submission. Network traffic was measured as the sum of data transferred
-between the client (or Trino) and the underlying nodes, as well as traffic exchanged between nodes. Traffic within the network was monitored via the Docker network
-API, while execution time was measured directly by the client.
-The query sent to Trino was also issued by the client, which communicated with
-a Docker container running Trino. For the experiment, we used a set of predefined
-queries (reference/link here). As input data, we employed the TPC-H benchmark,
-where the lineitem and customer tables were loaded into the DBMS, and the
-orders table was streamed via the SPE. All queries were written in Felix SQL
-and consisted of joins between either the lineitem or the customer table and the
-orders stream. Each query contained only one join between two nodes, with only
-one table accessed per node.
+\section{Federated vs. Centralized Execution Comparison}
+
+To compare our federated query execution approach against a centralized baseline, we conducted an experiment using our federated execution client and \textit{Trino} as the centralized system.  
+The comparison focused on two primary metrics: \textbf{data transferred} and \textbf{execution time}.
+\subsection{Experimental Setup}
+\paragraph{Benchmark Setup.}
+We employed the \textit{TPC-H} benchmark, executing a set of 20 queries that joined the \texttt{orders} table with either the \texttt{lineitem} or \texttt{customer} tables using their designated foreign keys.  
+The \texttt{orders} data was streamed as a Kafka topic using a Kafka producer, with the time interval between two orders chosen randomly but seeded for reproducibility.  
+The complete \texttt{lineitem} and \texttt{customer} tables were preloaded into a PostgreSQL database before the experiment began.  
+The complete query set used in this benchmark can be found under the following reference link: \href{https://git.tu-berlin.de/felixallcapsnospaces/thesis_ds2db-vv/-/blob/tpch/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql?ref_type=heads}{Query Set Repository}.
+
+\paragraph{Execution Procedure.}
+Each of the 20 queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
+To enabled a clear distinction between the data sent to \textit{Trino} and the data transmitted between the federated data nodes and the client, the query was excuted first on one system, then on the other.
+Five time the queries where executed first by \textit{Trino}, five time by the proposed client.  
+The execution order was alternated to avoid bias, in five of the ten iterations, each query was first executed on \textit{Trino} and then on the federated client. In the remaining five iterations, the federated client executed the query first, followed by \textit{Trino}.
+
+\paragraph{Baseline}
+\textit{Trino} is a distributed SQL query engine designed for large-scale analytics across heterogeneous data sources.  
+It serves as a benchmark system in this experiment because it represents a centralized query engine capable of federated query processing.  
+\textit{Trino} executes queries in a fully centralized manner by retrieving data from all connected sources before performing the join operation.  
+This comparison allows us to assess whether our decentralized join execution strategy can compete with or outperform centralized federated query processing.
+
+\paragraph{Streaming Behavior.}
+During the experiment, the \texttt{orders} Kafka topic was continuously streamed through the client.  
+When the client reached the end of the topic, it restarted from the beginning to maintain a consistent input stream throughout the full benchmark duration.
+\paragraph{Metrics} Metrics were measured similar to the first experiment with execution time from the moment a query string was handed to
+the client until the complete result set was retrieved. Data transfer was again measured via the docker network api.
+\paragraph{Hypothesis}
+The following hypotheses were tested in the second experiment:
+\begin{itemize}
+    \item \textbf{Null Hypotheses:}  
+    \begin{itemize}
+        \item \textbf{H0.1A:} The proposed client does not significantly improve execution time compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H0.1B:} The proposed client does not significantly reduce data transfer compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H0.2A:} The proposed client does not significantly improve execution time compared to a centralized system for any subset of the tested queries.  
+        \item \textbf{H0.2B:} The proposed client does not significantly reduce data transfer compared to a centralized system for any subset of the tested queries.
+    \end{itemize}
+
+    \item \textbf{Alternative Hypotheses:}  
+    \begin{itemize}
+        \item \textbf{H1.1A:} The proposed client significantly improves execution time compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H1.1B:} The proposed client significantly reduces data transfer compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H1.2A:} The proposed client significantly improves execution time compared to a centralized system for at least one subset of the tested queries.  
+        \item \textbf{H1.2B:} The proposed client significantly reduces data transfer compared to a centralized system for at least one subset of the tested queries.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Experimental Results}

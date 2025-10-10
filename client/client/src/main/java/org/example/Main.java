@@ -264,7 +264,7 @@ public class Main {
     }
 
     public static void runQueries() {
-        Duration duration = Duration.ofHours(4);
+        Duration duration = Duration.ofHours(2);
         RandomQuery queryGenerator = new RandomQuery(42);
         //duration = Duration.ofMinutes(20);
         long startTime = System.currentTimeMillis();

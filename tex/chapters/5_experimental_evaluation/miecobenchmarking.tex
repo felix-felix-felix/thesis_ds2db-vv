@@ -1,46 +1,50 @@
 \section{Decision Engine Validation Experiment}
 
 We validated our decision engine with an experiment designed to demonstrate that an active choice of join type and join site improves execution time and reduces data transfer compared to random choice. The experiment ran the same query four times, covering all combinations of join type (regular join, semi-join) and join site (DBMS or SPE).
+\subsection{Experimental Setup}
 
-\subsection{Dataset}
+\paragraph{Dataset}
 The database dataset consisted of the following columns: \texttt{ID}, \texttt{time}, \texttt{state}, \texttt{data} containing random strings, and four Boolean columns (\texttt{condition1}--\texttt{condition4}).  
 Every 100 queries, random data of varying size was inserted into the Postgres database, with the \texttt{data} column containing strings of random lengths. All random generation was seeded for reproducibility.  
 
 The stream data was generated similarly, seeded to produce random strings and Boolean conditions. The data distributions for the stream keys was randomly chosen among normal, uniform, exponential, Pareto, or real-world distributions. The join key in the database was generated consecutively using an auto-increment column.
 
-\subsection{Query Generation}
+\paragraph{Query Generation}
 Queries were generated using a seeded random query generator. Each query could include one or more conditions evaluating to true or false, and could require that a stream condition match a database condition. Some queries could produce empty result sets due to tautologically false conditions.  
 Each query had a limit random chosen with upper bound of 5000 rows and a timeout random chosen with upper bound of 60 seconds.
 
-\subsection{Execution Parameters}
+\paragraph{Execution Parameters}
 The experiment ran for four hours. Queries were executed sequentially through all combinations of join type and join site. During the experiment, random data was inserted every 100 queries into the Postgres database.
 
-\subsection{Metrics}
+\paragraph{Metrics}
 Metrics were measured from the moment a query string was handed to the client until the complete result set was retrieved. Measured metrics where execution time and the amount of data transferred.
 Data transfer was measured via the docker network api.
+\paragraph{Hypothesis}
+The following hypotheses were tested:
 
-\subsection{Hypothesis}
-The null hypothesis was that the active choice of join type and join site does not significantly improve execution time or reduce data transfer compared to the average or random choice.
+\begin{itemize}
+    \item \textbf{Null Hypotheses:}  
+    \begin{itemize}
+        \item \textbf{H0A:} The active selection of join type and join site does not significantly improve query execution time compared to an average or random choice.  
+        \item \textbf{H0B:} The active selection of join type and join site does not significantly reduce data transfer compared to an average or random choice.
+    \end{itemize}
 
-\subsection{Experimental Evaluation}
-\begin{figure}[h!]
-    \centering
-    \includegraphics[width=0.8\textwidth]{img/execution_time.png}
-    \caption{Execution time by executor.}
-    \label{fig:execution_time}
-\end{figure}
+    \item \textbf{Alternative Hypotheses:}  
+    \begin{itemize}
+        \item \textbf{H1A:} The active selection of join type and join site significantly improves query execution time compared to an average or random choice.  
+        \item \textbf{H1B:} The active selection of join type and join site significantly reduces data transfer compared to an average or random choice.
+    \end{itemize}
+\end{itemize}
 
-\begin{figure}[h!]
-    \centering
-    \includegraphics[width=0.8\textwidth]{img/data_transfer.png}
-    \caption{Data transferred by executor.}
-    \label{fig:data_transfer}
-\end{figure}
-
+\subsection{Experimental Results}
 \begin{figure}[h!]
     \centering
     \includegraphics[width=\textwidth]{img/suggested_v_avg.png}
     \caption{Suggest Join vs average.}
     \label{fig:data_transfer}
 \end{figure}
+We observed that, on average, 1.78\,MB of data were transferred per query, with a mean execution time of 30.78\,seconds. Figure~\ref{fig:data_transfer} illustrates the distributions: the left plot shows the data transferred per query in megabyte, while the right plot displays execution times in milliseconds. 
 
+Out of 218 queries executed 218 times, the data transferred by the join type and side chosen by the decision engine was lower than the average of all possible combinations in every case. For 109 queries, the execution time was also faster. 
+
+However, none of these differences were statistically significant at the $\alpha = 0.05$ level. Therefore, the null hypotheses H0A and H0B cannot be rejected.

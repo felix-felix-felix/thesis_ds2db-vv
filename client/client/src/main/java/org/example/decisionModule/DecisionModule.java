@@ -86,7 +86,7 @@ public class DecisionModule {
             onlyTable.removeAll(valDistStream.keySet());
             double sumOnlyTable = onlyTable.stream().mapToInt(valDistTable::get).sum() / tableSize;
 
-            if (sumOnlyTable + sumOnlyStream > (sumStream + sumTable) / 2 && Math.abs(tableSize - streamSize) > 250) {
+            if (sumOnlyTable + sumOnlyStream > (sumStream + sumTable) / 2 && Math.min(tableSize, streamSize) > 500) {
                 joinType = JoinType.SEMIJOIN;
             } else {
                 joinType = JoinType.JOIN;
