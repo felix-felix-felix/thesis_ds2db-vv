@@ -18,55 +18,56 @@
 \contentsline {section}{\numberline {2.4}Concept Drift}{4}{section.2.4}%
 \contentsline {chapter}{\numberline {3}Research Problem}{6}{chapter.3}%
 \contentsline {chapter}{\numberline {4}The Federated Execution Client}{7}{chapter.4}%
+\contentsline {paragraph}{\nonumberline Structure of this Chapter.}{7}{paragraph*.11}%
 \contentsline {section}{\numberline {4.1}Federated Client Overview}{7}{section.4.1}%
-\contentsline {paragraph}{\nonumberline Data Flow.}{7}{paragraph*.12}%
-\contentsline {paragraph}{\nonumberline Component Interaction.}{7}{paragraph*.14}%
-\contentsline {paragraph}{\nonumberline Optimization and Join Strategy.}{8}{paragraph*.16}%
-\contentsline {paragraph}{\nonumberline Limitations and Node Behavior.}{8}{paragraph*.18}%
-\contentsline {paragraph}{\nonumberline Configuration and Extensibility.}{8}{paragraph*.20}%
-\contentsline {paragraph}{\nonumberline Result Aggregation.}{9}{paragraph*.22}%
+\contentsline {paragraph}{\nonumberline Data Flow.}{7}{paragraph*.14}%
+\contentsline {paragraph}{\nonumberline Component Interaction.}{8}{paragraph*.16}%
+\contentsline {paragraph}{\nonumberline Optimization and Join Strategy.}{9}{paragraph*.18}%
+\contentsline {paragraph}{\nonumberline Limitations and Node Behavior.}{9}{paragraph*.20}%
+\contentsline {paragraph}{\nonumberline Configuration and Extensibility.}{9}{paragraph*.22}%
+\contentsline {paragraph}{\nonumberline Result Aggregation.}{9}{paragraph*.24}%
 \contentsline {section}{\numberline {4.2}Components}{9}{section.4.2}%
 \contentsline {subsection}{\numberline {4.2.1}Sql Parser}{9}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Decision Module}{9}{subsection.4.2.2}%
-\contentsline {subsubsection}{\nonumberline Statistics}{10}{subsubsection*.24}%
-\contentsline {paragraph}{\nonumberline DBMS}{10}{paragraph*.26}%
-\contentsline {paragraph}{\nonumberline SPE}{10}{paragraph*.28}%
-\contentsline {subsubsection}{\nonumberline Decision Rule}{11}{subsubsection*.30}%
+\contentsline {subsection}{\numberline {4.2.2}Decision Module}{10}{subsection.4.2.2}%
+\contentsline {subsubsection}{\nonumberline Statistics}{10}{subsubsection*.26}%
+\contentsline {paragraph}{\nonumberline DBMS}{10}{paragraph*.28}%
+\contentsline {paragraph}{\nonumberline SPE}{10}{paragraph*.30}%
+\contentsline {subsubsection}{\nonumberline Decision Rule}{11}{subsubsection*.32}%
 \contentsline {subsection}{\numberline {4.2.3}Delegation Engine}{11}{subsection.4.2.3}%
-\contentsline {subsubsection}{\nonumberline Registering Table}{12}{subsubsection*.32}%
-\contentsline {subsubsection}{\nonumberline Implementation of Semi join}{12}{subsubsection*.34}%
-\contentsline {subsection}{\numberline {4.2.4}Connectors}{13}{subsection.4.2.4}%
+\contentsline {subsubsection}{\nonumberline Registering Table}{12}{subsubsection*.34}%
+\contentsline {subsubsection}{\nonumberline Implementation of Semi join}{12}{subsubsection*.36}%
+\contentsline {subsection}{\numberline {4.2.4}Connectors}{12}{subsection.4.2.4}%
 \contentsline {section}{\numberline {4.3}Workflow}{13}{section.4.3}%
 \contentsline {chapter}{\numberline {5}Experimental Evaluation}{16}{chapter.5}%
-\contentsline {paragraph}{\nonumberline Experimental Environment}{16}{paragraph*.38}%
+\contentsline {paragraph}{\nonumberline Experimental Environment}{16}{paragraph*.40}%
 \contentsline {section}{\numberline {5.1}Decision Engine Validation Experiment}{16}{section.5.1}%
 \contentsline {subsection}{\numberline {5.1.1}Experimental Setup}{16}{subsection.5.1.1}%
-\contentsline {paragraph}{\nonumberline Dataset}{16}{paragraph*.40}%
-\contentsline {paragraph}{\nonumberline Query Generation}{17}{paragraph*.42}%
-\contentsline {paragraph}{\nonumberline Execution Parameters}{17}{paragraph*.44}%
-\contentsline {paragraph}{\nonumberline Metrics}{17}{paragraph*.46}%
-\contentsline {paragraph}{\nonumberline Hypothesis}{17}{paragraph*.48}%
+\contentsline {paragraph}{\nonumberline Dataset}{16}{paragraph*.42}%
+\contentsline {paragraph}{\nonumberline Query Generation}{17}{paragraph*.44}%
+\contentsline {paragraph}{\nonumberline Execution Parameters}{17}{paragraph*.46}%
+\contentsline {paragraph}{\nonumberline Metrics}{17}{paragraph*.48}%
+\contentsline {paragraph}{\nonumberline Hypothesis}{17}{paragraph*.50}%
 \contentsline {subsection}{\numberline {5.1.2}Experimental Results}{17}{subsection.5.1.2}%
 \contentsline {section}{\numberline {5.2}Federated vs. Centralized Execution Comparison}{18}{section.5.2}%
 \contentsline {subsection}{\numberline {5.2.1}Experimental Setup}{18}{subsection.5.2.1}%
-\contentsline {paragraph}{\nonumberline Benchmark Setup.}{18}{paragraph*.51}%
-\contentsline {paragraph}{\nonumberline Execution Procedure.}{19}{paragraph*.53}%
-\contentsline {paragraph}{\nonumberline Baseline}{19}{paragraph*.55}%
-\contentsline {paragraph}{\nonumberline Streaming Behavior.}{19}{paragraph*.57}%
-\contentsline {paragraph}{\nonumberline Metrics}{19}{paragraph*.59}%
-\contentsline {paragraph}{\nonumberline Hypothesis}{19}{paragraph*.61}%
+\contentsline {paragraph}{\nonumberline Benchmark Setup.}{18}{paragraph*.53}%
+\contentsline {paragraph}{\nonumberline Execution Procedure.}{19}{paragraph*.55}%
+\contentsline {paragraph}{\nonumberline Baseline}{19}{paragraph*.57}%
+\contentsline {paragraph}{\nonumberline Streaming Behavior.}{19}{paragraph*.59}%
+\contentsline {paragraph}{\nonumberline Metrics}{19}{paragraph*.61}%
+\contentsline {paragraph}{\nonumberline Hypothesis}{19}{paragraph*.63}%
 \contentsline {subsection}{\numberline {5.2.2}Experimental Results}{20}{subsection.5.2.2}%
 \contentsline {chapter}{\numberline {6}Related Work}{21}{chapter.6}%
 \contentsline {chapter}{\numberline {7}Conclusion}{22}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Findings}{22}{section.7.1}%
 \contentsline {section}{\numberline {7.2}Limitations}{22}{section.7.2}%
 \contentsline {section}{\numberline {7.3}Future Research}{22}{section.7.3}%
-\contentsline {chapter}{Bibliography}{24}{chapter*.62}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{27}{chapter*.63}%
+\contentsline {chapter}{Bibliography}{24}{chapter*.64}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{27}{chapter*.65}%
 \contentsline {section}{\numberline {7.1}Felix SQL}{27}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{29}{paragraph*.66}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{29}{paragraph*.68}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{31}{chapter*.71}%
+\contentsline {paragraph}{\nonumberline Static Example:}{29}{paragraph*.68}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{29}{paragraph*.70}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{31}{chapter*.73}%
 \contentsline {section}{\numberline {7.1}Experimental environment}{31}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Docker Environment}{31}{paragraph*.73}%
+\contentsline {paragraph}{\nonumberline Docker Environment}{31}{paragraph*.75}%
 \contentsline {subsection}{\numberline {7.1.1}Delegation engine validation}{32}{subsection.7.1.1}%

@@ -1,7 +1,14 @@
 \chapter{The Federated Execution Client}
+In this chapter, we present the design and implementation of the proposed \textit{Federated Execution Client}, which enables distributed query execution across heterogeneous systems such as Database Management Systems (DBMSs) and Stream Processing Engines (SPEs).  
+The client is responsible for parsing user queries, determining optimal join strategies, delegating subqueries to connected systems, and aggregating results in a unified manner.
+
+\paragraph{Structure of this Chapter.}
+Section~\ref{sec:client_overview} provides a general overview of the client's architecture and interaction flow.  
+Section~\ref{sec:client_components} describes the main components in detail, including the \textit{SQL Parser}, \textit{Decision Module}, \textit{Statistics Module}, and \textit{Delegation Engine}, as well as the connector framework that allows extensibility toward new systems.  
+Finally, Section~\ref{sec:client_workflow} outlines the end-to-end workflow on example query, demonstrating how a query is processed from submission to result aggregation.
 
 \section{Federated Client Overview}
-
+\label{sec:client_overview}
 The federated client is designed to query and integrate data from heterogeneous nodes—DBMS and SPE—within a federated environment. Its architecture consists of five major components: \textbf{SQL parser, node connectors, statistics monitor, decision engine, and delegation engine}. Queries are restricted to involve \textbf{at most two nodes}, which simplifies join planning and execution.
 
 \begin{figure}[h!]
