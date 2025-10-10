@@ -61,7 +61,7 @@ public class Main {
                     try {
                         SqlQuerey sqlQuery = new SqlQuerey(script);
                         try {
-                            resultObjs = execute(sqlQuery);
+                            resultObjs = execute(sqlQuery, sqlQuery.toStringTrino(), j % 2 == 0);
                             PrintOutput.printResult(resultObjs);
                         } catch (Exception e) {
                             log.error(e.getMessage());
@@ -76,6 +76,7 @@ public class Main {
             }
         }
     }
+
     public static void receiveQuery() {
         Scanner scanner = new Scanner(System.in);
         while (true) {
@@ -108,92 +109,93 @@ public class Main {
     }
 
     public static Object execute(SqlQuerey query) throws Exception {
-        return execute(query, query.toStringTrino());
-    }
-    public static Object execute(SqlQuerey query, String trinoQuery) throws Exception {
-        // Start both executions in parallel
-        SqlQuerey finalQuery = query;
-        CompletableFuture<Object> delegationFuture = CompletableFuture.supplyAsync(() -> {
+
             long start = System.currentTimeMillis();
             try {
-                // execute parrallel subqueries and collect stat
+                // Execute subqueries and decision logic
                 CompletableFuture<List<Pair<Table, CompletableFuture<String>>>> queryFuture =
-                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(finalQuery));
+                        CompletableFuture.supplyAsync(() -> delegationEngine.executeSubqueries(query));
 
                 CompletableFuture<Pair<Table, JoinType>> decisionFuture =
-                        CompletableFuture.supplyAsync(() -> decisionModule.decide(finalQuery));
+                        CompletableFuture.supplyAsync(() -> decisionModule.decide(query));
 
-                return CompletableFuture.allOf(queryFuture, decisionFuture)
-                        .thenApply(v -> {
-                            List<Pair<Table, CompletableFuture<String>>> subqueries = queryFuture.join();
-                            Pair<Table, JoinType> decision = decisionFuture.join();
-                            finalQuery.setJoinSide(decision.getFirst());
-                            finalQuery.setJoinType(decision.getSecond());
-                            log.info("Joining on side {} with join type {} {}", decision.getFirst().getSystem(), decision.getSecond(), query.toString());
+                CompletableFuture.allOf(queryFuture, decisionFuture).join();
 
-                            CompletableFuture<Void> allNamesFuture = CompletableFuture.allOf(
-                                    subqueries.stream().map(Pair::getSecond).toArray(CompletableFuture[]::new)
-                            );
-                            log.info("Subqueries completed in {} ms", System.currentTimeMillis() - start);
-                            return allNamesFuture.thenApply(x -> {
-                                subqueries.forEach(p -> {
-                                    String name = p.getSecond().join();
-                                    finalQuery.replaceTableName(p.getFirst(), name);
-                                });
+                List<Pair<Table, CompletableFuture<String>>> subqueries = queryFuture.join();
+                Pair<Table, JoinType> decision = decisionFuture.join();
 
+                query.setJoinSide(decision.getFirst());
+                query.setJoinType(decision.getSecond());
 
-                                try {
-                                    Object res = delegationEngine.execute(query);
-                                    long duration = System.currentTimeMillis() - start;
-                                    log.info("delegationEngine execution took {} ms", duration);
-                                    PrintOutput.logResultSize("client", res);
-                                    return res;
-                                } catch (Exception e) {
-                                    log.error("Delegation execution failed", e);
-                                    return null;
-                                }
-                            });
-                        })
-                        .join();
+                log.info("Joining on side {} with join type {} {}", decision.getFirst().getSystem(), decision.getSecond(), query.toString());
+
+                CompletableFuture.allOf(
+                        subqueries.stream().map(Pair::getSecond).toArray(CompletableFuture[]::new)
+                ).join();
+
+                subqueries.forEach(p -> {
+                    String name = p.getSecond().join();
+                    query.replaceTableName(p.getFirst(), name);
+                });
+
+                Object res = delegationEngine.execute(query);
+                long duration = System.currentTimeMillis() - start;
+                log.info("delegationEngine execution took {} ms", duration);
+                PrintOutput.logResultSize("client", res);
+                return res;
+
             } catch (Exception e) {
                 log.error("Delegation execution failed: {}", e.getMessage(), e);
                 return null;
             }
-        });
+    }
+    public static Object execute(SqlQuerey query, String trinoQuery, boolean trinoFirst) throws Exception {
+        SqlQuerey finalQuery = query;
+        Object resultDelegation = null;
+        Object resultTrino = null;
 
-        CompletableFuture<Object> trinoFuture = CompletableFuture.supplyAsync(() -> {
-            long start = System.currentTimeMillis();
+        if (trinoFirst) {
+            long startTrino = System.currentTimeMillis();
             try {
-                Object res = TrinoContainerExecutor.execute(new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino());
-                long duration = System.currentTimeMillis() - start;
-                log.info("TrinoContainerExecutor execution took " + duration + " ms");
+                Object res = TrinoContainerExecutor.execute(
+                        new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino()
+                );
+                long duration = System.currentTimeMillis() - startTrino;
+                log.info("TrinoContainerExecutor execution took {} ms", duration);
                 PrintOutput.logResultSize("trino", res);
-                return res;
+                resultTrino = res;
             } catch (Exception e) {
-                log.error(e.getMessage());
+                log.error("Trino execution failed: {}", e.getMessage(), e);
             }
-            return null;
-        });
 
-        CompletableFuture.allOf(delegationFuture, trinoFuture).join();
-        Object resultDelegation = delegationFuture.get();
-        //Object resultTrino = trinoFuture.get();
+            resultDelegation = execute(finalQuery);
+
+        } else {
+            resultDelegation = execute(finalQuery);
+
+            long startTrino = System.currentTimeMillis();
+            try {
+                Object res = TrinoContainerExecutor.execute(
+                        new SqlQuerey(trinoQuery.replace("pgdb", "public")).toStringTrino()
+                );
+                long duration = System.currentTimeMillis() - startTrino;
+                log.info("TrinoContainerExecutor execution took {} ms", duration);
+                PrintOutput.logResultSize("trino", res);
+                resultTrino = res;
+            } catch (Exception e) {
+                log.error("Trino execution failed: {}", e.getMessage(), e);
+            }
+        }
+
         log.info("Both executions completed.");
         if (resultDelegation != null) {
             PrintOutput.printResult(resultDelegation);
         } else {
             log.error("resultDelegation is null");
         }
-        /*
-        if (resultTrino != null) {
-            PrintOutput.printResult(resultTrino);
-        } else {
-            log.error("resultTrino is null");
-        }
-*/
+
         return resultDelegation;
     }
-
 
     public static void execut4way(String query) throws Exception {
         final Table postgresTable = new Table("postgresql", "pgdb", "random_data");

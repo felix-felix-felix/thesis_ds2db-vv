@@ -39,7 +39,7 @@ services:
       KSQL_TOPIC: "book_stream_output_topic"
       KSQL_FORMAT: "json"
       KSQL_PARTITIONS: "1"
-      KSQL_OFFSET: "latest"
+      KSQL_OFFSET: "earliest"
       KAFKA_CONNECT_HOST: "kafka-connect"
       KAFKA_CONNECT_PORT: "8083"
       KAFKA_SCHEMA_REG_HOST: "schema-registry"

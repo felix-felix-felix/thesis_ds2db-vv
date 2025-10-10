@@ -234,7 +234,7 @@ public class InitUtil {
         queries.add("""
                 CREATE STREAM ORDERS (
                     O_ORDERKEY      INTEGER,
-                    O_CUSTKEY       BIGINT,
+                    O_CUSTKEY       INTEGER,
                     O_ORDERSTATUS   VARCHAR,
                     O_TOTALPRICE    DOUBLE,
                     O_ORDERDATE     VARCHAR,

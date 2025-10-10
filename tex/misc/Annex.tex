@@ -2,6 +2,70 @@
 
 \input{chapters/4_sloution/felix_sql.tex}
 \addchap{Appendix B. Extended Version of the Experimental Results}
+\section{Experimental environment}
+\label{sec:appendix-docker}
+Both experiments were conducted on a dedicated cluster node with the following hardware and software configuration:
+
+\begin{itemize}
+    \item \textbf{Operating System:} Ubuntu 20.04.6 LTS (Focal Fossa)
+    \item \textbf{Kernel:} Linux 5.4.0-200-generic (x86\_64)
+    \item \textbf{CPU:} Dual Intel Xeon E5530 @ 2.40\,GHz, 8 cores / 16 threads total
+    \item \textbf{Memory:} 47\,GiB RAM
+    \item \textbf{Swap:} 45\,GiB
+    \item \textbf{Storage:} 
+        \begin{itemize}
+            \item System Disk: 278.5\,GB (\texttt{/}, 96\% used)
+            \item Data Disk: 2.2\,TB (\texttt{/data}, 98\% used)
+        \end{itemize}
+    \item \textbf{Network:} Ethernet (130.149.21.11/25)
+    \item \textbf{Additional Software:} Docker, Docker Compose
+\end{itemize}
+
+The experiments were executed sequentially under stable network conditions. 
+Each query execution was isolated to prevent concurrency effects. 
+Measurements were taken on the client side from query submission until result completion.
+\paragraph{Docker Environment}
+
+The complete experimental setup was deployed in a containerized environment using \textit{Docker Compose} (version 3.8).  
+This approach ensured a reproducible and isolated execution environment for both experiments.  
+All services were connected through a shared virtual network \texttt{ds2db-network}, allowing controlled communication between database, streaming, and client components.  
+
+The Docker composition included the following key services:
+
+\begin{itemize}
+    \item \textbf{PostgreSQL (DBMS Node):}  
+    Used as the static data source, running in a customized container based on the official PostgreSQL image (version 16).  
+    It was configured with initialization scripts to preload benchmark datasets and expose the database on port 5433.  
+    PostgreSQL was extended with the Kafka Foreign Data Wrapper (\texttt{kafka\_fdw}) from \url{https://github.com/adjust/kafka_fdw.git} to enable streaming integration.
+   
+    \item \textbf{Kafka and Kafka Connect(SPE Stack):}  
+    Provided the stream processing environment, using Confluent Platform images (version 7.6.0).  
+    Kafka Connect was configured with a JDBC connector to integrate relational data sources into the Kafka ecosystem.  
+
+    \item \textbf{ksqlDB Server and CLI:}  
+    Served as the stream query engine, enabling continuous SQL-like processing over Kafka topics.  
+    The \texttt{ksqldb-server} ran version 0.29.0, communicating with Kafka and the Schema Registry over the internal Docker network.
+
+    \item \textbf{Client:}  
+    Implemented the federated query client described in this thesis.  
+    It connected to both PostgreSQL and Kafka nodes, performed query decomposition, and managed subquery execution.  
+    Environment variables within the container specified connection parameters, timeout limits, and buffer configurations.  
+    The Docker socket was mounted to allow container-to-container interaction.
+
+    \item \textbf{Trino:}  
+    Deployed as a benchmark system using the official \texttt{trinodb/trino:latest} image.  
+    It was configured with local directories \texttt{/etc/trino} and \texttt{/var/trino/data} for configuration and metadata storage.  
+    Trino served as a centralized federated query engine to compare with the proposed distributed client.
+
+    \item \textbf{Network Sniffer:}  
+    A custom utility container designed to capture network traffic between services during query execution using the dpcker network api.  
+    It operated in \texttt{privileged} mode with host networking enabled and recorded data to mounted volumes for later analysis.
+\end{itemize}
+
+All containers were deployed on the same physical node described above, ensuring consistent hardware and network conditions.  
+The Docker network used the bridge driver with subnet \texttt{172.20.0.0/16}, isolating experiment traffic from external systems.  
+Each experiment run was performed sequentially to avoid concurrency effects.
+
 
 \subsection{Delegation engine validation}
 Correctness of delegation engine was shown in the following way. 

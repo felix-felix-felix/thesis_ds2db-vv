@@ -44,6 +44,16 @@
 \usepackage{amssymb}
 \usepackage{tikz}
 \usetikzlibrary{positioning, shapes.geometric, fit, arrows.meta}
+\tikzset{
+    inside connectors/.style={
+        draw,
+        rectangle,
+        minimum width=1.5cm,
+        minimum height=1cm,
+        align=center
+    }
+}
+\usetikzlibrary{calc}
 
 % header and footer line - no header & footer line on pages where a new chapter starts
 \pagestyle{scrheadings}

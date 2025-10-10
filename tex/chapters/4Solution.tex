@@ -1,81 +1,95 @@
-\chapter{The Specific Solution Approach }
+\chapter{The Federated Execution Client}
+
+\section{Federated Client Overview}
+
+The federated client is designed to query and integrate data from heterogeneous nodes—DBMS and SPE—within a federated environment. Its architecture consists of five major components: \textbf{SQL parser, node connectors, statistics monitor, decision engine, and delegation engine}. Queries are restricted to involve \textbf{at most two nodes}, which simplifies join planning and execution.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=1.7cm, >=Stealth, thick, scale=0.9, every node/.style={transform shape}]
+
+% Libraries needed: positioning, shapes.geometric, fit, arrows.meta
+% Styles
+\tikzset{
+    clientcomp/.style={draw, rounded corners, align=center, minimum width=2.8cm, minimum height=0.8cm, font=\small},
+    connector/.style={draw, rectangle, align=center, minimum width=2cm, minimum height=0.6cm, font=\small},
+}
+
+% Person node
+\node[draw, circle, minimum size=0.6cm, align=center, fill=gray!15] (user) {\includegraphics[scale=0.05]{example-image-a}}; % Placeholder
+\node[below=0.1cm of user] {\scriptsize User};
+
+% Client nodes
+\node[clientcomp, right=1.5cm of user] (receive) {Receive Query};
+\node[clientcomp, below right=0.2cm and 0.2cm of receive] (execute) {Execute \\ (Handles query execution)};
+\node[clientcomp, right=0.6cm of execute] (parser) {SQL Parser \\ (Splits into subqueries)};
+\node[clientcomp, below left=0.5cm and -0.2cm of execute] (delegation) {Delegation Engine \\ (Delegates execution)};
+\node[clientcomp, below right=0.5cm and -0.2cm of execute] (decision) {Decision Module \\ (Calculates join side \& type)};
+\node[clientcomp, left=0.4cm of decision] (stats) {Statistics Module \\ (Collects stats)};
+
+% Connectors box below Delegation and Stats
+\node[draw, dashed, inner sep=0.3cm, below=1.6cm of $(delegation)!0.5!(stats)$, minimum width=6.5cm, minimum height=1.2cm, label=above:Connectors] (connectorsbox) {};
+\node[connector, below=0.15cm of connectorsbox.north west, anchor=north west] (conn1) {Connector 1};
+\node[connector, right=0.4cm of conn1] (conn2) {Connector 2};
+
+% Client dashed box (excluding connectors)
+\node[draw, dashed, inner sep=0.4cm, fit={(receive)(execute)(delegation)(decision)(stats)(conn1)(conn2)}, label=above:Client] (clientbox) {};
+
+% DBMS and SPE nodes
+\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=0.8cm, minimum width=1cm, below=3cm of delegation] (dbms) {DBMS Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=0.8cm, minimum width=1cm, below=3cm of stats] (spe) {SPE Node};
 
 
-Our proposed solution is a client designed for executing join queries in a federated environment between two data nodes, where one node is an SPE and the other is a DBMS.
-The client can receive a query via console input or read queries from a provided script.
-It then fetches the result and presents it to the user.
+% Arrows
+\draw[->, thick] (user) -- (receive);
+\draw[->] (receive) -- (execute);
+\draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]parser);
+\draw[->] ([yshift=3pt]parser) -- ([yshift=3pt]execute);
+\draw[->] (execute) -- (delegation);
+\draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]decision);
+\draw[->] ([yshift=3pt]decision) -- ([yshift=3pt]execute);
+\draw[->] (decision) -- (stats);
+\draw[->] (delegation.south) -- ++(0,-0.6) -| (connectorsbox.north west);
+\draw[->] (stats.south) -- ++(0,-0.6) -| (connectorsbox.north east);
 
- \section{Architecture}
+\draw[->] (conn1) -- (dbms);
+\draw[->] (conn2) -- (spe);
+\end{tikzpicture}
+\caption{
+Client architecture overview with internal components and control flow. 
+Arrows indicate the direction of control or data flow between components: 
+a component at the arrow’s tail initiates or triggers the operation of the component at the arrow’s head. 
+The user issues a query to the client, which is parsed, planned, and delegated to connected data sources through the connectors.
+}
+
+\end{figure}
+
+
+\paragraph{Data Flow.} 
+A SQL query is submitted to the client and first processed by the \textbf{SQL parser}, which splits it into subqueries—one per node—and an aggregation query. The \textbf{decision engine} requests statistics for the join keys from the \textbf{statistics monitor}, which interacts with the connectors of the relevant nodes to retrieve table statistics, including key distributions and estimated subquery result sizes. Based on the statistics, the decision engine selects the \textbf{join side} (source versus target) and \textbf{join type} (regular join or semi-join).
+
+The \textbf{delegation engine} executes subqueries via the node connectors and registers intermediate results. Subquery execution is handled concurrently: the client returns control immediately, while data registration occurs in the background. After execution, subquery results provide table names that are updated in the aggregation query, and the chosen join is applied. Final aggregation is performed on the target node, and the client retrieves the results via a \texttt{SELECT} query.
+
+\paragraph{Component Interaction.} 
+The \textbf{recive query} function serves as the main entry point. It calls the \textbf{parser} and then \textbf{execute}, a function that coordinates execution and interacting with both the decision and delegation engines. The \textbf{decision engine} requests statistics, determines the optimal join type and side, and returns a plan to the execute function. The \textbf{delegation engine} executes queries, registers intermediate results, and interacts with the node connectors. The \textbf{statistics monitor} collects and returns approximated statistics from the nodes, while the \textbf{node connectors} handle communication with DBMS and SPE nodes, supporting \texttt{SELECT} and \texttt{UPDATE} operations.
+
+\paragraph{Optimization and Join Strategy.} 
+The client supports both \textbf{regular joins} and \textbf{semi-joins}. In a regular join, the entire table data is fetched from the source node to the target node. In a semi-join, only key-matching tuples are transferred to reduce network load. Concurrency is managed by executing subqueries immediately while registrations happen in the background.
+
+\paragraph{Limitations and Node Behavior.} 
+Queries are limited to \textbf{two nodes}. \textbf{ksqlDB} checks whether a table exists before execution, whereas \textbf{adjust FDW} does not, which makes registering Kafka to Postgres operations more parallelizable than registering Postgres to Kafka.
+
+\paragraph{Configuration and Extensibility.} 
+Each node type requires a compatible \textbf{connector}. It is also requiered to extend the delegation engine with a function to register the new node with other nodes. New nodes can be added by providing a connector and implementing registration functions.
+
+\paragraph{Result Aggregation.} 
+Aggregation is performed on the target node. After the join or semi-join has completed, the final result is retrieved by executing a \texttt{SELECT} query on the target node.
+
+ \section{Components}
 
 The client consists of four major components: a SQL parser, node connectors, a statistics monitor, a decision-making unit, and a delegation engine.
 The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.
 The parser splits a query into parts that the delegation engine directs to the connector, while the decision engine determines the aggregation plan for the final result.
-\begin{figure}[h!]
-\centering
-\begin{tikzpicture}[
-    class/.style={rectangle, draw, rounded corners, minimum width=5cm, minimum height=1.5cm, align=left, thick},
-    method/.style={text width=5cm, align=left, font=\ttfamily\small},
-    attribute/.style={text width=5cm, align=left, font=\ttfamily\small},
-    node distance=2cm
-]
-
-% Top row: MainClient, DelegationEngine, DecisionEngine
-\node[class] (client) {
-\textbf{MainClient} \\
-\underline{Attributes:} \\
-parser: Parser \\
-delegationEngine: DelegationEngine \\
-decisionEngine: DecisionEngine \\
-\underline{Methods:} \\
-receiveQuery(sql: String)
-};
-
-\node[class, below left=1cm and -2cm of client] (delegation) {
-\textbf{DelegationEngine} \\
-\underline{Attributes:} \\
-connection: Connection \\
-\underline{Methods:} \\
-executeSubqueries(query: SqlQuery) \\
-execute(query: SqlQuery)
-};
-
-\node[class, below right=1cm and -2cm of client] (decision) {
-\textbf{DecisionEngine} \\
-\underline{Attributes:} \\
-statistics: Statistics \\
-\underline{Methods:} \\
-decide(query: SqlQuery) : \\
-\hspace{1cm}Pair$<$JoinSide, JoinType$>$
-};
-
-
-\node[class, below left =1cm and -5cm of delegation] (conn) {
-\textbf{Connection} \\
-\underline{Methods:} \\
-connect(system: String) \\
-execute(system: String, \\
-\hspace{1cm}query: String)
-};
-
-\node[class, below=2.1cm of decision] (stats) {
-\textbf{Statistics} \\
-\underline{Attributes:} \\
-connection: Connection
-};
-
-% Relationships
-\draw[->] (client) -- (delegation);
-\draw[->] (client) -- (decision);
-
-\draw[->] (delegation) -- (conn);
-\draw[->] (decision) -- (stats);
-\draw[->] (stats) -- (conn);
-
-
-\end{tikzpicture}
-\caption{UML class diagram showing top-level client, delegation, decision, and supporting components.}
-\label{fig:uml-client-compact}
-\end{figure}
 
 \subsection{Sql Parser}
 The SQL parser accepts a domain specific SQL dialect, Federated Execution Landscape Interactive X-Systems Join Sequential Query Language (Felix SQL). 
@@ -200,46 +214,6 @@ Nodes register their results in a peer-to-peer manner via JDBC connections.
 When the results are registered, the final result is fetched from the node where it is available using a \texttt{SELECT} query.  
 \begin{figure}[h!]
 \centering
-\begin{tikzpicture}[node distance=2.5cm, >=stealth, thick]
-
-% Nodes: Input and Parser
-\node[draw, rounded corners, align=center, minimum width=3.5cm, minimum height=1cm] (input) {Query Input};
-\node[draw, rounded corners, align=center, below of=input] (parser) {SQL Parser \\ (Splits into subqueries)};
-
-% Nodes: Delegation, Statistics, Decision (horizontally aligned)
-\node[draw, rounded corners, align=center, below=1cm  of parser] (delegation) {Delegation Engine \\ (Sends subqueries)};
-\node[draw, rounded corners, align=center, right=-2cm of parser, xshift=6cm] (stats) {Statistics Module \\ (Collects stats)};
-\node[draw, rounded corners, align=center, below right=1cm and 0cm of parser, xshift=3cm] (decision) {Decision Module \\ (Calculates join side \& type)};
-
-% Client dashed box
-\node[draw, dashed, inner sep=0.5cm, fit=(parser)(delegation)(stats)(decision), label=above:Client] (clientbox) {};
-
-% DBMS and SPE nodes
-\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=1.3cm, minimum width=1cm, below=2cm of delegation] (dbms) {DBMS Node};
-\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=1.3cm, minimum width=1.5cm, below=2cm of decision] (spe) {SPE Node};
-
-% Arrows
-\draw[->] (input) -- (parser);
-\draw[->] (parser.south) -- (delegation.north);
-\draw[->] (parser.south east) -- (decision.north west);
-
-% Delegation engine to nodes
-\draw[->] (delegation.south) -- ++(-0,-0) -- (dbms.north) node[midway,left] {subquery};
-\draw[->] (delegation.south) -- ++(0,0) -- (spe.north) node[midway,right] {subquery};
-
-
-% Statistics to decision
-\draw[->] ([xshift=-4pt]decision.north) -- node[left]{query} ([xshift=-4pt]stats.south);
-\draw[->] ([xshift=4pt]stats.south) -- node[right]{stats} ([xshift=4pt]decision.north);
-
-\draw[->] (decision.west) -- ++(-0,-0) -- (delegation.east) node[midway, below] {Join side \& type};
-% Decision paths to final result
-\end{tikzpicture}
-\caption{Federated client workflow part 1: delegation, statistics, decision, and execution of subqueries.}
-\end{figure}
-
-\begin{figure}[h!]
-\centering
 \begin{tikzpicture}[
     node distance=1.4cm and 3cm,
     >=stealth, thick,
@@ -297,5 +271,5 @@ When the results are registered, the final result is fetched from the node where
 
 \end{tikzpicture}
 
-\caption{Federated client workflow part 2: result aggregation and join implementation.}
+\caption{Result aggregation and join implementation.}
 \end{figure}

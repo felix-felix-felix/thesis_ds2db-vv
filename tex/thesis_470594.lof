@@ -4,13 +4,10 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1}{\ignorespaces UML class diagram showing top-level client, delegation, decision, and supporting components.}}{8}{figure.caption.10}%
-\contentsline {figure}{\numberline {2}{\ignorespaces Federated client workflow part 1: delegation, statistics, decision, and execution of subqueries.}}{13}{figure.caption.24}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Federated client workflow part 2: result aggregation and join implementation.}}{14}{figure.caption.25}%
+\contentsline {figure}{\numberline {1}{\ignorespaces Client architecture overview with internal components and control flow. Arrows indicate the direction of control or data flow between components: a component at the arrow’s tail initiates or triggers the operation of the component at the arrow’s head. The user issues a query to the client, which is parsed, planned, and delegated to connected data sources through the connectors. }}{7}{figure.caption.10}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Result aggregation and join implementation.}}{14}{figure.caption.36}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4}{\ignorespaces Execution time by executor.}}{17}{figure.caption.28}%
-\contentsline {figure}{\numberline {5}{\ignorespaces Data transferred by executor.}}{17}{figure.caption.29}%
-\contentsline {figure}{\numberline {6}{\ignorespaces Suggest Join vs average.}}{18}{figure.caption.30}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Suggest Join vs average.}}{17}{figure.caption.49}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

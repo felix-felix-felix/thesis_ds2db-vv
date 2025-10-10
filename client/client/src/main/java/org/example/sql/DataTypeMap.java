@@ -40,6 +40,7 @@ public class DataTypeMap {
         KAFKA_TO_PSQL.put("INTEGER", "INTEGER");
         KAFKA_TO_PSQL.put("INT", "INTEGER");
         KAFKA_TO_PSQL.put("LONG", "BIGINT");
+        KAFKA_TO_PSQL.put("BIGINT", "BIGINT");
         KAFKA_TO_PSQL.put("STRING", "TEXT");
         KAFKA_TO_PSQL.put("BOOLEAN", "BOOLEAN");
         KAFKA_TO_PSQL.put("DOUBLE", "DOUBLE PRECISION");
@@ -70,7 +71,7 @@ public class DataTypeMap {
             case "numeric", "decimal" -> "DECIMAL(18,2)"; // adjust precision/scale
             case "real", "float4" -> "REAL";
             case "double precision", "float8" -> "DOUBLE";
-            case "character", "char" -> "CHAR(1)";
+            case "character", "char" -> "VARCHAR";
             case "character varying", "varchar", "text" -> "VARCHAR"; // default, or add (len)
             case "date" -> "DATE";
             case "timestamp without time zone", "timestamp" -> "TIMESTAMP";

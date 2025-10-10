@@ -16,7 +16,7 @@ WHERE l.l_extendedprice > 600
 SELECT l.l_orderkey, l.l_extendedprice, l.l_discount
 FROM postgresql.pgdb.lineitem AS l
          JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
-WHERE l.l_discount > l.l_tax
+WHERE l.l_discount > l.l_tax AND l.l_orderkey > 1000 AND l.l_orderkey < 1600
     LIMIT 250;
 
 -- 4
@@ -119,7 +119,7 @@ FROM postgresql.pgdb.customer AS c
 SELECT c.c_name, o.o_orderdate, o.o_totalprice
 FROM postgresql.pgdb.customer AS c
          JOIN kafka.orders_topic.orders AS o ON c.c_custkey = o.o_custkey
-WHERE o.o_orderdate BETWEEN DATE '1994-01-01' AND DATE '1994-12-31'
+    WHERE c.custkey > 100 AND c.custkey < 130
     LIMIT 150;
 
 -- 19
