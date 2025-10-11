@@ -49,7 +49,7 @@ public class Main {
 
     public static void runTestScripts() {
         for (int i = 0; i < 10; i++) {
-            log.info("Starting experiment" + i);
+            log.info("Starting experiment " + i);
             try {
                 String path = config.isInIdea() ? "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql" : "/scripts/queries.sql";
                 String scriptsTxt =  FileUtil.fileToString(path);
