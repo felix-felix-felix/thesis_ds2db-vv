@@ -26,6 +26,8 @@ import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static java.lang.Thread.sleep;
+
 
 /*
 | Format      | Human-Readable | Schema Registry Required | Schema Evolution | Notes                         |
@@ -200,6 +202,7 @@ public class Main {
         final Table kafkaTable = new Table("kafka", "random_data_topic", "random_stream");
         log.info("Executing query {}", query);
         List<Object> output = new ArrayList<>();
+        sleep(10000);
         log.info("Joining on side postgres with join type regular join " + query);
         long start1 = System.currentTimeMillis();
         SqlQuerey sqlQuerey1 = new SqlQuerey(query);
@@ -214,6 +217,7 @@ public class Main {
         //PrintOutput.printResult(result1);
         log.info("execution time {} ms", System.currentTimeMillis() - start1);
         PrintOutput.logResultSize("postgresjoin", result1);
+        sleep(10000);
         log.info("Joining on side postgres with join type semi join " + query);
         long start2 = System.currentTimeMillis();
         SqlQuerey sqlQuerey2 = new SqlQuerey(query);
@@ -230,6 +234,7 @@ public class Main {
         //PrintOutput.printResult(result2);
         log.info("execution time {} ms", System.currentTimeMillis() - start2);
         PrintOutput.logResultSize("postgressemijoin", result2);
+        sleep(10000);
         log.info("Joining on side kafka with join type regular join " + query);
         long start3 = System.currentTimeMillis();
         SqlQuerey sqlQuerey3 = new SqlQuerey(query);
@@ -246,6 +251,7 @@ public class Main {
         PrintOutput.logResultSize("kafkajoin", result3);
         //PrintOutput.printResult(result3);
         output.add(result3);
+        sleep(10000);
         log.info("Joining on side kafka with join type semi join " + query);
         long start4 = System.currentTimeMillis();
         SqlQuerey sqlQuerey4 = new SqlQuerey(query);
