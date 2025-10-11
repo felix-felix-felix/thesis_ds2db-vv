@@ -68,7 +68,6 @@ public class Main {
                         } catch (Exception e) {
                             log.error(e.getMessage());
                         }
-                        sleep(10000);
                     }catch (Exception e) {
                         log.error(e.getMessage());
                     }
@@ -156,6 +155,7 @@ public class Main {
         Object resultTrino = null;
 
         if (trinoFirst) {
+            sleep(10000);
             log.info("Trino executing " + query);
             long startTrino = System.currentTimeMillis();
             try {
@@ -168,14 +168,17 @@ public class Main {
             } catch (Exception e) {
                 log.error("Trino execution failed: {}", e.getMessage(), e);
             }
+            sleep(10000);
 
             log.info("Client executing " + query);
             resultDelegation = execute(finalQuery);
 
         } else {
+            sleep(10000);
             log.info("Client executing " + query);
             resultDelegation = execute(finalQuery);
 
+            sleep(10000);
             log.info("Trino executing " + query);
             long startTrino = System.currentTimeMillis();
             try {
