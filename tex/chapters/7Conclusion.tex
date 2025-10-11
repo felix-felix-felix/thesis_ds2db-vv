@@ -17,6 +17,10 @@ A second limitation is that the client currently only supports joins between two
 
 A further limitation is that the system currently supports only two types of data nodes: Postgres for DBMS and Kafka as an SPE. However, the architecture is designed to easily accommodate additional systems. Each new system requires the implementation of a method to register it with other systems for each combination of stream processing engine and database management system, as well as a corresponding connector. By implementing these two types of methods, a new system can be integrated into the client with minimal effort.
 
+Also the system is limited by the data formats accepted by the adjust kafka fdw, which currently accepts delimited and json. 
+Therfore everything else could only been Implemented using these two formats as it would not have been feasable to use a faster format and than convert into json or delimited format only for using the fdw.
+However the current version is designed that once the fdw gets ectended for more formats new formats can be used within the exsiting client framework and the kafka connector allready can handle formats other than json and delimited.
+
 Furthermore, these findings are limited by the use of only one benchmark with a relatively small set of queries.
 This restriction reduces the generalizability of the results, as the evaluated queries may not fully represent the diversity of real-world workloads or data distributions.
 A broader set of benchmarks and query types would be necessary to confirm that the observed performance trends hold across different schemas, data sizes, and join patterns.

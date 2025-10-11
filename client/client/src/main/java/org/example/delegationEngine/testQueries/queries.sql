@@ -116,7 +116,7 @@ SELECT o.o_orderstatus, l.l_discount
 FROM kafka.orders_topic.orders AS o
          JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey
 WHERE o.o_orderstatus = 'P' AND l.l_discount < 10
-    LIMIT 2500
+    LIMIT 500
 TIMEOUT 15.0;
 
 -- 18

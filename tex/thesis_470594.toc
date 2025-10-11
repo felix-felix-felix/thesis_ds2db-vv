@@ -59,11 +59,11 @@
 \contentsline {paragraph}{\nonumberline Metrics}{15}{paragraph*.67}%
 \contentsline {paragraph}{\nonumberline Hypothesis}{16}{paragraph*.69}%
 \contentsline {subsection}{\numberline {5.2.2}Experimental Results}{16}{subsection.5.2.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{18}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{19}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{19}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{19}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Research}{19}{section.7.3}%
+\contentsline {chapter}{\numberline {6}Related Work}{17}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{18}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{18}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{18}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{18}{section.7.3}%
 \contentsline {chapter}{Bibliography}{20}{chapter*.72}%
 \contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{22}{chapter*.73}%
 \contentsline {section}{\numberline {7.1}Felix SQL}{22}{section.7.1}%

@@ -9,8 +9,8 @@ SELECT    l_orderkey    l_quantity    o_totalprice  FROM    postgresql.pgdb.line
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 31100.67 & 12105.11 & 21211 & 48147 \\
-Trino & 2 & 8800.00 & 630.00 & 8170 & 9430 \\
+Federated Client & 6 & 20324.00 & 8871.74 & 15481 & 40068 \\
+Trino & 7 & 46.57 & 19.04 & 31 & 82 \\
 \bottomrule
 \end{tabular}
 
@@ -28,8 +28,8 @@ SELECT    o_orderstatus    l_partkey  FROM    postgresql.pgdb.lineitem AS l    k
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 128669.67 & 57807.93 & 59140 & 200675 \\
-Trino & 2 & 14061.00 & 6098.00 & 7963 & 20159 \\
+Federated Client & 6 & 75326.67 & 7683.61 & 68954 & 91927 \\
+Trino & 7 & 70.57 & 80.34 & 30 & 265 \\
 \bottomrule
 \end{tabular}
 
@@ -47,8 +47,8 @@ SELECT    l_orderkey    l_extendedprice    l_discount  FROM    postgresql.pgdb.l
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 14263.33 & 11181.39 & 3239 & 29593 \\
-Trino & 2 & 7304.00 & 1804.00 & 5500 & 9108 \\
+Federated Client & 6 & 75803.33 & 926.73 & 74934 & 77552 \\
+Trino & 7 & 39.00 & 10.86 & 31 & 63 \\
 \bottomrule
 \end{tabular}
 
@@ -66,8 +66,8 @@ SELECT    o_orderkey    o_clerk    l_tax  FROM    kafka.orders_topic.orders AS o
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 30325.33 & 12914.73 & 17076 & 47837 \\
-Trino & 2 & 10209.00 & 3996.00 & 6213 & 14205 \\
+Federated Client & 6 & 17070.67 & 1491.36 & 15805 & 19872 \\
+Trino & 7 & 45.14 & 21.58 & 29 & 83 \\
 \bottomrule
 \end{tabular}
 
@@ -85,8 +85,8 @@ SELECT    o_orderkey    l_partkey    l_quantity  FROM    kafka.orders_topic.orde
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 34043.33 & 17953.48 & 15321 & 58257 \\
-Trino & 2 & 17919.00 & 5986.00 & 11933 & 23905 \\
+Federated Client & 6 & 16495.17 & 1135.39 & 15583 & 18508 \\
+Trino & 7 & 56.86 & 40.97 & 31 & 152 \\
 \bottomrule
 \end{tabular}
 
@@ -104,8 +104,8 @@ SELECT    o_orderdate    l_suppkey  FROM    kafka.orders_topic.orders AS o    po
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 29581.67 & 10277.81 & 16385 & 41456 \\
-Trino & 2 & 15558.00 & 2947.00 & 12611 & 18505 \\
+Federated Client & 6 & 16745.17 & 1215.16 & 15654 & 18990 \\
+Trino & 7 & 49.00 & 22.34 & 31 & 94 \\
 \bottomrule
 \end{tabular}
 
@@ -123,8 +123,8 @@ SELECT    o_orderpriority    l_extendedprice  FROM    kafka.orders_topic.orders 
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 57443.33 & 22112.90 & 28328 & 81885 \\
-Trino & 2 & 10458.00 & 4255.00 & 6203 & 14713 \\
+Federated Client & 6 & 36527.17 & 6134.96 & 29790 & 49285 \\
+Trino & 7 & 56.29 & 24.80 & 33 & 102 \\
 \bottomrule
 \end{tabular}
 
@@ -142,8 +142,8 @@ SELECT    l_orderkey    l_receiptdate    l_shipdate  FROM    postgresql.pgdb.lin
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 26764.50 & 6915.50 & 19849 & 33680 \\
-Trino & 2 & 7565.00 & 3605.00 & 3960 & 11170 \\
+Federated Client & 6 & 17043.00 & 1599.83 & 15943 & 20162 \\
+Trino & 7 & 46.57 & 21.27 & 33 & 96 \\
 \bottomrule
 \end{tabular}
 
@@ -161,8 +161,8 @@ SELECT    o_comment    l_comment  FROM    kafka.orders_topic.orders AS o    post
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 20684.00 & 3913.00 & 16771 & 24597 \\
-Trino & 1 & 26055.00 & 0.00 & 26055 & 26055 \\
+Federated Client & 6 & 15182.33 & 1106.13 & 14252 & 17058 \\
+Trino & 7 & 61.71 & 63.44 & 33 & 217 \\
 \bottomrule
 \end{tabular}
 
@@ -180,8 +180,8 @@ SELECT    o_orderkey    l_linenumber  FROM    kafka.orders_topic.orders AS o    
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 28148.50 & 7149.50 & 20999 & 35298 \\
-Trino & 1 & 13505.00 & 0.00 & 13505 & 13505 \\
+Federated Client & 6 & 16908.67 & 1524.83 & 15743 & 19471 \\
+Trino & 7 & 37.14 & 7.49 & 32 & 55 \\
 \bottomrule
 \end{tabular}
 
@@ -199,8 +199,8 @@ SELECT    l_orderkey    l_discount    o_totalprice  FROM    postgresql.pgdb.line
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 7124.50 & 2000.50 & 5124 & 9125 \\
-Trino & 1 & 7947.00 & 0.00 & 7947 & 7947 \\
+Federated Client & 6 & 8882.50 & 1878.71 & 7321 & 12423 \\
+Trino & 7 & 44.57 & 17.61 & 26 & 72 \\
 \bottomrule
 \end{tabular}
 
@@ -218,8 +218,8 @@ SELECT    o_orderstatus    l_quantity  FROM    kafka.orders_topic.orders AS o   
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 23204.50 & 6122.50 & 17082 & 29327 \\
-Trino & 1 & 14817.00 & 0.00 & 14817 & 14817 \\
+Federated Client & 6 & 17192.33 & 1496.08 & 16048 & 20166 \\
+Trino & 7 & 40.43 & 9.30 & 32 & 56 \\
 \bottomrule
 \end{tabular}
 
@@ -237,8 +237,8 @@ SELECT    l_partkey    l_extendedprice    o_orderdate  FROM    postgresql.pgdb.l
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 12363.50 & 6443.50 & 5920 & 18807 \\
-Trino & 1 & 7624.00 & 0.00 & 7624 & 7624 \\
+Federated Client & 6 & 77263.67 & 1941.17 & 75671 & 81242 \\
+Trino & 7 & 42.00 & 12.35 & 31 & 67 \\
 \bottomrule
 \end{tabular}
 
@@ -256,8 +256,8 @@ SELECT    o_orderkey    o_comment    l_tax  FROM    kafka.orders_topic.orders AS
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 8075.00 & 2181.00 & 5894 & 10256 \\
-Trino & 1 & 8456.00 & 0.00 & 8456 & 8456 \\
+Federated Client & 6 & 10964.67 & 3790.25 & 7935 & 18585 \\
+Trino & 7 & 50.29 & 23.43 & 31 & 97 \\
 \bottomrule
 \end{tabular}
 
@@ -268,15 +268,15 @@ Trino & 1 & 8456.00 & 0.00 & 8456 & 8456 \\
 \textbf{Query ID:} 15
 
 \begin{lstlisting}[language=SQL]
-SELECT    l_quantity    o_totalprice  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   WHERE    l_quantity != 0 AND l_extendedprice >= 1000  LIMIT 500
+SELECT    l_quantity    o_totalprice  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   WHERE    o_orderpriority = '2-HIGH' AND l_quantity != 0 AND l_extendedprice >= 1000  LIMIT 500
 \end{lstlisting}
 
 \begin{tabular}{lrrrrr}
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 26355.50 & 7794.50 & 18561 & 34150 \\
-Trino & 1 & 17051.00 & 0.00 & 17051 & 17051 \\
+Federated Client & 6 & 17391.17 & 1557.09 & 15907 & 20272 \\
+Trino & 7 & 57.14 & 36.02 & 32 & 139 \\
 \bottomrule
 \end{tabular}
 
@@ -294,8 +294,8 @@ SELECT    o_orderdate    l_shipmode  FROM    kafka.orders_topic.orders AS o    p
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 29731.50 & 11868.50 & 17863 & 41600 \\
-Trino & 1 & 3253.00 & 0.00 & 3253 & 3253 \\
+Federated Client & 6 & 17049.83 & 1463.82 & 15572 & 19802 \\
+Trino & 7 & 49.29 & 32.97 & 31 & 129 \\
 \bottomrule
 \end{tabular}
 
@@ -313,8 +313,8 @@ SELECT    o_orderstatus    l_discount  FROM    kafka.orders_topic.orders AS o   
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 25032.00 & 5007.00 & 20025 & 30039 \\
-Trino & 1 & 19139.00 & 0.00 & 19139 & 19139 \\
+Federated Client & 6 & 17258.50 & 1501.96 & 15683 & 20000 \\
+Trino & 7 & 44.29 & 22.95 & 32 & 100 \\
 \bottomrule
 \end{tabular}
 
@@ -332,8 +332,8 @@ SELECT    l_orderkey    l_extendedprice    o_orderpriority  FROM    postgresql.p
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 22601.00 & 4515.00 & 18086 & 27116 \\
-Trino & 1 & 18930.00 & 0.00 & 18930 & 18930 \\
+Federated Client & 6 & 17199.33 & 1628.51 & 15506 & 20280 \\
+Trino & 7 & 39.29 & 14.45 & 31 & 74 \\
 \bottomrule
 \end{tabular}
 
@@ -351,8 +351,8 @@ SELECT    o_orderkey    l_linenumber    l_quantity  FROM    kafka.orders_topic.o
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 105107.00 & 42207.00 & 62900 & 147314 \\
-Trino & 1 & 12212.00 & 0.00 & 12212 & 12212 \\
+Federated Client & 6 & 73299.00 & 55209.83 & 45642 & 196559 \\
+Trino & 7 & 74.29 & 79.52 & 28 & 265 \\
 \bottomrule
 \end{tabular}
 
@@ -370,8 +370,8 @@ SELECT    o_orderpriority    l_extendedprice    o_clerk  FROM    kafka.orders_to
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 2 & 29745.50 & 5434.50 & 24311 & 35180 \\
-Trino & 1 & 12313.00 & 0.00 & 12313 & 12313 \\
+Federated Client & 5 & 17015.40 & 662.26 & 16308 & 17941 \\
+Trino & 8 & 38.12 & 8.34 & 31 & 51 \\
 \bottomrule
 \end{tabular}
 

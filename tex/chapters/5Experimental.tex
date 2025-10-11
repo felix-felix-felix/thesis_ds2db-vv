@@ -52,9 +52,10 @@ We begin by describing the experimental environment, including the hardware setu
 Following this, we conduct two experiments designed to assess the effectiveness and performance of our approach.
 In the first experiment, we evaluate the decision module by comparing its chosen join strategy against all possible join type and site combinations to determine the validity and impact of its decisions.
 In the second experiment, we compare our federated client against a centralized system, Trino, to analyze the performance differences between decentralized and centralized execution in terms of data transfer and execution time.
+
 \paragraph{Experimental Environment}
 
-All experiments were executed on a dedicated cluster node with stable hardware and network conditions.  
+Both experiments were executed on a dedicated cluster node with stable hardware and network conditions.  
 The node ran Ubuntu 20.04.6 LTS on a dual Intel Xeon E5530 CPU with 47\,GiB RAM and 2.2\,TB of data storage.  
 Query executions were isolated and repeated sequentially to prevent concurrency effects, with measurements taken on the client side from submission until completion.
 
@@ -62,5 +63,6 @@ The experimental environment leveraged containerization via \textit{Docker Compo
 All containers were connected through a dedicated Docker network (\texttt{ds2db-network}) to allow controlled communication between DBMS, SPEs, and client components.
 
 A detailed description of the Docker-based physical execution environment, including all container configurations and network settings, is provided in \autoref{sec:appendix-docker}.
+
 \input{chapters/5_experimental_evaluation/miecobenchmarking.tex}
 \input{chapters/5_experimental_evaluation/evaluation.tex}
