@@ -63,14 +63,16 @@
 \contentsline {chapter}{\numberline {7}Conclusion}{18}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Findings}{18}{section.7.1}%
 \contentsline {section}{\numberline {7.2}Limitations}{18}{section.7.2}%
+\contentsline {paragraph}{\nonumberline Limitations of the Client}{18}{paragraph*.73}%
+\contentsline {paragraph}{\nonumberline Limitations of the Findings}{18}{paragraph*.75}%
 \contentsline {section}{\numberline {7.3}Future Research}{18}{section.7.3}%
-\contentsline {chapter}{Bibliography}{20}{chapter*.72}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{22}{chapter*.73}%
+\contentsline {chapter}{Bibliography}{20}{chapter*.76}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{22}{chapter*.77}%
 \contentsline {section}{\numberline {7.1}Felix SQL}{22}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{23}{paragraph*.76}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{23}{paragraph*.78}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{25}{chapter*.81}%
+\contentsline {paragraph}{\nonumberline Static Example:}{23}{paragraph*.80}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{23}{paragraph*.82}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{25}{chapter*.85}%
 \contentsline {section}{\numberline {7.1}Experimental environment}{25}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Docker Environment}{25}{paragraph*.83}%
+\contentsline {paragraph}{\nonumberline Docker Environment}{25}{paragraph*.87}%
 \contentsline {subsection}{\numberline {7.1.1}Detailed results experiment 2}{26}{subsection.7.1.1}%
 \contentsline {subsection}{\numberline {7.1.2}Delegation engine validation}{30}{subsection.7.1.2}%

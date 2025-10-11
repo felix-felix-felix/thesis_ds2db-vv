@@ -11,21 +11,22 @@ Our system did not outperform a centralized approach and underperformed compared
 \section{Limitations}
 %\item limitations and generalizability of the findings and results.
 %\item lessons learned,
-The proposed client has limitations in terms of generalizability and applicability as a general-purpose query tool. Due to its reliance on a domain-specific SQL dialect, it lacks many functionalities found in more general systems. Nevertheless, it is well-suited for the specific domain of joining SPEs and DBMSs in a federated environment. Additionally, the data retrieved by the client can be easily integrated into a more generalizable system.
+\paragraph{Limitations of the Client}
+The proposed client has several limitations regarding its generalizability and applicability as a general-purpose query tool. Because it relies on a domain-specific SQL dialect, it lacks many of the functionalities provided by full-featured database management systems. However, it is well-suited for its intended purpose of joining stream processing engines (SPEs) and database management systems (DBMSs) in a federated environment. Moreover, the data retrieved by the client can easily be integrated into more general systems.
 
-A second limitation is that the client currently only supports joins between two systems. In practical scenarios, joins across multiple sources may be required. While our client provides a method for joining two systems—which can be applied repeatedly—it remains unclear whether these strategies are optimal for joins involving three or more systems.
+A second limitation is that the client currently supports joins between only two systems. In practice, federated environments may require joins across multiple sources. Although the existing method for joining two systems can be applied iteratively, it remains uncertain whether this approach is optimal for joins involving three or more data sources.
 
-A further limitation is that the system currently supports only two types of data nodes: Postgres for DBMS and Kafka as an SPE. However, the architecture is designed to easily accommodate additional systems. Each new system requires the implementation of a method to register it with other systems for each combination of stream processing engine and database management system, as well as a corresponding connector. By implementing these two types of methods, a new system can be integrated into the client with minimal effort.
+Another limitation is that the current implementation supports only two types of data nodes: PostgreSQL as the DBMS and Kafka as the SPE. Nevertheless, the architecture is extensible and allows additional systems to be integrated with minimal effort. Each new system would require (1) a registration method to integrate it with other systems for each DBMS–SPE combination and (2) an appropriate connector implementation.
 
-Also the system is limited by the data formats accepted by the adjust kafka fdw, which currently accepts delimited and json. 
-Therfore everything else could only been Implemented using these two formats as it would not have been feasable to use a faster format and than convert into json or delimited format only for using the fdw.
-However the current version is designed that once the fdw gets ectended for more formats new formats can be used within the exsiting client framework and the kafka connector allready can handle formats other than json and delimited.
+Finally, the client is constrained by the data formats supported by the adjusted Kafka FDW, which currently only accepts delimited and JSON formats. As a result, any additional formats would require conversion to one of these two, which would be impractical for large-scale data. However, the current client design allows for straightforward integration of new formats once the FDW is extended, and the Kafka connector already supports formats beyond JSON and delimited text.
 
-Furthermore, these findings are limited by the use of only one benchmark with a relatively small set of queries.
-This restriction reduces the generalizability of the results, as the evaluated queries may not fully represent the diversity of real-world workloads or data distributions.
-A broader set of benchmarks and query types would be necessary to confirm that the observed performance trends hold across different schemas, data sizes, and join patterns.
+\paragraph{Limitations of the Findings}
+The experimental findings are limited by the use of a single benchmark with a relatively small set of queries. This constraint reduces the generalizability of the results, as the evaluated queries may not capture the diversity of real-world workloads or data distributions. A broader set of benchmarks, data schemas, and query patterns would be necessary to confirm that the observed performance trends hold under different conditions. Expanding the experimental scope would help to validate the robustness and scalability of the proposed federated execution approach across more diverse and realistic scenarios.
 \section{Future Research}
-Future research aims to optimize performance when joining across different nodes, potentially achieving faster execution through improved connection strategies. In particular, developing a foreign data wrapper for presenting JDBC data to Kafka could enhance performance.
+In summary, future work should focus on extending and optimizing the proposed federated client to improve performance, scalability, and general applicability.
+Future research should explore more effective strategies for determining when and how to perform joins in federated environments. Since our heuristic approach did not significantly outperform the average of all possible combinations, data-driven methods or more advanced heuristics could serve as a foundation for improved decision-making and lead to better performance outcomes.
+
+Future research also aims to optimize performance when joining across different nodes, potentially achieving faster execution through improved connection strategies. In particular, developing a foreign data wrapper for presenting JDBC data to Kafka could enhance performance.
 
 Additionally, future work may focus on further optimizing subqueries before execution, with the goal of accelerating processing on the target nodes.
 
