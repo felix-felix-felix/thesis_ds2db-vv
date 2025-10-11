@@ -5,12 +5,10 @@
 SELECT    o_comment    l_comment  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    o_orderstatus = 'O' AND o_orderpriority = '3-MEDIUM'  LIMIT 50
 \end{lstlisting}
 
-\begin{tabular}{lrrrrr}
+\begin{tabular}{llllll}
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 18021.33 & 1894.09 & 15478 & 20021 \\
-Trino & 2 & 25677.00 & 125.00 & 25552 & 25802 \\
 \bottomrule
 \end{tabular}
 

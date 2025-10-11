@@ -101,8 +101,9 @@ TIMEOUT 45.0;
 SELECT l.l_quantity, o.o_totalprice
 FROM postgresql.pgdb.lineitem AS l
          JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey
-WHERE l.l_quantity != 0 AND l.l_extendedprice >= 1000
-    LIMIT 500;
+WHERE o.o_orderpriority = '2-HIGH' AND l.l_quantity != 0 AND l.l_extendedprice >= 1000
+    LIMIT 500
+TIMEOUT 45.0;
 
 -- 16
 SELECT o.o_orderdate, l.l_shipmode

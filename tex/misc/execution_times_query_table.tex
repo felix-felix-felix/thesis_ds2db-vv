@@ -1,16 +1,167 @@
 
+\textbf{Query ID:} 1
+
+\begin{lstlisting}[language=SQL]
+SELECT    l_orderkey    l_quantity    o_totalprice  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   LIMIT 500
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 2
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderstatus    l_partkey  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   WHERE    l_extendedprice > 600
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 3
+
+\begin{lstlisting}[language=SQL]
+SELECT    l_orderkey    l_extendedprice    l_discount  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   WHERE    l_discount > l_tax AND l_orderkey > 1000 AND l_orderkey < 1600  LIMIT 250
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 4
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderkey    o_clerk    l_tax  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    l_shipdate = l_commitdate  LIMIT 500
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 5
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderkey    l_partkey    l_quantity  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    l_quantity > 20  LIMIT 1000
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 6
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderdate    l_suppkey  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    o_orderpriority = '1-URGENT' AND l_quantity < 50  LIMIT 8
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 7
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderpriority    l_extendedprice  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    l_shipmode = 'RAIL'
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 8
+
+\begin{lstlisting}[language=SQL]
+SELECT    l_orderkey    l_receiptdate    l_shipdate  FROM    postgresql.pgdb.lineitem AS l    kafka.orders_topic.orders AS o       JOIN kafka.orders_topic.orders AS o ON l.l_orderkey = o.o_orderkey   WHERE    o_orderpriority = '5-LOW' AND l_shipmode = 'AIR'  LIMIT 200
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
 \textbf{Query ID:} 9
 
 \begin{lstlisting}[language=SQL]
 SELECT    o_comment    l_comment  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    o_orderstatus = 'O' AND o_orderpriority = '3-MEDIUM'  LIMIT 50
 \end{lstlisting}
 
-\begin{tabular}{lrrrrr}
+\begin{tabular}{llllll}
 \toprule
 executor & N & MeanTime & StdDev & MinTime & MaxTime \\
 \midrule
-Federated Client & 3 & 18021.33 & 1894.09 & 15478 & 20021 \\
-Trino & 2 & 25677.00 & 125.00 & 25552 & 25802 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+\hrule
+
+
+\textbf{Query ID:} 10
+
+\begin{lstlisting}[language=SQL]
+SELECT    o_orderkey    l_linenumber  FROM    kafka.orders_topic.orders AS o    postgresql.pgdb.lineitem AS l       JOIN postgresql.pgdb.lineitem AS l ON o.o_orderkey = l.l_orderkey   WHERE    l_quantity < 500 AND o_orderpriority = '4-NOT SPECIFIED' AND l_shipmode = 'AIR'  LIMIT 500
+\end{lstlisting}
+
+\begin{tabular}{llllll}
+\toprule
+executor & N & MeanTime & StdDev & MinTime & MaxTime \\
+\midrule
 \bottomrule
 \end{tabular}
 

@@ -477,7 +477,7 @@ public class DelegationEngine {
                 KEY_FORMAT = '%s'
                 );""", name, varsNameAndDataTypesWithPrimeryKey, topicPrefix, name, valueFormat, valueFormat, partitions);
 
-        int retries = 600;
+        int retries = 1200;
         while (!executor.getKsqlDBQueryExecutor().topicExists(config.getJdbc().getTopicPrefix() + name) && retries-- > 0) {
             try {
                 sleep(100);
