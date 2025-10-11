@@ -564,7 +564,7 @@ public class DelegationEngine {
 
         String table2 = registerSemiJoin(createTable).join();
         sql.replaceTableName(source.getName(), table2);
-        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false, false);
+        String table3 = registerTable(registerTable, source.getSystem(), target.getSystem(), false, true);
         if (table == null) {
             throw new RuntimeException("register foreign key to other table failed");
         }
@@ -709,7 +709,7 @@ public class DelegationEngine {
                             .orElse(null);
 
                     log.debug("subquery {} {}", subquery, query);
-                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, false);
+                    tableName = registerTable(subquery, query.getJoinSource().getSystem(), query.getJoinTarget().getSystem(), false, true);
                 }
                 log.info("Registering table took {} ms", System.currentTimeMillis() - start);
                 if (tableName == null || tableName.isEmpty()) {
@@ -736,7 +736,7 @@ public class DelegationEngine {
 
                 String pollInterval = System.getenv().getOrDefault("POLL_INTERVAL_MS", "5000");
                 String join = "JOIN " + fromSource +
-                        /*(query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +*/
+                        (query.getJoinTarget().getSystem().contains("kafka") ? " WITHIN " + pollInterval + " MILLISECONDS" : "") +
                         " ON " + query.getJoin().getLeftSource().getAlias() + "." + query.getJoin().getLeftVar() +
                         " = " + query.getJoin().getRightSource().getAlias() + "." + query.getJoin().getRightVar();
 
