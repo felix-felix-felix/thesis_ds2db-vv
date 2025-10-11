@@ -71,6 +71,7 @@ public class Main {
                     }catch (Exception e) {
                         log.error(e.getMessage());
                     }
+                    delegationEngine.cleanUp();
                     j += 1;
                 }
             } catch (Exception e) {

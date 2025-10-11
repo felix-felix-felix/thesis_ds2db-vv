@@ -45,8 +45,8 @@
 \contentsline {section}{\numberline {5.1}Decision Engine Validation Experiment}{13}{section.5.1}%
 \contentsline {subsection}{\numberline {5.1.1}Experimental Setup}{13}{subsection.5.1.1}%
 \contentsline {paragraph}{\nonumberline Dataset}{13}{paragraph*.48}%
-\contentsline {paragraph}{\nonumberline Query Generation}{13}{paragraph*.50}%
-\contentsline {paragraph}{\nonumberline Execution Parameters}{13}{paragraph*.52}%
+\contentsline {paragraph}{\nonumberline Query Generation}{14}{paragraph*.50}%
+\contentsline {paragraph}{\nonumberline Execution Parameters}{14}{paragraph*.52}%
 \contentsline {paragraph}{\nonumberline Metrics}{14}{paragraph*.54}%
 \contentsline {paragraph}{\nonumberline Hypothesis}{14}{paragraph*.56}%
 \contentsline {subsection}{\numberline {5.1.2}Experimental Results}{14}{subsection.5.1.2}%
@@ -57,20 +57,20 @@
 \contentsline {paragraph}{\nonumberline Baseline}{15}{paragraph*.63}%
 \contentsline {paragraph}{\nonumberline Streaming Behavior.}{15}{paragraph*.65}%
 \contentsline {paragraph}{\nonumberline Metrics}{15}{paragraph*.67}%
-\contentsline {paragraph}{\nonumberline Hypothesis}{15}{paragraph*.69}%
+\contentsline {paragraph}{\nonumberline Hypothesis}{16}{paragraph*.69}%
 \contentsline {subsection}{\numberline {5.2.2}Experimental Results}{16}{subsection.5.2.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{17}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{18}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{18}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{18}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Future Research}{18}{section.7.3}%
-\contentsline {chapter}{Bibliography}{19}{chapter*.71}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{21}{chapter*.72}%
-\contentsline {section}{\numberline {7.1}Felix SQL}{21}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{22}{paragraph*.75}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{22}{paragraph*.77}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{24}{chapter*.80}%
-\contentsline {section}{\numberline {7.1}Experimental environment}{24}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Docker Environment}{24}{paragraph*.82}%
-\contentsline {subsection}{\numberline {7.1.1}Detailed results experiment 2}{25}{subsection.7.1.1}%
-\contentsline {subsection}{\numberline {7.1.2}Delegation engine validation}{27}{subsection.7.1.2}%
+\contentsline {chapter}{\numberline {6}Related Work}{18}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{19}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{19}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{19}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Future Research}{19}{section.7.3}%
+\contentsline {chapter}{Bibliography}{20}{chapter*.72}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{22}{chapter*.73}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{22}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{23}{paragraph*.76}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{23}{paragraph*.78}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{25}{chapter*.81}%
+\contentsline {section}{\numberline {7.1}Experimental environment}{25}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Docker Environment}{25}{paragraph*.83}%
+\contentsline {subsection}{\numberline {7.1.1}Detailed results experiment 2}{26}{subsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.1.2}Delegation engine validation}{30}{subsection.7.1.2}%
