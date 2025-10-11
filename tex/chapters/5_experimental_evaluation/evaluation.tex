@@ -11,7 +11,7 @@ The complete \texttt{lineitem} tables were preloaded into a PostgreSQL database 
 The complete query set used in this benchmark can be found under the following reference link: \href{https://git.tu-berlin.de/felixallcapsnospaces/thesis_ds2db-vv/-/blob/tpch/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql?ref_type=heads}{Query Set Repository}.
 
 \paragraph{Execution Procedure.}
-Each of the ten queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
+Each of the 20 queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
 To enabled a clear distinction between the data sent to \textit{Trino} and the data transmitted between the federated data nodes and the client, the query was excuted first on one system, then on the other.
 Five time the queries where executed first by \textit{Trino}, five time by the proposed client.  
 The execution order was alternated to avoid bias, in five of the ten iterations, each query was first executed on \textit{Trino} and then on the federated client. In the remaining five iterations, the federated client executed the query first, followed by \textit{Trino}.
@@ -58,7 +58,3 @@ Table \ref{table:exec_time} shows average executiontimes over all queries ran in
 \caption{Exectuion time trino vs federated client}    
 \label{table:exec_time}
    \end{table} 
-
-   \begin{table}
-    \input{chapters/4_sloution/execution_query_client_beats_trino.tex}
-   \end{table}

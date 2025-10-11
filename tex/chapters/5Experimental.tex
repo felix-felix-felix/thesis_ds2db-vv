@@ -59,7 +59,7 @@ Both experiments were executed on a dedicated cluster node with stable hardware 
 The node ran Ubuntu 20.04.6 LTS on a dual Intel Xeon E5530 CPU with 47\,GiB RAM and 2.2\,TB of data storage.  
 Query executions were isolated and repeated sequentially to prevent concurrency effects, with measurements taken on the client side from submission until completion.
 
-The experimental environment leveraged containerization via \textit{Docker Compose} (version 3.8), providing a reproducible setup including the federated client, PostgreSQL, Kafka, ksqlDB, Trino, and a network sniffer.  
+The experimental environment leveraged containerization via \textit{Docker Compose}, providing a reproducible setup including the federated client, PostgreSQL, Kafka, ksqlDB, Trino, and a network sniffer.  
 All containers were connected through a dedicated Docker network (\texttt{ds2db-network}) to allow controlled communication between DBMS, SPEs, and client components.
 
 A detailed description of the Docker-based physical execution environment, including all container configurations and network settings, is provided in \autoref{sec:appendix-docker}.

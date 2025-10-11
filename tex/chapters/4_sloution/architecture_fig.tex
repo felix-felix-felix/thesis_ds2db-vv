@@ -22,16 +22,17 @@
 \node[clientcomp, left=0.4cm of decision] (stats) {Statistics Module \\ (Collects stats)};
 
 % Connectors box below Delegation and Stats
-\node[draw, dashed, inner sep=0.3cm, below=1.6cm of $(delegation)!0.5!(stats)$, minimum width=6.5cm, minimum height=1.2cm, label=above:Connectors] (connectorsbox) {};
+\node[draw, dashed, inner sep=0.3cm, below=1.6cm of $(delegation)!0.5!(stats)$, minimum width=8cm, minimum height=1.2cm, label=above:Connectors] (connectorsbox) {};
 \node[connector, below=0.15cm of connectorsbox.north west, anchor=north west] (conn1) {Connector 1};
 \node[connector, right=0.4cm of conn1] (conn2) {Connector 2};
+\node[connector, right=0.4cm of conn2] (connx) {Connector x};
 
 % Client dashed box (excluding connectors)
-\node[draw, dashed, inner sep=0.4cm, fit={(receive)(execute)(delegation)(decision)(stats)(conn1)(conn2)}, label=above:Client] (clientbox) {};
+\node[draw, dashed, inner sep=0.4cm, fit={(receive)(execute)(delegation)(decision)(stats)(conn1)(conn2)(connx)}, label=above:Client] (clientbox) {};
 
 % DBMS and SPE nodes
 \node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=0.4cm, minimum width=1cm, below=3cm of delegation] (dbms) {DBMS Node};
-\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=0.8cm, minimum width=1cm, below=3cm of stats] (spe) {SPE Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=0.8cm, minimum width=1cm, below=3.4cm of stats] (spe) {SPE Node};
 
 
 % Ellipse around both nodes
@@ -46,12 +47,15 @@
 \draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]decision);
 \draw[->] ([yshift=3pt]decision) -- ([yshift=3pt]execute);
 \draw[->] (decision) -- (stats);
-\draw[->] (delegation.south) --  ([xshift=1.15cm]connectorsbox.north west);
-\draw[->] (stats.south) --  ([xshift=-1.15cm]connectorsbox.north east);
+\draw[->] (delegation.south) --  ([xshift=1.89cm]connectorsbox.north west);
+\draw[->] (stats.south) --  ([xshift=-1.89cm]connectorsbox.north east);
 
 \draw[->] (conn1) -- (dbms);
 \draw[->] (conn2) -- (spe);
 
+\draw[->] (aggregation.west) -| ([yshift=-1.3cm]user.center);
+
+%\draw[->] (aggregation.west) -- ++(-0.1,0)-|([yshift=2cm]user);
 \end{tikzpicture}
 \caption{
 Client architecture overview with internal components and control flow. 

@@ -19,27 +19,32 @@
 %Suggestion: Figures could be inserted in pdf form to avoid pixelation when the image is magnified.
 
 %This section is intended to give an introduction about relevant terms, technologies and standards in the field of X. You do not have to explain common technologies such as HTML or XML. 
+This chapter provides the theoretical and technical foundations underlying our research.
+We begin by introducing the concept of federated execution environments, which integrate heterogeneous data systems such as databases and stream processing engines into a unified architecture.
+Next, we discuss the principles of stream–batch joins, highlighting how static and dynamic data can be combined in different execution settings, followed by an explanation of semi-joins as a technique for reducing data transfer in distributed query processing.
+Finally, we provide an overview of data streams and the phenomenon of concept drift.
+
 \section{ Federated Execution Environments}
 Federated database systems include various possibly heterogeneous databases that are integrated in an bottom up manner to a unified federated schema that can be queried from a central coordinator \cite{sheth1990federated}. 
 Systems like MaxStream \cite{botan2009design,botan2010demonstration} are federated systems that also include dynamic data sources.
 More recent federated systems like XDB \cite{harry2023xdb, harry2023xdbinaction} are decentralized federated systems using a delegation engine that distributes the query execution onto multiple DBMSes in the federated environment.
 %In federated systems nodes can eighter be connected via wrappers or directly via JDBC/ODBC connectors.
 
-\section{Stream Batch Joins}
+\subsection{Stream Batch Joins}
+In the context of federated environments, where data originates from heterogeneous and distributed sources, stream–batch joins play a crucial role in integrating static database records with continuously arriving stream data.
 Stream batch joins are operations that combine static and non static data.
 These joins are also known in literature as semi-stream joins \cite{naeem2019memory}. 
 Here the non static data stream data is considered to be continously incomming \cite{naeem2019memory,derakhshan2016towards} while the static data is considered to be slowly changing \cite{naeem2019memory}. 
 Stream batch joins can either enrich a stream with records stored in a DBMSes \cite{derakhshan2013new} or or augment static batch data with newly arriving records from an SPE \cite{naeem2020big}.
 subsequently we will refer to stream batch joins that enrich a stream with static records a SPE sided joins and stream batch joins that augment static batch data as DBMS sided joins.
-
-DBMS sided stream batch joins \textit{here i dont konw how much detail is needed as i use the adjust fdw }
-
+DBMS-sided stream–batch joins convert continuous stream input into discrete batches, which are then joined with database tables \cite{bornea2011semi}.
 SPE sided stream batch joins match incoming tuples from the SPE with corresponding records stored in a DBMS \cite{derakhshan2013new,derakhshan2016towards}.
 Here stream tuples can be matched either individually or batch wise .
 For batch wise joins to the stream first a window operation is a applied and the the entire window is matched \cite{derakhshan2016towards,bornea2011semi}. 
 Experimental findings seem  to suggest that batch wise approaches exceed per tuple based approaches in performance \cite{derakhshan2016towards}.
 
-\section{ Semi Joins }
+\subsection{ Semi Joins }
+Within federated environments, semi-joins serve as an optimization technique to minimize data transfer between distributed nodes during query execution.
 Semi-joins aim to reduce the amount of data transferred during query execution by filtering out tuples that do not contribute to the final join result \cite{tran2007semi, tran2010distributed}.
 Specifically, instead of transferring entire relations, one node first sends only the join keys to the other node, which then filters its relation to retain only the matching tuples. The filtered subset is then used in the final join, thereby minimizing network overhead.
 \begin{lstlisting}[language=SQL, caption={Semi-Join Algorithm}, label={lst:semijoin}]
@@ -53,9 +58,10 @@ WHERE EXISTS (
 \end{lstlisting}
 
 It has been demonstarted that semi joins are viable for improving performance and reducing overall data transfer when joining DBMSes with DBMSEs \cite{bernstein1981using} or when joining SPEs with SPEs \cite{tran2007semi,tran2010distributed}
-\section{Concept Drift}
-A data stream is a sequence of data points that arrive continuously and are not known in advance. 
-Such streams are inherently non-stationary, evolving over time \cite{gama2010knowledge}, and may originate from multiple sources, often containing noise. 
+\section{Datastreams}
+In federated environments that integrate static and dynamic data sources, data streams play a crucial role as they represent continuously generated, time-sensitive information. A data stream can be defined as an unbounded sequence of data elements arriving in real time from sources such as sensors, applications, or user interactions. Unlike static datasets stored in databases, streams cannot be fully materialized or revisited, which makes them suitable for real-time processing and continuous analytics \cite{gama2010knowledge}.
+
+A key property of data streams is their non-stationarity: the statistical properties of the data may change over time, a phenomenon known as concept driftd \cite{gama2010knowledge}, and may originate from multiple sources, often containing noise. 
 We define a stream as balanced when the distribution of data points across classes is approximately equal, and as unbalanced when this condition does not hold \cite{palli2022}.
 \textbf{Concept drift} refers to a change in the undelying data distribution.
 Detecting such drift is important to appropriately estimate the distribution of a data stream \cite{gama2010knowledge}, which in turn can be leveraged to optimize join decisions \cite{tran2010distributed,derakhshan2016towards}.
