@@ -1,69 +1,15 @@
 \chapter{The Federated Execution Client}
+In this chapter, we present the design and implementation of the proposed \textit{Federated Execution Client}, which enables distributed query execution across heterogeneous systems such as Database Management Systems (DBMSs) and Stream Processing Engines (SPEs).  
+The client is responsible for parsing user queries, determining optimal join strategies, delegating subqueries to connected systems, and aggregating results in a unified manner.
+\input{chapters/4_sloution/architecture_fig}
+
+Section~\ref{sec:client_overview} provides a general overview of the client's architecture and interaction flow.  
+Section~\ref{sec:client_components} describes the main components in detail, including the \textit{SQL Parser}, \textit{Decision Module}, \textit{Statistics Module}, and \textit{Delegation Engine}, as well as the connector framework that allows extensibility toward new systems.  
+Finally, Section~\ref{sec:client_workflow} outlines the end-to-end workflow on example query.
 
 \section{Federated Client Overview}
-
+\label{sec:client_overview}
 The federated client is designed to query and integrate data from heterogeneous nodes—DBMS and SPE—within a federated environment. Its architecture consists of five major components: \textbf{SQL parser, node connectors, statistics monitor, decision engine, and delegation engine}. Queries are restricted to involve \textbf{at most two nodes}, which simplifies join planning and execution.
-
-\begin{figure}[h!]
-\centering
-\begin{tikzpicture}[node distance=1.7cm, >=Stealth, thick, scale=0.9, every node/.style={transform shape}]
-
-% Libraries needed: positioning, shapes.geometric, fit, arrows.meta
-% Styles
-\tikzset{
-    clientcomp/.style={draw, rounded corners, align=center, minimum width=2.8cm, minimum height=0.8cm, font=\small},
-    connector/.style={draw, rectangle, align=center, minimum width=2cm, minimum height=0.6cm, font=\small},
-}
-
-% Person node
-\node[draw, circle, minimum size=0.6cm, align=center, fill=gray!15] (user) {\includegraphics[scale=0.05]{example-image-a}}; % Placeholder
-\node[below=0.1cm of user] {\scriptsize User};
-
-% Client nodes
-\node[clientcomp, right=1.5cm of user] (receive) {Receive Query};
-\node[clientcomp, below right=0.2cm and 0.2cm of receive] (execute) {Execute \\ (Handles query execution)};
-\node[clientcomp, right=0.6cm of execute] (parser) {SQL Parser \\ (Splits into subqueries)};
-\node[clientcomp, below left=0.5cm and -0.2cm of execute] (delegation) {Delegation Engine \\ (Delegates execution)};
-\node[clientcomp, below right=0.5cm and -0.2cm of execute] (decision) {Decision Module \\ (Calculates join side \& type)};
-\node[clientcomp, left=0.4cm of decision] (stats) {Statistics Module \\ (Collects stats)};
-
-% Connectors box below Delegation and Stats
-\node[draw, dashed, inner sep=0.3cm, below=1.6cm of $(delegation)!0.5!(stats)$, minimum width=6.5cm, minimum height=1.2cm, label=above:Connectors] (connectorsbox) {};
-\node[connector, below=0.15cm of connectorsbox.north west, anchor=north west] (conn1) {Connector 1};
-\node[connector, right=0.4cm of conn1] (conn2) {Connector 2};
-
-% Client dashed box (excluding connectors)
-\node[draw, dashed, inner sep=0.4cm, fit={(receive)(execute)(delegation)(decision)(stats)(conn1)(conn2)}, label=above:Client] (clientbox) {};
-
-% DBMS and SPE nodes
-\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=0.8cm, minimum width=1cm, below=3cm of delegation] (dbms) {DBMS Node};
-\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=0.8cm, minimum width=1cm, below=3cm of stats] (spe) {SPE Node};
-
-
-% Arrows
-\draw[->, thick] (user) -- (receive);
-\draw[->] (receive) -- (execute);
-\draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]parser);
-\draw[->] ([yshift=3pt]parser) -- ([yshift=3pt]execute);
-\draw[->] (execute) -- (delegation);
-\draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]decision);
-\draw[->] ([yshift=3pt]decision) -- ([yshift=3pt]execute);
-\draw[->] (decision) -- (stats);
-\draw[->] (delegation.south) -- ++(0,-0.6) -| (connectorsbox.north west);
-\draw[->] (stats.south) -- ++(0,-0.6) -| (connectorsbox.north east);
-
-\draw[->] (conn1) -- (dbms);
-\draw[->] (conn2) -- (spe);
-\end{tikzpicture}
-\caption{
-Client architecture overview with internal components and control flow. 
-Arrows indicate the direction of control or data flow between components: 
-a component at the arrow’s tail initiates or triggers the operation of the component at the arrow’s head. 
-The user issues a query to the client, which is parsed, planned, and delegated to connected data sources through the connectors.
-}
-
-\end{figure}
-
 
 \paragraph{Data Flow.} 
 A SQL query is submitted to the client and first processed by the \textbf{SQL parser}, which splits it into subqueries—one per node—and an aggregation query. The \textbf{decision engine} requests statistics for the join keys from the \textbf{statistics monitor}, which interacts with the connectors of the relevant nodes to retrieve table statistics, including key distributions and estimated subquery result sizes. Based on the statistics, the decision engine selects the \textbf{join side} (source versus target) and \textbf{join type} (regular join or semi-join).
@@ -86,7 +32,7 @@ Each node type requires a compatible \textbf{connector}. It is also requiered to
 Aggregation is performed on the target node. After the join or semi-join has completed, the final result is retrieved by executing a \texttt{SELECT} query on the target node.
 
  \section{Components}
-
+\label{sec:client_components}
 The client consists of four major components: a SQL parser, node connectors, a statistics monitor, a decision-making unit, and a delegation engine.
 The client requires a connector for each supported DBMS or SPE to handle UPDATE and SELECT queries.
 The parser splits a query into parts that the delegation engine directs to the connector, while the decision engine determines the aggregation plan for the final result.
@@ -122,60 +68,15 @@ All connectors must be able to execute SQL in the dialect of the underlying node
 The interface is designed to be extensible so that additional connectors can be added with minimal effort.  
 At the current stage, implementations exist for PostgreSQL (DBMS) and Kafka (SPE).  
 
-%... should include the following:
-%\begin{itemize}
-%\item research methodology (e.g., prototype and experiments, case study, literature survey, theoretical analysis),
-%\item derivations and descriptions of algorithms, hardware, software, and/or systems developed.
-%\end{itemize}
-
-%\begin{comment} 
-%\begin{algorithm}
-%\SetAlgoLined
-%\KwResult{Write here the result }
- %initialization\;
- %\While{While condition}{
-  %instructions\;
-  %\eIf{condition}{
-    %instructions1\;
-    %instructions2\;
-    %}{
-    %instructions3\;
-    %}
-    %}
- %\caption{An Example Algorithm}
- %%\label{alg:algorithm1}
-%\end{algorithm}
-%\end{comment} 
-%
-%
-%\begin{algorithm}
-%\SetAlgoLined
-%\SetKwInOut{Parameter}{Parameters}
-%\Parameter{\\e : Tuple to be inserted.\\
-%te (e) : Event-time of e. }
- %S ← slice that covers te (e);\\
-  %\eIf{S starts at te (e)}{
-    %//Slice before S must be fixed.\\
-    %change the type of the slice before S to combined;\\
-    %add e to S;\\
-    %}{
-    %// S does not start at te (e).\\
-    %change tend (S) to te (e) (excluding te (e) from S);\\
- %change type of S to flexible;\\
-%add slice in [te (e), former tend (S)] with former type of S.\\
-%add e to the new slice.\\
-    %}
- %\caption{Splitting a Session\cite{TraubGCBKRM20}.}
- %%\label{alg:algorithm1}
-%\end{algorithm}
 \section{Workflow}
+\label{sec:client_workflow}
 In the following section, we exemplify the workings of the client by providing an example of query routing. Let us assume a user wants to request an example query.  
 
 \begin{lstlisting}[language=SQL]
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
    FROM postgresql.pgdb.books_meta AS p,
         kafka.book_stream_output_topic.book_stream AS k
-   WHERE p.book_id = k.book_id
+   WHERE p.id = k.id
      AND p.published_year < 0
       OR p.published_year > 1900
    LIMIT 20
@@ -187,13 +88,13 @@ This query would first be parsed into two subqueries and one aggregation query:
 \begin{lstlisting}
    -- subquery stream 
    CREATE STREAM stream AS 
-      SELECT k.book_id, k.linenumber, k.timestamp, k.line
+      SELECT k.id, k.linenumber, k.timestamp, k.line
       FROM kafka.book_stream_output_topic.book_stream AS k
       WHERE ROWTIME >= NOW() AND ROWTIME < NOW() + 5.0 SECONDS;
 
    -- subquery table 
    CREATE TABLE table AS 
-      SELECT p.book_id, p.genre, p.title
+      SELECT p.id, p.genre, p.title
       FROM postgresql.pgdb.books_meta AS p
       WHERE p.published_year < 0
          OR p.published_year > 1900;
@@ -203,73 +104,93 @@ This query would first be parsed into two subqueries and one aggregation query:
    SELECT p.genre, p.title, k.linenumber, k.timestamp, k.line
    FROM table AS p,
         stream AS k
-   WHERE p.book_id = k.book_id;
+   WHERE p.id = k.id;
 \end{lstlisting}
 
-After parsing, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
-Once the statistics are fetched, the decision module determines the join side and join type.  
-Depending on these choices, the aggregation of the results is delegated accordingly.  
+\paragraph{Subquery Execution}
+After parsing, the query is handed to the \texttt{execute} function, which interacts with the delegation and decision engines.  
+Once called by \texttt{execute}, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
+The delegation engine sends \texttt{CREATE} statements to the underlying data nodes via the node connectors.  
+If the table is successfully created, the nodes already return the new table name.  
+Data insertion into these tables occurs in the background.
 
-Nodes register their results in a peer-to-peer manner via JDBC connections.  
-When the results are registered, the final result is fetched from the node where it is available using a \texttt{SELECT} query.  
+\paragraph{Registering Results}
+Once the statistics are fetched, the decision module determines the join side and join type.  
+If a regular join is chosen, the query does not need adjustment; otherwise, the query is rewritten for a semi-join.  
+In this example, we assume the decision module selects a semi-join with the DBMS as the target node and the SPE as the source node:
+
+\begin{lstlisting}
+-- Register key table on target node
+CREATE TABLE key_table AS SELECT book_id FROM table;
+
+-- Semi-join query on source node
+CREATE STREAM filtered_stream AS 
+SELECT * 
+FROM stream k 
+JOIN key_table p 
+ON k.id = p.id;
+\end{lstlisting}
+
+For a semi-join, the \texttt{key\_table} would first be created on the database node\footnote{In the actual implementation of our client, this step may be skipped since the Kafka JDBC connector allows registering a \texttt{SELECT} statement instead of a physical table.}, then the filtered stream is registered on the source node, and finally the filtered stream is registered back on the DBMS.
+
+\paragraph{Retrieving Result}
+The final result is fetched from the target node using a \texttt{SELECT} query.  
+The initial aggregation query is adjusted to match the altered table names; in our example, the original stream is replaced by \texttt{filtered\_stream}.  
+
+This workflow ensures that queries are executed efficiently across nodes, while allowing dynamic decision-making for join strategies and result aggregation.
 \begin{figure}[h!]
 \centering
 \begin{tikzpicture}[
-    node distance=1.4cm and 3cm,
+    node distance=1cm and 2.2cm,
     >=stealth, thick,
-    process/.style={rectangle, rounded corners, draw, minimum width=2.8cm, align=center, font=\small},
+    process/.style={rectangle, rounded corners, draw, minimum width=2.2cm, minimum height=0.7cm, align=center, font=\scriptsize},
     arrow/.style={->, thick},
     dashedsep/.style={dashed, gray, thick}
 ]
 
 % ====== COLUMN TITLES ======
-\node[align=center, font=\bfseries] at (-3,6.8) {Join on DBMS Side};
-\node[align=center, font=\bfseries] at (3,6.8) {Join on SPE Side};
+\node[align=center, font=\bfseries\scriptsize] at (-2.5,5.5) {Join on DBMS Side};
+\node[align=center, font=\bfseries\scriptsize] at (2.5,5.5) {Join on SPE Side};
 
 % ====== REGULAR JOIN ======
 % DBMS-side regular
-\node[process] (spe_reg_db) at (-3,5) {SPE Node};
+\node[process] (spe_reg_db) at (-2.5,4) {SPE Node};
 \node[process, below=of spe_reg_db] (dbms_reg_db) {DBMS Node\\(join with table)};
 \node[process, below=of dbms_reg_db] (client_reg_db) {Client};
 \draw[arrow] (spe_reg_db) -- node[right]{result} (dbms_reg_db);
 \draw[arrow] (dbms_reg_db) -- node[right]{final result} (client_reg_db);
 
 % SPE-side regular
-\node[process] (dbms_reg_spe) at (3,5) {DBMS Node};
+\node[process] (dbms_reg_spe) at (2.5,4) {DBMS Node};
 \node[process, below=of dbms_reg_spe] (spe_reg_spe) {SPE Node\\(join with stream)};
 \node[process, below=of spe_reg_spe] (client_reg_spe) {Client};
 \draw[arrow] (dbms_reg_spe) -- node[right]{result} (spe_reg_spe);
 \draw[arrow] (spe_reg_spe) -- node[right]{final result} (client_reg_spe);
 
 % ====== SEMI-JOIN ======
-% Increased vertical offset (manual shift)
-\node[process] (spe_semi_db) at (-3,-1.8) {SPE Node\\(filter on key)};
+\node[process] (spe_semi_db) at (-2.5,-1.3) {SPE Node\\(filter on key)};
 \node[process, below=of spe_semi_db] (dbms_semi_db) {DBMS Node\\(join with table)};
 \node[process, below=of dbms_semi_db] (client_semi_db) {Client};
-\draw[arrow] ([xshift=-4pt]dbms_semi_db.north) -- node[left]{keys} ([xshift=-4pt]spe_semi_db.south);
-\draw[arrow] ([xshift=4pt]spe_semi_db.south) -- node[right]{filtered result} ([xshift=4pt]dbms_semi_db.north);
+\draw[arrow] ([xshift=-3pt]dbms_semi_db.north) -- node[left]{keys} ([xshift=-3pt]spe_semi_db.south);
+\draw[arrow] ([xshift=3pt]spe_semi_db.south) -- node[right]{filtered result} ([xshift=3pt]dbms_semi_db.north);
 \draw[arrow] (dbms_semi_db) -- node[right]{final result} (client_semi_db);
 
 % SPE-side semi-join
-\node[process] (dbms_semi_spe) at (3,-1.8) {DBMS Node\\(filter on key)};
+\node[process] (dbms_semi_spe) at (2.5,-1.3) {DBMS Node\\(filter on key)};
 \node[process, below=of dbms_semi_spe] (spe_semi_spe) {SPE Node\\(join with stream)};
 \node[process, below=of spe_semi_spe] (client_semi_spe) {Client};
-\draw[arrow] ([xshift=-4pt]spe_semi_spe.north) -- node[left]{keys} ([xshift=-4pt]dbms_semi_spe.south);
-\draw[arrow] ([xshift=4pt]dbms_semi_spe.south) -- node[right]{filtered result} ([xshift=4pt]spe_semi_spe.north);
+\draw[arrow] ([xshift=-3pt]spe_semi_spe.north) -- node[left]{keys} ([xshift=-3pt]dbms_semi_spe.south);
+\draw[arrow] ([xshift=3pt]dbms_semi_spe.south) -- node[right]{filtered result} ([xshift=3pt]spe_semi_spe.north);
 \draw[arrow] (spe_semi_spe) -- node[right]{final result} (client_semi_spe);
 
 % ====== SEPARATORS ======
-% Vertical separator
-\draw[dashedsep] (0,6) -- (0,-6.5);
-
-% Horizontal separator
-\draw[dashedsep] (-6,-0.6) -- (6,-0.6);
+\draw[dashedsep] (0,5) -- (0,-4.5);
+\draw[dashedsep] (-5,-0.4) -- (5,-0.4);
 
 % ====== LEFT LABELS ======
-\node[rotate=90, font=\bfseries] at (-7.3,3.5) {Regular Join};
-\node[rotate=90, font=\bfseries] at (-7.3,-2.7) {Semi-Join};
+\node[rotate=90, font=\bfseries\scriptsize] at (-6,2.5) {Regular Join};
+\node[rotate=90, font=\bfseries\scriptsize] at (-6,-1.9) {Semi-Join};
 
 \end{tikzpicture}
-
 \caption{Result aggregation and join implementation.}
 \end{figure}

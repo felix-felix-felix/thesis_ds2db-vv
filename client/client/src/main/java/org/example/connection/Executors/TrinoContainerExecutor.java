@@ -17,7 +17,7 @@ public class TrinoContainerExecutor {
 
     public static List<String> execute(String query) {
 
-        log.info("TrinoContainerExecutor executing:  " + query);
+        //log.info("TrinoContainerExecutor executing:  " + query);
         List<String> command = new ArrayList<>();
         command.add("docker");
         command.add("exec");

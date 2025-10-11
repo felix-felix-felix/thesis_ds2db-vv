@@ -233,7 +233,7 @@ public class InitUtil {
                 DROP STREAM IF EXISTS ORDERS;""");
         queries.add("""
                 CREATE STREAM ORDERS (
-                    O_ORDERKEY      INTEGER,
+                    O_ORDERKEY      INTEGER KEY,
                     O_CUSTKEY       INTEGER,
                     O_ORDERSTATUS   VARCHAR,
                     O_TOTALPRICE    DOUBLE,
@@ -274,6 +274,5 @@ public class InitUtil {
         streamTopicTable.addTable("orders_topic", "orders", 7, "o_shippriority");
         streamTopicTable.addTable("orders_topic", "orders", 8, "o_comment");
         streamTopicTable.addTable("orders_topic", "orders", 9, "timestamp");
-
     }
 }

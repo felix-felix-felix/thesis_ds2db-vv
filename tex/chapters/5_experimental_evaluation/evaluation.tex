@@ -5,20 +5,20 @@ To compare our federated query execution approach against a centralized baseline
 The comparison focused on two primary metrics: \textbf{data transferred} and \textbf{execution time}.
 \subsection{Experimental Setup}
 \paragraph{Benchmark Setup.}
-We employed the \textit{TPC-H} benchmark, executing a set of 20 queries that joined the \texttt{orders} table with either the \texttt{lineitem} or \texttt{customer} tables using their designated foreign keys.  
+We employed the \textit{TPC-H} benchmark, executing a set of 20 queries that joined the \texttt{orders} table with the \texttt{lineitem} table using their designated foreign keys.  
 The \texttt{orders} data was streamed as a Kafka topic using a Kafka producer, with the time interval between two orders chosen randomly but seeded for reproducibility.  
-The complete \texttt{lineitem} and \texttt{customer} tables were preloaded into a PostgreSQL database before the experiment began.  
+The complete \texttt{lineitem} tables were preloaded into a PostgreSQL database before the experiment began.  
 The complete query set used in this benchmark can be found under the following reference link: \href{https://git.tu-berlin.de/felixallcapsnospaces/thesis_ds2db-vv/-/blob/tpch/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql?ref_type=heads}{Query Set Repository}.
 
 \paragraph{Execution Procedure.}
-Each of the 20 queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
+Each of the ten queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
 To enabled a clear distinction between the data sent to \textit{Trino} and the data transmitted between the federated data nodes and the client, the query was excuted first on one system, then on the other.
 Five time the queries where executed first by \textit{Trino}, five time by the proposed client.  
 The execution order was alternated to avoid bias, in five of the ten iterations, each query was first executed on \textit{Trino} and then on the federated client. In the remaining five iterations, the federated client executed the query first, followed by \textit{Trino}.
 
 \paragraph{Baseline}
-\textit{Trino} is a distributed SQL query engine designed for large-scale analytics across heterogeneous data sources.  
-It serves as a benchmark system in this experiment because it represents a centralized query engine capable of federated query processing.  
+As baseline for our exeriment we used \textit{Trino}, a distributed SQL query engine designed for large-scale analytics across heterogeneous data sources.  
+It used in this experiment because it represents a centralized query engine capable of federated query processing.  
 \textit{Trino} executes queries in a fully centralized manner by retrieving data from all connected sources before performing the join operation.  
 This comparison allows us to assess whether our decentralized join execution strategy can compete with or outperform centralized federated query processing.
 
@@ -48,3 +48,13 @@ The following hypotheses were tested in the second experiment:
 \end{itemize}
 
 \subsection{Experimental Results}
+overall our results show that on average trino was  faster than our client. 
+H0.2A is therfore rejected ($\alpha < 0.05$)
+Table \ref{table:exec_time} shows average executiontimes over all queries ran in the experiment. 
+
+   \begin{table}
+    \centering
+\input{chapters/4_sloution/execution_times_table.tex}
+\caption{Exectuion time trino vs federated client}    
+\label{table:exec_time}
+   \end{table} 

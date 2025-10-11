@@ -26,21 +26,36 @@ def parse_bytes(s):
                 return 0
     return int(s)
 
-def get_docker_stats(container):
+def get_docker_stats(containers):
     try:
-        result = subprocess.check_output(
-            ["docker", "stats", "--no-stream", "--format", "{{.NetIO}}", container],
-            text=True
-        ).strip()
-        rx, tx = result.split("/")
-        return {
-            "rx": parse_bytes(rx.strip()),
-            "tx": parse_bytes(tx.strip()),
-            "error": ""
-        }
-    except Exception as e:
-        return {"rx": 0, "tx": 0, "error": str(e)}
+        cmd = ["docker", "stats", "--no-stream", "--format", "{{.Name}} {{.NetIO}}"]
+        result = subprocess.check_output(cmd, text=True).strip()
 
+        stats = {}
+        for line in result.splitlines():
+            parts = line.split()
+            if len(parts) < 2:
+                continue
+            name = parts[0]
+            if name not in containers:
+                continue
+
+            netio = " ".join(parts[1:])
+            rx, tx = netio.split("/")
+            stats[name] = {
+                "rx": parse_bytes(rx.strip()),
+                "tx": parse_bytes(tx.strip()),
+                "error": ""
+            }
+
+        for c in containers:
+            if c not in stats:
+                stats[c] = {"rx": 0, "tx": 0, "error": "missing"}
+
+        return stats
+
+    except Exception as e:
+        return {c: {"rx": 0, "tx": 0, "error": str(e)} for c in containers}
 
 @app.route('/start', methods=['POST'])
 def start_capture():
@@ -57,11 +72,13 @@ def start_capture():
 def capture():
     global running, output_lines
     while running:
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        docker_stats = {c: get_docker_stats(c) for c in containers}
+        start_time = time.time()
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
+        docker_stats = get_docker_stats(containers)
         output_lines[timestamp] = docker_stats
-        time.sleep(1)
-
+        elapsed = time.time() - start_time
+        sleep_time = max(0.1 - elapsed, 0)
+        time.sleep(sleep_time)
 
 @app.route('/stop', methods=['POST'])
 def stop_capture():

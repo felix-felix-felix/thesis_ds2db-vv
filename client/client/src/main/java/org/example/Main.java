@@ -26,6 +26,8 @@ import java.util.concurrent.CompletableFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static java.lang.Thread.sleep;
+
 
 /*
 | Format      | Human-Readable | Schema Registry Required | Schema Evolution | Notes                         |
@@ -61,11 +63,12 @@ public class Main {
                     try {
                         SqlQuerey sqlQuery = new SqlQuerey(script);
                         try {
-                            resultObjs = execute(sqlQuery, sqlQuery.toStringTrino(), j % 2 == 0);
+                            resultObjs = execute(sqlQuery, sqlQuery.toStringTrino(), i % 2 == 0);
                             PrintOutput.printResult(resultObjs);
                         } catch (Exception e) {
                             log.error(e.getMessage());
                         }
+                        sleep(10000);
                     }catch (Exception e) {
                         log.error(e.getMessage());
                     }
@@ -109,7 +112,6 @@ public class Main {
     }
 
     public static Object execute(SqlQuerey query) throws Exception {
-
             long start = System.currentTimeMillis();
             try {
                 // Execute subqueries and decision logic
@@ -141,7 +143,6 @@ public class Main {
                 Object res = delegationEngine.execute(query);
                 long duration = System.currentTimeMillis() - start;
                 log.info("delegationEngine execution took {} ms", duration);
-                PrintOutput.logResultSize("client", res);
                 return res;
 
             } catch (Exception e) {
@@ -155,6 +156,7 @@ public class Main {
         Object resultTrino = null;
 
         if (trinoFirst) {
+            log.info("Trino executing " + query);
             long startTrino = System.currentTimeMillis();
             try {
                 Object res = TrinoContainerExecutor.execute(
@@ -162,17 +164,19 @@ public class Main {
                 );
                 long duration = System.currentTimeMillis() - startTrino;
                 log.info("TrinoContainerExecutor execution took {} ms", duration);
-                PrintOutput.logResultSize("trino", res);
                 resultTrino = res;
             } catch (Exception e) {
                 log.error("Trino execution failed: {}", e.getMessage(), e);
             }
 
+            log.info("Client executing " + query);
             resultDelegation = execute(finalQuery);
 
         } else {
+            log.info("Client executing " + query);
             resultDelegation = execute(finalQuery);
 
+            log.info("Trino executing " + query);
             long startTrino = System.currentTimeMillis();
             try {
                 Object res = TrinoContainerExecutor.execute(
@@ -180,7 +184,6 @@ public class Main {
                 );
                 long duration = System.currentTimeMillis() - startTrino;
                 log.info("TrinoContainerExecutor execution took {} ms", duration);
-                PrintOutput.logResultSize("trino", res);
                 resultTrino = res;
             } catch (Exception e) {
                 log.error("Trino execution failed: {}", e.getMessage(), e);
@@ -294,12 +297,13 @@ public class Main {
         if (!config.isInIdea()){
             try {
                 Duration duration = Duration.ofMinutes(1);
-                Thread.sleep(duration.toMillis());
+                sleep(duration.toMillis());
             } catch (Exception e) {
                 log.error(e.getMessage());
             }
         }
         TraficCaptures.startCapture();
+
         InitUtil.initKafkaTPCH();
         InitUtil.initPostgresqlTPCH();
         executor.connect();
@@ -318,7 +322,6 @@ public class Main {
 
 
     public static void main(String[] args) {
-
         /*
        // InitUtil.initKafkaTPCH();
         //InitUtil.initPostgresqlTPCH();

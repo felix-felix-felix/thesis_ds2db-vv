@@ -16,6 +16,10 @@ The proposed client has limitations in terms of generalizability and applicabili
 A second limitation is that the client currently only supports joins between two systems. In practical scenarios, joins across multiple sources may be required. While our client provides a method for joining two systems—which can be applied repeatedly—it remains unclear whether these strategies are optimal for joins involving three or more systems.
 
 A further limitation is that the system currently supports only two types of data nodes: Postgres for DBMS and Kafka as an SPE. However, the architecture is designed to easily accommodate additional systems. Each new system requires the implementation of a method to register it with other systems for each combination of stream processing engine and database management system, as well as a corresponding connector. By implementing these two types of methods, a new system can be integrated into the client with minimal effort.
+
+Furthermore, these findings are limited by the use of only one benchmark with a relatively small set of queries.
+This restriction reduces the generalizability of the results, as the evaluated queries may not fully represent the diversity of real-world workloads or data distributions.
+A broader set of benchmarks and query types would be necessary to confirm that the observed performance trends hold across different schemas, data sizes, and join patterns.
 \section{Future Research}
 Future research aims to optimize performance when joining across different nodes, potentially achieving faster execution through improved connection strategies. In particular, developing a foreign data wrapper for presenting JDBC data to Kafka could enhance performance.
 

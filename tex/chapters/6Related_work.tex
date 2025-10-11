@@ -6,7 +6,7 @@
 %\item related work and a differentiation of your contributions to the related work.
 %
 %\end{itemize}
-
+Federated systems have been widely explored as a way to integrate heterogeneous data management systems into unified query architectures.
 MaxStream is a federated system relying on a central coordinator that integrates various \textsc{SPEs} (stream processing engines) and databases into one unified architecture.
 MaxStream uses Data Agents as wrappers for SPEs and databases. 
 The coordinator routes the queries to the appropriate Data Agents \cite{botan2009design,botan2010demonstration}.
@@ -16,20 +16,23 @@ Polybench is a federated benchmark for Polystore handling relational and stream 
 XDB integrates federated queries without a central engine.
 XDB delegates the entire query execution including optimization to the underlying DBMSes.
 DBMSes are not joined via wrappers nor mediators but connected directly via JDBC/ODBC \cite{harry2023xdb, harry2023xdbinaction}.
-\\
+
 % joining streams and db - semi stream joins
+In the context of batch–stream joins, several join algorithms have been developed to handle the integration of stream and batch data efficiently.
 For joining stream and batch data symmetric, hash join and mesh join algorithms are predominantly used.
     \textsc{SSIJ} (Semi-streamed index join) algorithm joins batch and streamdata by first buffering stream tuples and then joining blocks of tuples \cite{bornea2011semi}. 
 Stream Relational Joins are an algorithm for batch stream joins that caches incoming stream data and then joins the cached data aiming to preserve the order of the data  \cite{derakhshan2013new}.
 Multi way semi-stream join is an extension of cash joins for batch stream joins. The join executes sequentially multiple cash joins \cite{naeem2017multi,naeem2019memory}.
 Other systems like MaxStream \cite{botan2009design,botan2010demonstration} join data from datastream by registering it via the ISTREAM operator, a sliding window join \cite{arasu2006cql}, inside a database.
 S-Store integrates stream and batch data into a unified federated schema by joining stream as it arrives in batches of fixed size into a relational table \cite{cetintemel2014s}.
-\\
+
 % joining db and db - semi joins
+Semi-joins have also been explored extensively in traditional database federation scenarios.
 \cite{bernstein1981using} showed that semi-joins can reduce the size of tree queries.
 More recent studies \cite{sharma2012analysis} show that semi-joins can reduce transmitted data and execution time.
-\\
+
 % joining stream and stream - semi joins
+Finally, semi-joins have also been studied for stream–stream joins in distributed streaming environments.
 \cite{tran2007semi} compared semi-joins with regular joins for realizing window joins between streams. They found semi-joins where faster and transmitted data was less. \cite{tran2010distributed} compared one vs two way semi-joins on source and target streams.
 
 %%\lstset{frame=tb,framerule=1pt,keywordstyle=\color{blue}}

@@ -1,0 +1,63 @@
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=1.7cm, >=Stealth, thick, scale=0.9, every node/.style={transform shape}]
+
+% Libraries needed: positioning, shapes.geometric, fit, arrows.meta
+% Styles
+\tikzset{
+    clientcomp/.style={draw, rounded corners, align=center, minimum width=2.8cm, minimum height=0.8cm, font=\small},
+    connector/.style={draw, rectangle, align=center, minimum width=2cm, minimum height=0.6cm, font=\small},
+}
+
+% Person node
+\node[draw, circle, minimum size=0.6cm, align=center, fill=gray!15] (user) {\includegraphics[scale=0.05]{example-image-a}}; % Placeholder
+\node[below=0.1cm of user] {\scriptsize User};
+
+% Client nodes
+\node[clientcomp, right=1.5cm of user] (receive) {Receive Query};
+\node[clientcomp, below right=0.5cm and 0.2cm of receive] (execute) {Execute \\ (Handles query execution)};
+\node[clientcomp, right=3cm of receive] (parser) {SQL Parser \\ (Splits into subqueries)};
+\node[clientcomp, below left=0.5cm and -0.2cm of execute] (delegation) {Delegation Engine \\ (Delegates execution)};
+\node[clientcomp, below right=0.5cm and -0.2cm of execute] (decision) {Decision Module \\ (Calculates join side \& type)};
+\node[clientcomp, left=0.4cm of decision] (stats) {Statistics Module \\ (Collects stats)};
+
+% Connectors box below Delegation and Stats
+\node[draw, dashed, inner sep=0.3cm, below=1.6cm of $(delegation)!0.5!(stats)$, minimum width=6.5cm, minimum height=1.2cm, label=above:Connectors] (connectorsbox) {};
+\node[connector, below=0.15cm of connectorsbox.north west, anchor=north west] (conn1) {Connector 1};
+\node[connector, right=0.4cm of conn1] (conn2) {Connector 2};
+
+% Client dashed box (excluding connectors)
+\node[draw, dashed, inner sep=0.4cm, fit={(receive)(execute)(delegation)(decision)(stats)(conn1)(conn2)}, label=above:Client] (clientbox) {};
+
+% DBMS and SPE nodes
+\node[draw, cylinder, shape border rotate=90, aspect=0.3, minimum height=0.4cm, minimum width=1cm, below=3cm of delegation] (dbms) {DBMS Node};
+\node[draw, trapezium, trapezium left angle=70, trapezium right angle=110, minimum height=0.8cm, minimum width=1cm, below=3cm of stats] (spe) {SPE Node};
+
+
+% Ellipse around both nodes
+\node[draw, ellipse, fit=(dbms)(spe), inner sep=0.1cm, label=below:{Result Aggregation}] (aggregation) {};
+
+% Arrows
+\draw[->, thick] (user) -- (receive);
+\draw[->] (receive) -- (execute);
+\draw[->] ([yshift=10pt]receive) -- ([yshift=-10pt]parser);
+\draw[->] ([yshift=-10pt]parser) -- ([yshift=10pt]receive);
+\draw[->] (execute) -- (delegation);
+\draw[->] ([yshift=-3pt]execute) -- ([yshift=-3pt]decision);
+\draw[->] ([yshift=3pt]decision) -- ([yshift=3pt]execute);
+\draw[->] (decision) -- (stats);
+\draw[->] (delegation.south) --  ([xshift=1.15cm]connectorsbox.north west);
+\draw[->] (stats.south) --  ([xshift=-1.15cm]connectorsbox.north east);
+
+\draw[->] (conn1) -- (dbms);
+\draw[->] (conn2) -- (spe);
+
+\end{tikzpicture}
+\caption{
+Client architecture overview with internal components and control flow. 
+Arrows indicate the direction of control or data flow between components: 
+a component at the arrow’s tail initiates or triggers the operation of the component at the arrow’s head. 
+The user issues a query to the client, which is parsed, planned, and delegated to connected data sources through the connectors.
+}
+
+\end{figure}
