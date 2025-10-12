@@ -11,7 +11,7 @@ app = Flask(__name__)
 
 output_lines = {}
 running = False
-containers = ["client",  "kafka", "postgres", "trino"]
+containers = ["client",  "kafka", "postgresql", "trino"]
 
 
 def parse_bytes(s):

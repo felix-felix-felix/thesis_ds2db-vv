@@ -48,7 +48,7 @@ public class Main {
     static DelegationEngine delegationEngine = new DelegationEngine(executor);
 
     public static void runTestScripts() {
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 5; i++) {
             log.info("Starting experiment " + i);
             try {
                 String path = config.isInIdea() ? "/home/felix/Documents/tuBerlin/hws24/ba/thesis_ds2db-vv/client/client/src/main/java/org/example/delegationEngine/testQueries/queries.sql" : "/scripts/queries.sql";
