@@ -32,29 +32,41 @@ The following hypotheses were tested in the second experiment:
 \begin{itemize}
     \item \textbf{Null Hypotheses:}  
     \begin{itemize}
-        \item \textbf{H0.1A:} The proposed client does not significantly improve execution time compared to a centralized system when averaged over all tested queries.  
-        \item \textbf{H0.1B:} The proposed client does not significantly reduce data transfer compared to a centralized system when averaged over all tested queries.  
-        \item \textbf{H0.2A:} The proposed client does not significantly improve execution time compared to a centralized system for any subset of the tested queries.  
-        \item \textbf{H0.2B:} The proposed client does not significantly reduce data transfer compared to a centralized system for any subset of the tested queries.
+        \item \textbf{H0A:} The proposed client does not significantly improve execution time compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H0B:} The proposed client does not significantly reduce data transfer compared to a centralized system when averaged over all tested queries.  
+      
     \end{itemize}
 
     \item \textbf{Alternative Hypotheses:}  
     \begin{itemize}
-        \item \textbf{H1.1A:} The proposed client significantly improves execution time compared to a centralized system when averaged over all tested queries.  
-        \item \textbf{H1.1B:} The proposed client significantly reduces data transfer compared to a centralized system when averaged over all tested queries.  
-        \item \textbf{H1.2A:} The proposed client significantly improves execution time compared to a centralized system for at least one subset of the tested queries.  
-        \item \textbf{H1.2B:} The proposed client significantly reduces data transfer compared to a centralized system for at least one subset of the tested queries.
+        \item \textbf{H1A:} The proposed client significantly improves execution time compared to a centralized system when averaged over all tested queries.  
+        \item \textbf{H1B:} The proposed client significantly reduces data transfer compared to a centralized system when averaged over all tested queries.  
+  
     \end{itemize}
 \end{itemize}
 
 \subsection{Experimental Results}
-overall our results show that on average trino was  faster than our client. 
-H0.2A is therfore rejected ($\alpha < 0.05$)
-Table \ref{table:exec_time} shows average executiontimes over all queries ran in the experiment. 
-
+On average, Trino was significantly faster than our federated client, executing queries in nearly half the time. As shown in Table~\ref{table:exec_time}, Trino achieved a mean execution time of 15.34 seconds, while our client required 29.11 seconds. Therefore, hypothesis H0.1A remains valid.
    \begin{table}
     \centering
 \input{chapters/4_sloution/execution_times_table.tex}
 \caption{Exectuion time trino vs federated client}    
 \label{table:exec_time}
    \end{table} 
+
+However, our client generated less overall data transfer, although this difference was not statistically significant. Consequently, hypothesis H0.1B cannot be rejected. On average, our client transferred 85.37 MB per query, compared to 151.66 MB produced by Trino, as shown in Table~\ref{table:data_transfer}.
+
+Figure~\ref{fig:client_v_trino} visualizes these results, with the left subplot showing the average data transfer (in MB) and the right subplot displaying the execution time (in milliseconds).
+   \begin{table}
+    \centering
+    \input{chapters/4_sloution/data_transfer_table.tex}
+\caption{Total datatransfer trino vs federated client}    
+\label{table:data_transfer}
+   \end{table}
+
+Notably, for 6 out of the 20 tested queries, our client outperformed Trino in execution time. These cases are discussed in more detail in Section~\ref{sec:query-results}
+\begin{figure}
+    \includegraphics[width=\textwidth]{img/trino_v_client.png}
+    \caption{Execution time and data transfer federated client vs trino}
+    \label{fig:client_v_trino}
+\end{figure}The total number of suggested join configurations does not exactly match the number of executed queries.

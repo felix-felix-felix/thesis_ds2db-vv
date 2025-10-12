@@ -9,6 +9,7 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3}{\ignorespaces Data transfer and Execution time by jointype and join target}}{15}{figure.caption.57}%
 \contentsline {figure}{\numberline {4}{\ignorespaces Suggest Join vs average.}}{16}{figure.caption.58}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Execution time and data transfer federated client vs trino}}{18}{figure.caption.73}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

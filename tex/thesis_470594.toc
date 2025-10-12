@@ -50,29 +50,29 @@
 \contentsline {paragraph}{\nonumberline Metrics}{14}{paragraph*.54}%
 \contentsline {paragraph}{\nonumberline Hypothesis}{14}{paragraph*.56}%
 \contentsline {subsection}{\numberline {5.1.2}Experimental Results}{14}{subsection.5.1.2}%
-\contentsline {section}{\numberline {5.2}Federated vs. Centralized Execution Comparison}{14}{section.5.2}%
+\contentsline {section}{\numberline {5.2}Federated vs. Centralized Execution Comparison}{16}{section.5.2}%
 \contentsline {subsection}{\numberline {5.2.1}Experimental Setup}{16}{subsection.5.2.1}%
 \contentsline {paragraph}{\nonumberline Benchmark Setup.}{16}{paragraph*.60}%
 \contentsline {paragraph}{\nonumberline Execution Procedure.}{16}{paragraph*.62}%
-\contentsline {paragraph}{\nonumberline Baseline}{16}{paragraph*.64}%
-\contentsline {paragraph}{\nonumberline Streaming Behavior.}{16}{paragraph*.66}%
-\contentsline {paragraph}{\nonumberline Metrics}{16}{paragraph*.68}%
+\contentsline {paragraph}{\nonumberline Baseline}{17}{paragraph*.64}%
+\contentsline {paragraph}{\nonumberline Streaming Behavior.}{17}{paragraph*.66}%
+\contentsline {paragraph}{\nonumberline Metrics}{17}{paragraph*.68}%
 \contentsline {paragraph}{\nonumberline Hypothesis}{17}{paragraph*.70}%
 \contentsline {subsection}{\numberline {5.2.2}Experimental Results}{17}{subsection.5.2.2}%
-\contentsline {chapter}{\numberline {6}Related Work}{18}{chapter.6}%
-\contentsline {chapter}{\numberline {7}Conclusion}{19}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Findings}{19}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitations}{19}{section.7.2}%
-\contentsline {paragraph}{\nonumberline Limitations of the Client}{19}{paragraph*.73}%
-\contentsline {paragraph}{\nonumberline Limitations of the Findings}{19}{paragraph*.75}%
-\contentsline {section}{\numberline {7.3}Future Research}{19}{section.7.3}%
-\contentsline {chapter}{Bibliography}{21}{chapter*.76}%
-\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{23}{chapter*.77}%
-\contentsline {section}{\numberline {7.1}Felix SQL}{23}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Static Example:}{24}{paragraph*.80}%
-\contentsline {paragraph}{\nonumberline Streaming Example:}{24}{paragraph*.82}%
-\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{26}{chapter*.85}%
-\contentsline {section}{\numberline {7.1}Experimental environment}{26}{section.7.1}%
-\contentsline {paragraph}{\nonumberline Docker Environment}{26}{paragraph*.87}%
-\contentsline {subsection}{\numberline {7.1.1}Detailed results experiment 2}{27}{subsection.7.1.1}%
-\contentsline {subsection}{\numberline {7.1.2}Delegation engine validation}{31}{subsection.7.1.2}%
+\contentsline {chapter}{\numberline {6}Related Work}{19}{chapter.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{20}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Findings}{20}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitations}{20}{section.7.2}%
+\contentsline {paragraph}{\nonumberline Limitations of the Client}{20}{paragraph*.75}%
+\contentsline {paragraph}{\nonumberline Limitations of the Findings}{20}{paragraph*.77}%
+\contentsline {section}{\numberline {7.3}Future Research}{21}{section.7.3}%
+\contentsline {chapter}{Bibliography}{22}{chapter*.78}%
+\contentsline {chapter}{\nonumberline Appendix A. Further Details on the Solution Approach}{24}{chapter*.79}%
+\contentsline {section}{\numberline {7.1}Felix SQL}{24}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Static Example:}{25}{paragraph*.82}%
+\contentsline {paragraph}{\nonumberline Streaming Example:}{25}{paragraph*.84}%
+\contentsline {chapter}{\nonumberline Appendix B. Extended Version of the Experimental Results}{27}{chapter*.87}%
+\contentsline {section}{\numberline {7.1}Experimental environment}{27}{section.7.1}%
+\contentsline {paragraph}{\nonumberline Docker Environment}{27}{paragraph*.89}%
+\contentsline {subsection}{\numberline {7.1.1}Detailed results experiment 2}{28}{subsection.7.1.1}%
+\contentsline {subsection}{\numberline {7.1.2}Delegation engine validation}{34}{subsection.7.1.2}%

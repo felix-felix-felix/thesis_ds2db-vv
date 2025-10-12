@@ -41,15 +41,27 @@ The following hypotheses were tested:
     \includegraphics[width=\textwidth]{img/data_transfer.png}
     \includegraphics[width=\textwidth]{img/execution_time.png}
     \caption{Data transfer and Execution time by jointype and join target}
+    \label{fig:data_exec_time_by_sys}
 \end{figure}
 \begin{figure}[h!]
     \centering
     \includegraphics[width=\textwidth]{img/suggested_v_avg.png}
     \caption{Suggest Join vs average.}
-    \label{fig:data_transfer}
+    \label{fig:data_execution_time_avg_transfer}
 \end{figure}
-We observed that, on average, 1.78\,MB of data were transferred per query, with a mean execution time of 30.78\,seconds. Figure~\ref{fig:data_transfer} illustrates the distributions: the left plot shows the data transferred per query in megabyte, while the right plot displays execution times in milliseconds. 
 
-Out of 218 queries executed 218 times, the data transferred by the join type and side chosen by the decision engine was lower than the average of all possible combinations in every case. For 109 queries, the execution time was also faster. 
+We ran the experiment for two hours, during which a total of 65 queries were executed. Each query was executed four times consecutively, covering all combinations of join type (regular join and semi-join) and join target (Postgres and Kafka).
 
-However, none of these differences were statistically significant at the $\alpha = 0.05$ level. Therefore, the null hypotheses H0A and H0B cannot be rejected.
+The fastest join configuration was the Postgres regular join, with a mean execution time of 9,306~ms, followed by the Postgres semi-join with 9,582~ms. In contrast, both Kafka-based joins were significantly slower, with mean execution times of 42,751~ms for the semi-join and 44,367~ms for the regular join. These results indicate that execution time differs significantly by the executing system, but not by the join type.
+
+The least data was transferred when performing a regular join with Postgres as the target, with an average of $9.78 \times 10^{5}$~bytes, followed by the Postgres semi-join with $1.83 \times 10^{6}$~bytes. Joins executed with Kafka as the target generated substantially more network traffic than those targeting Postgres.
+
+Figure~\ref{fig:data_exec_time_by_sys} presents the mean values and standard deviations for both execution time (in milliseconds) and data transfer (in megabytes). The upper plot illustrates data transfer, while the lower plot shows execution time, with the x-axis representing all combinations of join type and join target.
+
+To determine whether our decision module selected the optimal join configuration, we recorded its choices throughout the experiment. Across all 65 runs, the module suggested performing a semi-join with Kafka as the target in 45 cases, and a regular join with Postgres as the target in 20 cases. A semi join with target postgres was suggested 2 times. A regular join with Kafka as the target was never selected \footnote{The total number of suggested join configurations does not exactly match the number of executed queries. 
+This discrepancy arises because the decision module was invoked before each individual query execution. 
+Since each query was executed four times and concept drift could occur between executions, 
+the module’s join decision could change dynamically. Consequently, the total number of suggested joins may be higher or lower than the total number of executed queries.}
+.
+
+Figure~\ref{fig:data_execution_time_avg_transfer} compares the performance of the suggested joins against all possible combinations. The results show that the chosen configurations were not consistently optimal. On average, the join types selected by our module were slightly slower and transferred more data than the overall average across all combinations. However, these differences were not statistically significant at a significance level of $\alpha = 0.05$. Nonetheless both null hypotheses maintain valid.
