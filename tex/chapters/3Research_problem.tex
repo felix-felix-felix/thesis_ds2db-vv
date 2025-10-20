@@ -1,12 +1,22 @@
 %\chapter{Implementation \label{sec:metadatatypes}}
 
 \chapter{Research Problem }
-The research problem at hand is optimizing batch stream joints in a federated environment. In federated execution environments, there is no  no central coordinator where execution is held. Therefore, the data is sent through the federal execution environment and collected in these specific nodes. This increases traffic between nodes in the network, but does not have traffic between the node and the central coordinator as much as a centralized system would. Our goal is to find a strategy to minimize the network traffic overall in the network and to use semi-joints to minimize the traffic in the network  and to optimize execution time.
+The research problem at hand is optimizing batch stream joins in a federated environment. In federated execution environments, there is no central coordinator where execution is held. Therefore, the data is sent through the federal execution environment and collected in these specific nodes. This increases traffic between nodes in the network, but does not have traffic between the node and the central coordinator as much as a centralized system would. Our goal is to find a strategy to minimize the network traffic overall in the network and to use semi joins to minimize the traffic in the network  and to optimize execution time.
 
 This problem has the following sub-problems. 
 First of all, how to ideally send data between nodes in the federated network. 
-Second of all, how to decide where to send the data and what's the optimal strategy of deploying workloads, of splitting workloads in the network, in the execution environment. 
+Second of all, how to decide where to send the data and what is the optimal strategy of deploying workloads and of splitting workloads in the network, in the execution environment. 
 Thirdly, how and where to combine the results from each data node.
+\\
+\\
+This chapter introduced the central research problem of optimizing batch–stream joins in federated environments. 
+We discussed the implications of decentralized query execution and the challenges associated with distributing workloads and data movement across multiple nodes. 
+The use of semi joins was identified as a promising approach for reducing communication costs and improving query execution efficiency.  
+
+In the following chapter, we will present our proposed solution: a \textbf{federated execution client} capable of deploying workload and deciding heuristically where to aggregate results and when to employ semi joins aiming to solve the questions ho to ideally move data in the federated network and how to optimally aggregate results.
+
+
+
 %... should include the following:
 %\begin{itemize}
 %

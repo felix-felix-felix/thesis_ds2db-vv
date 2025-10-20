@@ -1,7 +1,7 @@
 % Evaluation
 \section{Federated vs. Centralized Execution Comparison}
 
-To compare our federated query execution approach against a centralized baseline, we conducted an experiment using our federated execution client and \textit{Trino} as the centralized system.  
+To compare our federated query execution approach against a centralized baseline, we conducted an experiment using our federated execution client and Trino as the centralized system.  
 The comparison focused on two primary metrics: \textbf{data transferred} and \textbf{execution time}.
 \subsection{Experimental Setup}
 \paragraph{Benchmark Setup.}
@@ -12,21 +12,20 @@ The complete query set used in this benchmark can be found under the following r
 
 \paragraph{Execution Procedure.}
 Each of the 20 queries was executed ten times to obtain statistically meaningful results and to account for network variability.  
-To enabled a clear distinction between the data sent to \textit{Trino} and the data transmitted between the federated data nodes and the client, the query was excuted first on one system, then on the other.
-Five time the queries where executed first by \textit{Trino}, five time by the proposed client.  
-The execution order was alternated to avoid bias, in five of the ten iterations, each query was first executed on \textit{Trino} and then on the federated client. In the remaining five iterations, the federated client executed the query first, followed by \textit{Trino}.
+To enable a clear distinction between the data sent to Trino and the data transmitted between the federated data nodes and the client, the query was executed first on one system, then on the other.
+The execution order was alternated to avoid bias, in five of the ten iterations, each query was first executed on Trino and then on the federated client. In the remaining five iterations, the federated client executed the query first, followed by Trino.
 
 \paragraph{Baseline}
-As baseline for our exeriment we used \textit{Trino}, a distributed SQL query engine designed for large-scale analytics across heterogeneous data sources.  
-It used in this experiment because it represents a centralized query engine capable of federated query processing.  
-\textit{Trino} executes queries in a fully centralized manner by retrieving data from all connected sources before performing the join operation.  
+As baseline for our experiment we used Trino, a distributed SQL query engine designed for large-scale analytics across heterogeneous data sources.  
+It is used in this experiment because it represents a centralized query engine capable of federated query processing.  
+Trino executes queries in a fully centralized manner by retrieving data from all connected sources before performing the join operation.  
 This comparison allows us to assess whether our decentralized join execution strategy can compete with or outperform centralized federated query processing.
 
 \paragraph{Streaming Behavior.}
-During the experiment, the \texttt{orders} Kafka topic was continuously streamed through the client.  
+During the experiment, the \texttt{orders} Kafka topic was continuously streamed through the client.
 When the client reached the end of the topic, it restarted from the beginning to maintain a consistent input stream throughout the full benchmark duration.
 \paragraph{Metrics} Metrics were measured similar to the first experiment with execution time from the moment a query string was handed to
-the client until the complete result set was retrieved. Data transfer was again measured via the docker network api.
+the client until the complete result set was retrieved. Data transfer was again measured via the docker network API.
 \paragraph{Hypothesis}
 The following hypotheses were tested in the second experiment:
 \begin{itemize}
@@ -47,26 +46,28 @@ The following hypotheses were tested in the second experiment:
 
 \subsection{Experimental Results}
 On average, Trino was significantly faster than our federated client, executing queries in nearly half the time. As shown in Table~\ref{table:exec_time}, Trino achieved a mean execution time of 15.34 seconds, while our client required 29.11 seconds. Therefore, hypothesis H0.1A remains valid.
-   \begin{table}
+
+
+   \begin{table}[h!]
     \centering
 \input{chapters/4_sloution/execution_times_table.tex}
-\caption{Exectuion time trino vs federated client}    
+\caption{Execution time Trino vs. federated client}    
 \label{table:exec_time}
    \end{table} 
+However, our client generated less overall data transfer, although this difference was not statistically significant. Consequently, hypothesis H0.1B cannot be rejected. On average, our client transferred 85.54 MB per query, compared to 151.66 MB produced by Trino, as shown in Table~\ref{table:data_transfer}.
 
-However, our client generated less overall data transfer, although this difference was not statistically significant. Consequently, hypothesis H0.1B cannot be rejected. On average, our client transferred 85.37 MB per query, compared to 151.66 MB produced by Trino, as shown in Table~\ref{table:data_transfer}.
-
-Figure~\ref{fig:client_v_trino} visualizes these results, with the left subplot showing the average data transfer (in MB) and the right subplot displaying the execution time (in milliseconds).
    \begin{table}
     \centering
     \input{chapters/4_sloution/data_transfer_table.tex}
-\caption{Total datatransfer trino vs federated client}    
+\caption{Total datatransfer Trino vs. federated client}    
 \label{table:data_transfer}
    \end{table}
 
 Notably, for 6 out of the 20 tested queries, our client outperformed Trino in execution time. These cases are discussed in more detail in Section~\ref{sec:query-results}
 \begin{figure}
     \includegraphics[width=\textwidth]{img/trino_v_client.png}
-    \caption{Execution time and data transfer federated client vs trino}
+    \caption{Execution time and data transfer federated client vs. Trino}
     \label{fig:client_v_trino}
-\end{figure}The total number of suggested join configurations does not exactly match the number of executed queries.
+\end{figure}
+
+Figure~\ref{fig:client_v_trino} visualizes these results, with the left subplot showing the average data transfer (in MB) and the right subplot displaying the execution time (in milliseconds).

@@ -21,7 +21,7 @@
 \usepackage[ruled,vlined,algochapter]{algorithm2e}
 \usepackage{tocbibind}
 \usepackage{blindtext}
-
+\usepackage[numbers]{natbib}
 \usepackage{chngcntr}
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
@@ -71,6 +71,18 @@
   morecomment=[l]{--},
   morestring=[b]',
 }
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  stringstyle=\color{orange!80!black},
+  commentstyle=\color{gray},
+  frame=single,
+  breaklines=true,
+  backgroundcolor=\color{gray!5},
+  tabsize=4
+}
+
 
 \lstset{
   basicstyle=\ttfamily\small,
@@ -149,13 +161,13 @@
 
 
 %algorithms
-\listofalgorithms
+%\listofalgorithms
 \addcontentsline{toc}{chapter}{List of Algorithms}
 
 %In case, code fragments have to be added
-%\renewcommand{\lstlistlistingname}{List of Code Fragments}
-%\lstlistoflistings
-%\addcontentsline{toc}{chapter}{List of Code Fragments}
+\renewcommand{\lstlistlistingname}{List of Code Fragments}
+\lstlistoflistings
+\addcontentsline{toc}{chapter}{List of Code Fragments}
 
 \mainmatter % comment single chapters for faster compilation
     

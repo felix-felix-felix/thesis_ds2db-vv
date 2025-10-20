@@ -9,27 +9,24 @@ Finally, Section~\ref{sec:client_workflow} outlines the end-to-end workflow on a
 
 \section{Federated Client Overview}
 \label{sec:client_overview}
-The federated client is designed to query and integrate data from heterogeneous nodes—DBMS and SPE—within a federated environment. Its architecture consists of five major components: \textbf{SQL parser, node connectors, statistics monitor, decision engine, and delegation engine}. Queries are restricted to involve \textbf{at most two nodes}, which simplifies join planning and execution.
+The federated client is designed to query and integrate data from heterogeneous nodes, DBMS and SPE, within a federated environment. Its architecture consists of five major components: \textbf{SQL parser, node connectors, statistics monitor, decision engine, and delegation engine}. Queries are restricted to involve \textbf{at most two nodes}, which simplifies join planning and execution. At its core, our system parses a query into subqueries and then delegates their execution and the result aggregation. 
+Queries are completly executed at the underlying nodes.
+This is done by first sending subqueries to the nodes where they are executed by them.
+Each node involved in the execution of a query gets one subquery.
+A subquery contains all parts of the query that can be executed without interdependencies on other nodes.
+When all subqueries have been executed the subresults are aggregated by sending them to one node and than joining them on this node.
+This logic is similar to XDB’s query delegation and result aggregation. However unlike XDB instead of performing actual query optimization, our system simply determines \textit{what} to deploy \textit{where} without optimizing the queries themselves. Rather than focusing on deploying optimal queries, our system emphasizes deciding on optimal result aggregation by using a \textbf{decision engine} that heuristically determines the best join placement.  
+We will now outlay how the component of our system interact and how dataflow between components is realized.
 
-\paragraph{Data Flow.} 
-A SQL query is submitted to the client and first processed by the \textbf{SQL parser}, which splits it into subqueries—one per node—and an aggregation query. The \textbf{decision engine} requests statistics for the join keys from the \textbf{statistics monitor}, which interacts with the connectors of the relevant nodes to retrieve table statistics, including key distributions and estimated subquery result sizes. Based on the statistics, the decision engine selects the \textbf{join side} (source versus target) and \textbf{join type} (regular join or semi-join).
+The \textbf{recive query} function serves as the main entry point. It calls the \textbf{parser} and then \textbf{execute}, a function that coordinates execution and interaction with both the decision and delegation engines. The \textbf{decision engine} requests statistics, determines the optimal join type and side, and returns a plan to the execute function. The \textbf{delegation engine} executes queries, registers intermediate results, and interacts with the node connectors. The \textbf{statistics monitor} collects and returns approximated statistics from the nodes, while the \textbf{node connectors} handle communication with DBMS and SPE nodes, supporting \texttt{SELECT} and \texttt{UPDATE} operations. 
 
-The \textbf{delegation engine} executes subqueries via the node connectors and registers intermediate results. Subquery execution is handled concurrently: the client returns control immediately, while data registration occurs in the background. After execution, subquery results provide table names that are updated in the aggregation query, and the chosen join is applied. Final aggregation is performed on the target node, and the client retrieves the results via a \texttt{SELECT} query.
+The clients dataflow starts with the submission of a SQL query. 
+The quey is then first processed by the \textbf{SQL parser}, which splits it into subqueries and an aggregation query. The \textbf{decision engine} requests statistics on the join keys from the \textbf{statistics monitor}, which interacts with the connectors of the relevant nodes to retrieve table statistics, including key distributions and estimated subquery result sizes. Based on the statistics, the decision engine selects the \textbf{join side} and \textbf{join type}. The \textbf{delegation engine} executes subqueries via the node connectors and registers intermediate results. Subquery execution is handled concurrently: the client returns control immediately, while data registration occurs in the background. After execution, subquery results provide table names that are updated in the aggregation query, and the chosen join is applied. Finally aggregation is performed on the target node, and the client retrieves the results via a \texttt{SELECT} query.  
 
-\paragraph{Component Interaction.} 
-The \textbf{recive query} function serves as the main entry point. It calls the \textbf{parser} and then \textbf{execute}, a function that coordinates execution and interacting with both the decision and delegation engines. The \textbf{decision engine} requests statistics, determines the optimal join type and side, and returns a plan to the execute function. The \textbf{delegation engine} executes queries, registers intermediate results, and interacts with the node connectors. The \textbf{statistics monitor} collects and returns approximated statistics from the nodes, while the \textbf{node connectors} handle communication with DBMS and SPE nodes, supporting \texttt{SELECT} and \texttt{UPDATE} operations.
+The client supports both \textbf{regular joins} and \textbf{semi joins}. In a regular join, the entire table data is fetched from the source node to the target node. In a semi join, only key-matching tuples are transferred to reduce network load. Concurrency is managed by executing subqueries immediately while registrations happen in the background. Queries are limited to two nodes.  
 
-\paragraph{Optimization and Join Strategy.} 
-The client supports both \textbf{regular joins} and \textbf{semi-joins}. In a regular join, the entire table data is fetched from the source node to the target node. In a semi-join, only key-matching tuples are transferred to reduce network load. Concurrency is managed by executing subqueries immediately while registrations happen in the background.
-
-\paragraph{Limitations and Node Behavior.} 
-Queries are limited to \textbf{two nodes}. \textbf{ksqlDB} checks whether a table exists before execution, whereas \textbf{adjust FDW} does not, which makes registering Kafka to Postgres operations more parallelizable than registering Postgres to Kafka.
-
-\paragraph{Configuration and Extensibility.} 
-Each node type requires a compatible \textbf{connector}. It is also requiered to extend the delegation engine with a function to register the new node with other nodes. New nodes can be added by providing a connector and implementing registration functions.
-
-\paragraph{Result Aggregation.} 
-Aggregation is performed on the target node. After the join or semi-join has completed, the final result is retrieved by executing a \texttt{SELECT} query on the target node.
+Each node type requires a compatible \textbf{connector}. All interactions with the underlying nodes, like query execution, result fetching and connector registration are done trough the connector. 
+Aggregation is performed on the target node. After the join or semi join has completed, the final result is retrieved by executing a \texttt{SELECT} query on the target node.
 
  \section{Components}
 \label{sec:client_components}
@@ -46,10 +43,13 @@ The subqueries contain only the \texttt{SELECT} columns and conditions that can 
 The aggregation query contains the columns requested in the output join clause and all clauses that involve multiple nodes.
 \subsection{Decision Module}
 The decision module request statistics via the statistics module and makes a heuristic decision on optimal join side and type.
-The decision module operates in the following way.
-It receives a parsed SQL query, requests for the join for the keys in the join relation, statistics from the statistics model, and then decides on what node will be source node and will be target node and whether to employ join or semi-join algorithm.
+The decision module operates in the following way:
+it receives a parsed SQL query, requests for the join keys in the join relation, statistics from the statistics model. Based on these statistics it will then decide on what node will be source node and which one will be target node and whether to employ join or semi join algorithm.
 Source node refers to the node where the data is fetched and then sent to the target node.
-Target node refers to the node on which the join will be executed and the final result will be aggregated.
+\textit{Target node} refers to the node on which the join will be executed and the final result will be aggregated.
+
+In the following we will discuss how the decision model gathers statistics and how it based on this heuristically decides on where to employ which join.
+
 \subsubsection{Statistics}
 \input{chapters/4_sloution/statistics.tex}
 \subsubsection{Decision Rule}
@@ -57,13 +57,13 @@ The decision module selects the join side and target node based on the collected
 These statistics include estimated result sizes of subqueries and the value distribution of the join keys.
 The join is executed on the node where the expected result is larger, aiming to minimize data transfer by sending the smaller result set.
 From these value distribution, mutual and distinct key occurrences across both relations are estimated.
-If the number of distinct keys present in only one system exceeds the number of keys shared between both relations, a semi-join is chosen; otherwise, a regular join is used.
+When the number of distinct keys present in only one system exceeds the number of keys shared between both relations, a semi join is chosen; otherwise, a regular join is used.
 \subsection{Delegation Engine} 
 \input{chapters/4_sloution/delegation_engine.tex}
 \subsection{Connectors}
 Connectors provide access to the underlying nodes.  
 Nodes can either be a DBMS or an SPE.  
-All connectors must be able to execute SQL in the dialect of the underlying node as well as support a set of core operations: establishing and closing connections, executing queries with or without timeouts, retrieving metadata such as keys and datatypes, and checking for table existence or size.  
+All connectors must be able to execute SQL in the dialect of the underlying node as well as support a set of core operations: establishing and closing connections, executing queries with or without timeouts, retrieving metadata such as keys and data types, and checking for table existence or size.  
 
 The interface is designed to be extensible so that additional connectors can be added with minimal effort.  
 At the current stage, implementations exist for PostgreSQL (DBMS) and Kafka (SPE).  
@@ -111,19 +111,19 @@ This query would first be parsed into two subqueries and one aggregation query:
 After parsing, the query is handed to the \texttt{execute} function, which interacts with the delegation and decision engines.  
 Once called by \texttt{execute}, the delegation engine immediately sends the two subqueries to their designated nodes, while the statistics module simultaneously requests statistics on the expected result.  
 The delegation engine sends \texttt{CREATE} statements to the underlying data nodes via the node connectors.  
-If the table is successfully created, the nodes already return the new table name.  
+If the table is successfully created, the nodes will already return the new table name.  
 Data insertion into these tables occurs in the background.
 
 \paragraph{Registering Results}
 Once the statistics are fetched, the decision module determines the join side and join type.  
-If a regular join is chosen, the query does not need adjustment; otherwise, the query is rewritten for a semi-join.  
-In this example, we assume the decision module selects a semi-join with the DBMS as the target node and the SPE as the source node:
+When a regular join is chosen, the query does not need adjustments; otherwise, the query is rewritten for a semi join.  
+In this example, we assume the decision module selects a semi join with the DBMS as the target node and the SPE as the source node:
 
 \begin{lstlisting}
 -- Register key table on target node
 CREATE TABLE key_table AS SELECT book_id FROM table;
 
--- Semi-join query on source node
+-- semi join query on source node
 CREATE STREAM filtered_stream AS 
 SELECT * 
 FROM stream k 
@@ -131,7 +131,7 @@ JOIN key_table p
 ON k.id = p.id;
 \end{lstlisting}
 
-For a semi-join, the \texttt{key\_table} would first be created on the database node\footnote{In the actual implementation of our client, this step may be skipped since the Kafka JDBC connector allows registering a \texttt{SELECT} statement instead of a physical table.}, then the filtered stream is registered on the source node, and finally the filtered stream is registered back on the DBMS.
+For a semi join, the \texttt{key\_table} would first be created on the database node\footnote{In the actual implementation of our client, this step may be skipped since the Kafka JDBC connector allows registering a \texttt{SELECT} statement instead of a physical table.}, then the filtered stream is registered on the source node, and finally the filtered stream is registered back on the DBMS.
 
 \paragraph{Retrieving Result}
 The final result is fetched from the target node using a \texttt{SELECT} query.  
@@ -167,7 +167,7 @@ This workflow ensures that queries are executed efficiently across nodes, while 
 \draw[arrow] (dbms_reg_spe) -- node[right]{result} (spe_reg_spe);
 \draw[arrow] (spe_reg_spe) -- node[right]{final result} (client_reg_spe);
 
-% ====== SEMI-JOIN ======
+% ====== semi join ======
 \node[process] (spe_semi_db) at (-2.5,-1.3) {SPE Node\\(filter on key)};
 \node[process, below=of spe_semi_db] (dbms_semi_db) {DBMS Node\\(join with table)};
 \node[process, below=of dbms_semi_db] (client_semi_db) {Client};
@@ -175,7 +175,7 @@ This workflow ensures that queries are executed efficiently across nodes, while 
 \draw[arrow] ([xshift=3pt]spe_semi_db.south) -- node[right]{filtered result} ([xshift=3pt]dbms_semi_db.north);
 \draw[arrow] (dbms_semi_db) -- node[right]{final result} (client_semi_db);
 
-% SPE-side semi-join
+% SPE-side semi join
 \node[process] (dbms_semi_spe) at (2.5,-1.3) {DBMS Node\\(filter on key)};
 \node[process, below=of dbms_semi_spe] (spe_semi_spe) {SPE Node\\(join with stream)};
 \node[process, below=of spe_semi_spe] (client_semi_spe) {Client};
@@ -189,8 +189,20 @@ This workflow ensures that queries are executed efficiently across nodes, while 
 
 % ====== LEFT LABELS ======
 \node[rotate=90, font=\bfseries\scriptsize] at (-6,2.5) {Regular Join};
-\node[rotate=90, font=\bfseries\scriptsize] at (-6,-1.9) {Semi-Join};
+\node[rotate=90, font=\bfseries\scriptsize] at (-6,-1.9) {semi join};
 
 \end{tikzpicture}
 \caption{Result aggregation and join implementation.}
 \end{figure}
+
+This chapter introduced the design and implementation of the \textbf{Federated Execution Client}, 
+a system that enables distributed query processing across heterogeneous data sources, including Database Management Systems (DBMSs) and Stream Processing Engines (SPEs). 
+We presented the overall architecture and described in detail the responsibilities of each component. 
+Together, these modules allow the client to parse incoming SQL queries, gather statistical insights, determine heuristic join strategies, and coordinate distributed execution and result aggregation.  
+
+The client supports both regular joins and semi joins, with the latter used to minimize network traffic by transferring only key-matching tuples between nodes. 
+Through its modular connector interface, the client can be extended to support additional data systems with minimal integration effort. 
+Finally, we demonstrated the client’s end-to-end workflow on an example query, illustrating how subqueries are delegated, results registered, and final aggregations performed efficiently across nodes.  
+
+In the next chapter, we will evaluate our system. We begin by assessing the performance of the \textbf{Decision Engine} using synthetic datasets to measure its heuristic accuracy and adaptability under varying data distributions. 
+Subsequently, we will benchmark the overall performance of the \textbf{Federated Execution Client} against  a centralized system \textbf{Trino} using the standard TPC-H benchmark to evaluate execution time and data transfer efficiency.

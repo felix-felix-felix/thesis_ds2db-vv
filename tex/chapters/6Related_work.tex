@@ -18,7 +18,7 @@ XDB delegates the entire query execution including optimization to the underlyin
 DBMSes are not joined via wrappers nor mediators but connected directly via JDBC/ODBC \cite{harry2023xdb, harry2023xdbinaction}.
 
 % joining streams and db - semi stream joins
-In the context of batch–stream joins, several join algorithms have been developed to handle the integration of stream and batch data efficiently.
+In the context of batch stream joins, several join algorithms have been developed to handle the integration of stream and batch data efficiently.
 For joining stream and batch data symmetric, hash join and mesh join algorithms are predominantly used.
     \textsc{SSIJ} (Semi-streamed index join) algorithm joins batch and streamdata by first buffering stream tuples and then joining blocks of tuples \cite{bornea2011semi}. 
 Stream Relational Joins are an algorithm for batch stream joins that caches incoming stream data and then joins the cached data aiming to preserve the order of the data  \cite{derakhshan2013new}.
@@ -27,13 +27,21 @@ Other systems like MaxStream \cite{botan2009design,botan2010demonstration} join 
 S-Store integrates stream and batch data into a unified federated schema by joining stream as it arrives in batches of fixed size into a relational table \cite{cetintemel2014s}.
 
 % joining db and db - semi joins
-Semi-joins have also been explored extensively in traditional database federation scenarios.
-\cite{bernstein1981using} showed that semi-joins can reduce the size of tree queries.
-More recent studies \cite{sharma2012analysis} show that semi-joins can reduce transmitted data and execution time.
+Semi joins have also been explored extensively in traditional database federation scenarios.
+\cite{bernstein1981using} showed that semi joins can reduce the size of tree queries.
+More recent studies \cite{sharma2012analysis} show that semi joins can reduce transmitted data and execution time.
 
 % joining stream and stream - semi joins
-Finally, semi-joins have also been studied for stream–stream joins in distributed streaming environments.
-\cite{tran2007semi} compared semi-joins with regular joins for realizing window joins between streams. They found semi-joins where faster and transmitted data was less. \cite{tran2010distributed} compared one vs two way semi-joins on source and target streams.
+Finally, semi joins have also been studied for stream-stream joins in distributed streaming environments.
+Tan et al compared semi joins with regular joins for realizing window joins between streams \cite{tran2007semi}. They found semi joins where faster and transmitted data was less.  compared one vs two way semi joins on source and target streams \cite{tran2010distributed}.
+\\
+\\
+In this chapter, we reviewed a range of existing federated and hybrid data management systems, highlighting how different architectures approach the integration of heterogeneous data sources. Systems such as \textsc{MaxStream} and \textsc{S-Store} rely on a central coordinator or unified execution engine to mediate queries between stream and batch data sources. In contrast, \textsc{XDB} represents a fully decentralized approach, delegating query execution and optimization directly to the underlying \textsc{DBMSes} without a central coordinator.  
+
+We also discussed prominent join strategies developed for handling heterogeneous data integration. For batch–stream joins, algorithms such as the \textsc{SSIJ}, stream relational join, and multi-way semi-stream joins have been proposed to improve performance through buffering, caching, or sequential execution techniques. For distibuted \textsc{DBMS}–\textsc{DBMS} environments, semi joins have long been recognized as an effective method to reduce data transmission and improve performance. Similarly, semi joins have also been extended to distributed stream–stream joins, where they have demonstrated lower latency and reduced data transfer compared to regular joins.  
+
+
+In the next section, we will draw conclusions from our findings, discuss the limitations of our research, and outline potential directions for future work.
 
 %%\lstset{frame=tb,framerule=1pt,keywordstyle=\color{blue}}
 %%\begin{comment} 

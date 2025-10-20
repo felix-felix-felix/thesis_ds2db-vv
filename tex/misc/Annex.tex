@@ -1,6 +1,117 @@
 \addchap{Appendix A. Further Details on the Solution Approach}
 
+\section{Further Detail on Solution Approach: Create and Register Tables}
+\label{sec:createAndRegister}
+In this section, we describe in detail the implementation of the functions responsible for creating and registering tables required for executing subqueries on target nodes. Furthermore, we explain how results are registered between different nodes in the federated environment, specifically between PostgreSQL and Kafka.
+
+First, we describe the \texttt{createTable} functions for both PostgreSQL and Kafka. Subsequently, we discuss the \texttt{registerTable} functions that handle the exchange of subquery results between the two systems: from Kafka to PostgreSQL and from PostgreSQL to Kafka.
+
+\subsection{Create Table Functions}
+
+The \texttt{createTable} functions are responsible for preparing the target systems to store or stream the results of subqueries. These functions take a subquery as input, execute it, and then register the resulting dataset on the target node.
+
+\subsubsection{Create Table in PostgreSQL}
+
+The \texttt{createPostgresTable} function uses a \texttt{CREATE TABLE} statement to define the table schema, including the appropriate data types. After creating the table, an \texttt{INSERT INTO ... SELECT ...} statement is executed to populate the table with the data resulting from the subquery.
+
+As an optimization, the creation of the table and the insertion of data are separated: the \texttt{CREATE TABLE} statement is executed synchronously, while the \texttt{INSERT AS SELECT} operation is performed asynchronously by a background worker. This allows the main function to return earlier and continue query execution while data is being inserted in the background.
+
+\begin{lstlisting}[language=Java, caption={createPostgresTable Function, simplyfied}, label={lst:create_postgres_table}]
+public String createPostgresTable(String query, String tableName) {
+    // Infer schema from the query result
+    String schema = inferSchema(query);
+
+    // Create the table structure
+    executeSQL("CREATE TABLE " + tableName + " (" + schema + ");");
+
+    // Insert data asynchronously
+    backgroundWorker.execute(
+        "INSERT INTO " + tableName + " SELECT * FROM (" + query + ") AS sub;"
+    );
+
+    return tableName;
+}
+\end{lstlisting}
+
+\subsubsection{Create Stream in Kafka}
+
+The \texttt{createKafkaStream} function registers the result of a \texttt{SELECT} query as a data stream in Kafka. The function issues a \texttt{CREATE STREAM WITH} statement specifying the topic name, number of partitions, key and value formats of the stream. The stream is populated using a \texttt{ AS SELECT FROM STREAM} clause that defines the query producing the data.
+
+
+\begin{lstlisting}[language=Java, caption={createKafkaStream Function, simplyfied}, label={lst:create_kafka_stream}]
+public String createKafkaStream(String query, String streamName, String topic, String format, int partitions) {
+    // Create stream definition
+    executeKSQL(
+        "CREATE STREAM " + streamName + " WITH ("
+        + "KAFKA_TOPIC='" + topic + "',"
+        + "VALUE_FORMAT='" + format + "',"
+        + "PARTITIONS=" + partitions + ")"
+        + " AS " + query + ";"
+    );
+
+    return streamName;
+}
+\end{lstlisting}
+
+\subsection{Register Table Functions}
+
+The \texttt{registerTable} functions manage the registration of subquery results from one system to another. This functionality enables cross-system joins and data movement between heterogeneous components in the federated environment.
+
+\subsubsection{Register Kafka to PostgreSQL}
+
+The \texttt{registerKafkaToPostgres} function relies on a custom implementation of a Kafka Foreign Data Wrapper (FDW), available in the \texttt{adjustKafkaForeignDataWrapper} GitHub repository.\footnote{Repository link available at: \url{https://github.com/your-repo/adjustKafkaForeignDataWrapper}}  
+The FDW is initialized at system startup, where the Kafka service address is configured. Each creation of a foreign table then uses this preconfigured Kafka server to execute a \texttt{CREATE FOREIGN TABLE} statement following the standard PostgreSQL FDW syntax.
+
+\begin{lstlisting}[language=Java, caption={registerKafkaToPostgres Function, simplyfied}, label={lst:register_kafka_to_postgres}]
+public String registerKafkaToPostgres(String topic, String tableName) {
+    // Register Kafka topic as a PostgreSQL foreign table
+    executeSQL(
+        "CREATE FOREIGN TABLE " + tableName + " ("
+        + "key TEXT, "
+        + "value JSONB"
+        + ") SERVER kafka_srv OPTIONS ("
+        + "topic '" + topic + "', "
+        + "format 'json');"
+    );
+    return tableName;
+}
+\end{lstlisting}
+
+\subsubsection{Register PostgreSQL to Kafka}
+
+For registering PostgreSQL tables in Kafka, we use the Kafka JDBC Source Connector, operating either in \texttt{bulk} or \texttt{query} mode.  
+If only a key column is registered, the connector operates in \texttt{query} mode, using a \texttt{SELECT key FROM table} query. Otherwise, \texttt{bulk} mode is employed to transfer the entire table.
+
+\begin{lstlisting}[language=Java, caption={registerPostgresToKafka Function, simplyfied}, label={lst:register_postgres_to_kafka}]
+public String registerPostgresToKafka(String table, String topic, String mode) {
+    String config;
+
+    if (mode.equals("bulk")) {
+        config = "mode=bulk, topic=" + topic + ", table.whitelist=" + table;
+    } else {
+        config = "mode=query, query='SELECT key FROM " + table + "', topic=" + topic;
+    }
+
+    registerConnector("JDBC_SOURCE_CONNECTOR", config);
+
+    return topic;
+}
+\end{lstlisting}
+
+The \texttt{KafkaValueKeyConverter} was used to convert the PostgreSQL data into a Kafka-compatible format that includes both key and value components.  
+Depending on the intended operation, the registered data could then be represented as either a Kafka \texttt{SOURCE TABLE} or a \texttt{STREAM}:
+
+\begin{itemize}
+    \item If a semi-join was to be performed, a \texttt{SOURCE TABLE} was created from the registered data.
+    \item For full joins, where the join was one-to-many or many-to-many, a \texttt{STREAM} was created instead.
+\end{itemize}
+
+Registering the data as a stream was generally necessary since \texttt{SOURCE TABLES} in Kafka require a unique foreign key and can only be joined on that key. To support non-unique key columns and more general join types, our client performed stream-to-stream joins in \texttt{ksqlDB} rather than stream-to-table joins.
+
+This architecture allows flexible integration between static and dynamic systems, enabling federated query execution that spans both batch-oriented and stream-oriented environments.
+
 \input{chapters/4_sloution/felix_sql.tex}
+
 \addchap{Appendix B. Extended Version of the Experimental Results}
 \section{Experimental environment}
 \label{sec:appendix-docker}
@@ -36,7 +147,7 @@ The Docker composition included the following key services:
     \item \textbf{PostgreSQL (DBMS Node):}  
     Used as the static data source, running in a customized container based on the official PostgreSQL image (version 16).  
     It was configured with initialization scripts to preload benchmark datasets and expose the database on port 5433.  
-    PostgreSQL was extended with the Kafka Foreign Data Wrapper (\texttt{kafka\_fdw}) from \url{https://github.com/adjust/kafka_fdw.git} to enable streaming integration.
+    PostgreSQL was extended with the Kafka Foreign Data Wrapper (\texttt{kafka\_fdw}) from \url{https://github.com/adjust/kafka_fdw} to enable streaming integration.
    
     \item \textbf{Kafka and Kafka Connect(SPE Stack):}  
     Provided the stream processing environment, using Confluent Platform images (version 7.6.0).  
@@ -72,7 +183,7 @@ Each experiment run was performed sequentially to avoid concurrency effects.
 \subsection{Delegation engine validation}
 Correctness of delegation engine was shown in the following way. 
 For result sets created by the delegation engine for each tuple it was shown that this tuple also exists in a Trino results set. 
-Direct comparison of running the same Quarry on both systems could not be done because Trino loads Kafka topic with a different offset, then the delegation engine. 
+Direct comparison of running the same Query on both systems could not be done because Trino loads Kafka topic with a different offset, then the delegation engine. 
 Trino starts to consume the topic from the beginning the dedication engine consumes latest triples from the topic. 
 Therefore, to validate correct query execution by the delegation engine, the same query was run on Trino and on the dedication engine with the difference that the delegation engine was provided with a limit or timeout clause and Trino was not. 
 After matching tuples in the delegation engines results set it was further shown that the timeout condition is satisfied, and the limit is not exceeded.

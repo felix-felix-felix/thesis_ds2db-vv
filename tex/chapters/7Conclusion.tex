@@ -5,9 +5,14 @@
 %\item problem restated and a brief summary of the methodology,
 
 %\item student contributions (e.g., survey, open-source software, journal publication),
+
+This chapter concludes the work presented in this thesis by summarizing the main findings, reflecting on the limitations of the proposed federated client, and outlining directions for future research. The chapter begins with a discussion of the results obtained through experimental evaluation, followed by an assessment of the constraints that affect both the implementation and the generalizability of the findings. Finally, it highlights promising directions for further exploration to enhance the efficiency, scalability, and adaptability of federated query processing systems.
+
 \section{Findings}
 %\item a brief summary of the findings and results,
-n our findings, we did not identify optimal strategies for determining join types and join targets in federated environments. This limitation directly impacted the performance of our client, which was unable to outperform Trino in terms of execution time or data transfer. While our client exhibited lower overall data transfer on average, the observed differences were not statistically significant. These results suggest that with a more effective decision-making strategy, our client could potentially achieve superior performance compared to the centralized approach implemented by Trino. Nevertheless, within a subset of evaluated queries, our client did outperform Trino in execution time, indicating the potential of a federated approach when decision-making and execution strategies are optimized.
+In our findings, we did not identify optimal strategies for determining join types and join targets in federated environments. 
+Due to the small quantity of supported systems and due to the performance discrepancy of the systems used it is unclear whether our join strategies in general are suboptimal in federated execution environments or these effect might have been caused by the choice of these particular two systems.
+Nonetheless this limitation directly impacted the performance of our client, which was unable to outperform Trino in terms of execution time or data transfer. While our client exhibited lower overall data transfer on average, the observed differences were not statistically significant. These results suggest that with a more effective decision-making strategy, our client could potentially achieve superior performance compared to the centralized approach implemented by Trino. Nevertheless, within a subset of evaluated queries, our client did outperform Trino in execution time, indicating the potential of a federated approach when decision-making and execution strategies are optimized.
 \section{Limitations}
 %\item limitations and generalizability of the findings and results.
 %\item lessons learned,
@@ -32,6 +37,11 @@ Additionally, future work may focus on further optimizing subqueries before exec
 
 Finally, research could investigate joins involving more than two systems to determine whether the strategies proposed in this paper remain effective in multi-node scenarios. The methods presented here could potentially be generalized for joins across multiple systems.
 %\item recommendations for future research.
+\\
+\\
+In conclusion, while the current implementation demonstrated the feasibility of federated batch–stream joins, its performance was constrained by non-optimal decision strategies and limited system support. Nonetheless, the findings highlight the promise of decentralized, federated execution as a viable alternative to centralized architectures.  
+
+
 %
 
 %\end{itemize}

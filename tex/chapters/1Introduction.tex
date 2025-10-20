@@ -15,16 +15,17 @@
 Data-driven decision-making relies increasingly on the ability to integrate and analyze data originating from diverse sources. In modern systems, data typically arises from two categories of sources, static and dynamic sources.
 Static sources such as relational databases managed by Database Management Systems (DBMSes), and dynamic sources such as data streams processed by Stream Processing Engines (SPEs). 
 
-Static data changes slowly and represents persistent information such as customer profiles or product catalogs \cite{bornea2011semi,harry2023xdbinaction}. Dynamic data, in contrast, represents real-time events such as sensor readings or web traffic and changes continuously\cite{gama2010knowledge,cuzzocrea2022scalable,botan2009design}.
+Static data changes slowly and represents persistent information such as customer profiles or product catalogs \cite{bornea2011semi,harry2023xdbinaction}. Dynamic data, in contrast, represents real-time events such as sensor readings or web traffic and changes continuously\cite{botan2009design,cuzzocrea2022scalable,gama2010knowledge}.
 
-Integrating these two types of data commonly referred to as batch–stream joins, is a crucial yet costly operation \cite{naeem2017multi,bornea2011semi} . Such joins are necessary, for example, to enrich streaming data with historical records or to analyze stored data alongside real-time updates.
+Integrating these two types of data commonly referred to as batch–stream joins, is a crucial yet costly operation \cite{bornea2011semi,naeem2017multi}. Such joins are necessary, for example, to enrich streaming data with historical records or to analyze stored data alongside real-time updates.
 
 
 Two main approaches exist, centralized and federated execution.
 Centralized systems perform joining, by a central node that collects results from both sources and executes the join. Systems such as Trino follow this model.
-Federated systems on the other hand are systems where one node directly receives partial results from another and executes the join locally. This resembles how federated DBMS architectures such as Polystore or S-Store operate.
+Federated systems on the other hand are systems without a central exeuctor, instead workoads get split and  
+partial results are aggregated over direct connections between nodes. This resembles how federated DBMS architectures such as Polystore or S-Store operate.
 
-However, both approaches incur significant data transfer costs and execution latency. Semi-joins offer a potential optimization by transmitting only the necessary join keys between nodes before exchanging matching tuples. This mechanism can substantially reduce redundant data transfer \cite{bernstein1981using, sharma2012analysis, tran2007semi,tran2010distributed} and may improve efficiency in federated environments.
+However, both approaches incur significant data transfer costs and execution latency. Semi joins offer a potential optimization by transmitting only the necessary join keys between nodes before exchanging matching tuples. This mechanism can substantially reduce redundant data transfer \cite{bernstein1981using, sharma2012analysis, tran2007semi,tran2010distributed} and may improve efficiency in federated environments.
 %\section{Motivation\label{sec:moti}}
 %This section should 
 %\begin{itemize}
@@ -41,15 +42,15 @@ However, both approaches incur significant data transfer costs and execution lat
     %Joins between datastreams and databases we will call semi-stream joins.
 The goal of this research is to investigate how batch–stream joins can be optimized in a federated setting without relying on a centralized coordinator.
 Our research aims to answer the question: How can batch–stream joins between DBMSes and SPEs be executed efficiently in a federated architecture to minimize data transfer and execution time?
-To address this question, we will investigate whether semi-joins can effectively reduce the amount of data exchanged between federated nodes and under what conditions they perform better than regular joins.
+To address this question, we will investigate whether semi joins can effectively reduce the amount of data exchanged between federated nodes and under what conditions they perform better than regular joins.
 
 \section{Novelty \label{sec:scope}}
 %This section should answer the question -
 %\begin{itemize}
   %  \item was this problem already solved?
 %\end{itemize}
-Research on federated database systems has predominantly focused either on federated DBMSes in isolation \cite{harry2023xdb,karimov2019polybench} or on integrating DBMSes and SPEs through intermediary data wrappers \cite{botan2009design}, rather than employing direct JDBC/ODBC connections.
-Furthermore, existing work on batch–stream join optimization typically assumes a fixed join location—either enriching the stream \cite{derakhshan2013new} or pushing the stream data to the DBMS \cite{botan2009design,naeem2020big}—instead of dynamically determining, for each query, whether the join should be executed on the stream side or the database side.
+Research on federated database systems has predominantly focused either on only integrating DBMSes \cite{harry2023xdb,karimov2019polybench} or on integrating DBMSes and SPEs through intermediary data wrappers \cite{botan2009design}, rather than employing direct JDBC/ODBC connections.
+Furthermore, existing work on batch–stream join optimization typically assumes a fixed join location, either enriching the stream \cite{derakhshan2013new} or pushing the stream data to the DBMS \cite{botan2009design,naeem2020big}, instead of dynamically determining, for each query, whether the join should be executed on the stream side or the database side.
 %\input{chapters/1_introduction/novelty.tex}
 \section{Anticipated Impact \label{sec:outline}}
 %This section should answer the question -

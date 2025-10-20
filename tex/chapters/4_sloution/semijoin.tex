@@ -1,6 +1,6 @@
 \begin{table}[h!]
 \centering
-\caption{Semi-join implementation by the delegation engine}
+\caption{Semi join implementation by the delegation engine}
 \begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
 \hline
 \textbf{SQL} & \textbf{Delegation Engine} \\
@@ -30,14 +30,14 @@ WHERE EXISTS (
 (2) Register the Source table with a WHERE EXISTS condition 
     This ensures only matching rows from Source are considered
 
-(3) Perform the semi-join
+(3) Perform the semi join
     Output: Resulting joined table with filtered rows
 \end{lstlisting}
 \end{minipage}
 \\ \hline
 \end{tabular}
 \end{table}
-Semi joins are implemented by registering the keys of target table to the source and filtering the source on key that are present in both tables.
-The resulting set of tuples in than registered to target node and finally joined with the actual result of the target. 
+Semi joins are implemented by registering the keys of the target table to the source and filtering the source on the key that are present in both tables.
+The resulting set of tuples are than registered to target node and finally joined with the actual result of the target. 
 In other words a semi join is implemented by calling the register table function twice with slightly altered subqueries.
 By using foreign tables the data is not transferred before it is requested via the \texttt{SELECT}  statement.

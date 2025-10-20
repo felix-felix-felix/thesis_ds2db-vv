@@ -1,15 +1,12 @@
-The delegation engine operates in the following way. It takes the query that is already parsed by the SQL query parser. 
-It uses the source site subquery, executes it on one data node and registers the result via JDBC or adjust-kafka-fdw to the target data node. 
-Then on the target data node the final join including the target data node subquery and the aggregation query is combined and executed creating the final result set. 
-In case of semi-join first the target node subquery gets executed on the target node. 
-Then the result of the subquery is registered to the source node. 
-In the source node the subquery is modified in order to filter for relations that match the keys in the target node and then the subquery result of the source node is again registered to the target node and finally executed on the target node.
+The \textbf{Delegation Engine} is responsible for executing subqueries by dispatching them through their respective connectors to the underlying data nodes. After all subqueries have been executed and the join strategy has been determined, it manages the registration of intermediate results on the designated target node. Finally, the Delegation Engine issues the concluding \texttt{SELECT} query to retrieve and return the aggregated results to the client.
+In the following we are going to provide further detail on how the delegation engine registers result tables from one data node to another and how it implements semi joins via using register tables multiple times.
+
 \subsubsection{Registering Table }
 The delegation engine requires each supported node system to implement a function that registers a table in each other system.
-For example, if the delegation engine supports Kafka and PostgreSQL, it must provide functions to register a PostgreSQL table in Kafka and to register a Kafka table in PostgreSQL.
-All interactions with JDBC connectors and foreign data wrappers are called within these functions.
+For example, if the delegation engine supports Kafka and PostgreSQL, it will provide functions to register a PostgreSQL table in Kafka and to register a Kafka table in PostgreSQL.
+All interactions with JDBC connectors and foreign data wrappers are called within these functions. For further detail on the actual implementation please see \ref{sec:createAndRegister}.
 
-The registerTable functions take as input a subquery of the query being executed. This subquery references only a single source, specifies a set of variables to be selected, and may include an optional WHERE condition. 
+The \texttt{registerTable} functions take as an input a subquery of the query being executed. This subquery references only a single source, specifies a set of variables to be selected, and may include an optional WHERE condition. 
 The result of this subquery is then registered as a table in the target system.
 \subsubsection{Implementation of Semi join}
 \input{chapters/4_sloution/semijoin.tex}

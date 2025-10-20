@@ -1,9 +1,9 @@
 The statistics model is designed to retrieve table statistics from DBMSes and SPEs. 
 All statistics are requested using the connector interfaces.
-Statistics from all underlying nodes are brought together in a unified datastructure, what then is analyzed be the decision engine.
+Statistics from all underlying nodes are brought together in a unified data structure, which is then analyzed by the decision engine.
 
 Statistics are gathered for a subquery simultaneously to its execution. 
-Statistics are collected for each key used in the aggregation with the other subquery as well as on the exected output size of the subqueries result.
+They are collected for each key used in the aggregation. The other subquery are also collected on the expected output size of the subqueries result.
 \paragraph{DBMS}
 Monitoring static data sources on DBMS nodes is performed using the ANALYZE and EXPLAIN (ANALYZE, BUFFER) commands.
 The ANALYZE command is executed only if statistics for the corresponding table have not been recently retrieved.
@@ -12,7 +12,7 @@ Statistics for subqueries are requested using
 \lstinline[language=SQL]|EXPLAIN (ANALYZE, BUFFER) subquery|,
 which provides estimates of execution time and output size.
 \paragraph{SPE}
-For stream monitoring, a background worker is started that, at a specific pull interval, continuously fetches stream data into a buffer. 
+For stream monitoring, a background worker is started that continuously fetches stream data into a buffer, at a specific pull interval. 
 When statistics are requested, they are calculated on the stream data currently available in the buffer.
 
 From the buffered stream data, the join keys are analyzed, and the output size of each subquery is estimated, generating results comparable to DBMS statistics. 
@@ -23,9 +23,9 @@ In both cases, the percentage of rows that satisfy the subquery’s \texttt{WHER
 For timeout-based queries, the expected output size and execution time are computed as:
 
 \begin{align*}
-\text{expected\_rows} &= t_{\text{timeout}} \times P_{\text{match}} \times r_{\text{rate}} \\
-\text{size} &= \bar{s}_{\text{col}} \times \text{expected\_rows} \\
-t_{\text{exec}} &= t_{\text{timeout}}
+\text{expected\_rows} &= t_{\text{timeout}} \times P_{\text{match}} \times r_{\text{rate}} ,\\
+\text{size} &= \bar{s}_{\text{col}} \times \text{expected\_rows} ,\\
+t_{\text{exec}} &= t_{\text{timeout}},
 \end{align*}
 
 where 
@@ -36,15 +36,16 @@ $t_{\text{timeout}}$ is the specified timeout duration.
 For limit-based queries, the expected execution time is estimated as:
 
 \begin{align*}
-t_{\text{exec}} = \frac{\text{limit}}{P_{\text{match}} \times r_{\text{rate}}}
+t_{\text{exec}} = \frac{\text{limit}}{P_{\text{match}} \times r_{\text{rate}}}.
 \end{align*}
 
 The statistics module for stream processing engines also monitors whether concept drift occurs. 
-If concept drift is detected, the pull frequency and the size of each data interval pulled are increased. 
-If the concept is stable, the pull interval and frequency are decreased.
+Concept drift is detected when the absolute difference between the two averages is higher than a fixed threshold.
+When drift was detected we increased polling frequency and duration. 
+By adapting window size through pull duration we wanted to account for uncertainty when concept shifts and gather larger samples.
+When the concept is stable, the pull interval and frequency are decreased in order to consume less resources and transfer less data.
+This method is chosen because the higher uncertainty and reduced accuracy compared to other methods of drift detection is an acceptable trade-off for lower computational cost.
 
 Concept drift is monitored using a method similar to moving average. 
 For every buffered batch an average is calculated and then compared to the average of the last batch.
-Concept drift is detected if the absoulut difference between the two averages is higher than a fixed threshold.
-This method is chosen because the higher uncertainty and reduced accuracy compared to other methods of drift detection is an acceptable trade-off for lower computational cost.
-Furthermore the memory intensity of the moving avg method as window based method is irrelavent because the data in the window would be buffered anyways for calculating statistics.
+Furthermore the memory intensity of the moving average method as window based method is irrelevant because the data in the window would be buffered anyways for calculating statistics.

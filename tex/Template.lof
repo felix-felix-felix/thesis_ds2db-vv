@@ -4,7 +4,12 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {1}{\ignorespaces Client architecture overview with internal components and control flow. Arrows indicate the direction of control or data flow between components: a component at the arrow’s tail initiates or triggers the operation of the component at the arrow’s head. The user issues a query to the client, which is parsed, planned, and delegated to connected data sources through the connectors. }}{15}{figure.4.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Result aggregation and join implementation.}}{16}{figure.4.2}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {3}{\ignorespaces Data transfer and Execution time by jointype and join target}}{20}{figure.5.3}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Suggest Join vs average.}}{21}{figure.5.4}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Execution time and data transfer federated client vs trino}}{24}{figure.5.5}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

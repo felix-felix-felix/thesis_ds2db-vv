@@ -59,10 +59,19 @@ Both experiments were executed on a dedicated cluster node with stable hardware 
 The node ran Ubuntu 20.04.6 LTS on a dual Intel Xeon E5530 CPU with 47\,GiB RAM and 2.2\,TB of data storage.  
 Query executions were isolated and repeated sequentially to prevent concurrency effects, with measurements taken on the client side from submission until completion.
 
-The experimental environment leveraged containerization via \textit{Docker Compose}, providing a reproducible setup including the federated client, PostgreSQL, Kafka, ksqlDB, Trino, and a network sniffer.  
+The experimental environment leveraged containerization via \textit{Docker Compose}, providing a reproducible setup including the federated client, PostgreSQL, Kafka, ksqlDB, Trino, and a network sniffer.
 All containers were connected through a dedicated Docker network (\texttt{ds2db-network}) to allow controlled communication between DBMS, SPEs, and client components.
 
 A detailed description of the Docker-based physical execution environment, including all container configurations and network settings, is provided in \autoref{sec:appendix-docker}.
 
 \input{chapters/5_experimental_evaluation/miecobenchmarking.tex}
 \input{chapters/5_experimental_evaluation/evaluation.tex}
+\\
+\\
+In this chapter, we evaluated the performance of our proposed \textbf{Federated Execution Client} through two sets of experiments: one assessing the behavior of the \textbf{Decision Module} under varying join configurations, and another benchmarking the overall system against \textbf{Trino} using the TPC-H workload.  
+
+Our findings show that execution time is largely determined by the \textbf{target system} rather than the \textbf{join type}. Postgres-based joins consistently outperformed Kafka-based joins, with average execution times of approximately 9.3 seconds for the Postgres regular join and 9.6 seconds for the Postgres semi join. In contrast, Kafka joins were significantly slower, exceeding 42 seconds on average. Network traffic followed a similar pattern, with Postgres joins transferring substantially less data than Kafka joins. While the decision module’s heuristic selections were not always optimal, its choices did not differ significantly in performance from the global average, suggesting a balanced trade-off between adaptability and efficiency.  
+
+In the benchmark comparison against Trino, our client exhibited longer execution times (29.11~s vs.~15.34~s) but achieved lower average data transfer (85.54~MB vs.~151.66~MB). These results indicate that our system performs better on network efficiency over raw execution speed.  
+
+In the next chapter, we will present the design and evaluation of competing federated solutions, examining their architectures, join strategies, and performance characteristics in comparison to our proposed client.
